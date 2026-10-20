@@ -1,0 +1,28 @@
+image_width: 1024
+image_height: 768
+camera_name: imx296__base_axi_pcie_120000_rp1_i2c_80000_imx296_1a_1024x768
+camera_matrix:
+  rows: 3
+  cols: 3
+  data: [661.35419375035065, 0, 509.21440397332213, 0, 660.99521168220258, 390.73278742542072, 0, 0, 1]
+distortion_model: plumb_bob
+distortion_coefficients:
+  rows: 1
+  cols: 5
+  data: [-0.17494447954244524, -0.082720226511657141, -0.0016193446589246533, -0.020071923300578047, 0.10188078958129709]
+rectification_matrix:
+  rows: 3
+  cols: 3
+  data: [1, 0, 0, 0, 1, 0, 0, 0, 1]
+projection_matrix:
+  rows: 3
+  cols: 4
+  data: [569.37542724609375, 0, 475.096833063948, 0, 0, 610.6109619140625, 389.95850195351522, 0, 0, 0, 1, 0]
+binning_x: 0
+binning_y: 0
+roi:
+  x_offset: 0
+  y_offset: 0
+  height: 0
+  width: 0
+  do_rectify: false

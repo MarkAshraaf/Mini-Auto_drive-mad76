@@ -1,0 +1,37 @@
+<!-- ros2 run camera_ros camera_node -ros-args -p FrameDurationLimits:="[20000,20000]" -p role:="viewfinder" -p width:=800 -p height:=600 -p format:="XBGR8888"  -p ExposureTime:=2000 -p AnalogueGain:=1.0 -->
+
+<launch>
+    <node pkg="camera_ros" exec="camera_node" name="camera" namespace="/mad" output="screen" launch-prefix="taskset -c 0">
+        <param name="FrameDurationLimits" value="[25000,25000]" />
+        <param name="role" value="viewfinder" />
+        <param name="width" value="800" />
+        <param name="height" value="600" />
+        <!--
+        <param name="width" value="1456" />
+        <param name="height" value="1088" /> 
+        <param name="width" value="1024" />
+        <param name="height" value="768" />
+        -->
+        <param name="format" value="XBGR8888" />
+        <param name="ExposureTimeMode" value="1" />
+        <!-- <param name="AeEnable" value="false" /> -->
+        <param name="ExposureTime" value="2000" />
+        <param name="AnalogueGainMode" value="1" />
+        <param name="AnalogueGain" value="6.0" />
+    </node>
+    <node pkg="mbmadvisionaruco" exec="setexposuretime.sh" name="workaround" output="screen">
+    </node>
+    <node pkg="mbmadvisionaruco" exec="visionnode" name="vision" output="screen" launch-prefix="taskset -c 1,2">
+        <param name="Undistort" value="true"/>
+        <param name="DisplayImage" value="true"/>
+        <param name="HeightCompensation" value="[0.000, 0.006, -0.006, 0.006]"/>
+        <remap from="/diagnostics" to="diagnostics"/>
+    </node>
+    <!--
+        <param name="FrameMarkersId" value="[4, 7, 6]"/>
+        <param name="FrameMarkersS1" value="[0.0, 0.80, 0.0]"/>        
+        <param name="FrameMarkersS2" value="[0.0, 0.0, 0.45]"/>  
+        -->
+        
+        
+</launch>
