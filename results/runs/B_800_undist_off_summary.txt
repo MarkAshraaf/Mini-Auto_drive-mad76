@@ -1,0 +1,16 @@
+run B_800_undist_off: 2399 vision messages in 60 s = 40.0 msg/s
+  car 0: detected in 2339/2399 frames (97.5 %), longest gap 2 frames (50 ms), jumps >1.5 m/s: 4, duplicate-ID frames: 10, distance 18.02 m
+  car 1: detected in 3/2399 frames (0.1 %), longest gap 1113 frames (27825 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 1.01 m
+  car 2: detected in 1/2399 frames (0.0 %), longest gap 1489 frames (37225 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 0.00 m
+  car 3: detected in 6/2399 frames (0.3 %), longest gap 777 frames (19425 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 1.69 m
+  diagnostics: saved
+  CPU (10 s, cars driving, measured): core0 45 %, core1 68 %, core2 57 %, core3 29 %;
+  visionnode 112 %, camera_node 27 %, Xtigervnc 14 %, locate ~3 %
+  Setup: madpislfull.launch, 800x600 XBGR8888, 40 fps, exposure 2 ms, gain 6.0,
+  Undistort=false, DisplayImage=true (via VNC), WiFi blocked (rfkill),
+  send_maneuver.py --vmax 0.3 (car 0 driving), 2026-10-22 ~18:06
+  Diagnostics cumulative since vision node start (incl. start-up).
+  Ghost/wrong IDs: car 3 6x, car 1 3x, car 2 1x; all but one on car 0's path
+  (= car 0 marker read with wrong ID); car 1 once at 0.55/0.25 (off track).
+  Duplicates: car 0 found twice in one frame, positions 0-1 cm apart.
+  (distance values for cars 1-3 are meaningless: single ghost points)

@@ -1,0 +1,14 @@
+run E3_4cars_roiv2_v03_ddsfix: 2378 vision messages in 60 s = 39.6 msg/s
+  car 0: detected in 2378/2378 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 2, duplicate-ID frames: 0, distance 17.42 m
+  car 1: detected in 2378/2378 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 2, duplicate-ID frames: 0, distance 23.59 m
+  car 2: detected in 2378/2378 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 2, duplicate-ID frames: 0, distance 20.49 m
+  car 3: detected in 2377/2378 frames (100.0 %), longest gap 1 frames (25 ms), jumps >1.5 m/s: 2, duplicate-ID frames: 0, distance 22.82 m
+  diagnostics: saved
+  CPU (10 s, driving, measured): cores 55/51/46/51 %; visionnode 63 %, camera_node 26 %, Xtigervnc 42 %
+  Setup: ROI v2 (time-based ROI, adaptive tile: RoiExpectedCars 4, RoiTileEveryN 10),
+  NV21 1456x1088, all 4 cars driving vmax 0.3, 2026-11-11 ~16:27, WITH the DDS
+  fix (FASTRTPS_DEFAULT_PROFILES_FILE=config/fastdds_threads.xml: dds.asyn and
+  dds.ev threads at normal priority, verified in all 4 controllers).
+  Vision 6.1 ms avg / 34.0 ms max, 4 deadline errors; camera->vision 7.6 ms avg.
+  Controllers (record_ctrl.py): all 4 received the maneuver, all 4 sent driving
+  commands, locate prob = 1 for all 4 in 100 % of messages. All 4 cars drove (Mark).

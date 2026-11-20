@@ -1,0 +1,84 @@
+[3:52:27.373931922] [12526] [1;32m INFO [1;37mCamera [1;34mcamera_manager.cpp:327 [0mlibcamera v0.4.0+50-83cb8101
+[3:52:27.381851953] [12544] [1;32m INFO [1;37mRPI [1;34mpisp.cpp:720 [0mlibpisp version v1.1.0 e7974a156008 27-01-2025 (21:50:51)
+[3:52:27.400542242] [12544] [1;32m INFO [1;37mRPI [1;34mpisp.cpp:1179 [0mRegistered camera /base/axi/pcie@120000/rp1/i2c@88000/imx296@1a to CFE device /dev/media0 and ISP device /dev/media1 using PiSP variant BCM2712_C0
+[INFO] [1792600527.955582533] [mad.camera]: 
+>> cameras:
+   0: imx296 (/base/axi/pcie@120000/rp1/i2c@88000/imx296@1a)
+[WARN] [1792600527.955737794] [mad.camera]: no camera selected, using default: "/base/axi/pcie@120000/rp1/i2c@88000/imx296@1a"
+[WARN] [1792600527.955756961] [mad.camera]: set parameter 'camera' to silence this warning
+[INFO] [1792600527.956097797] [mad.camera]: 
+>> stream formats:
+   - R8 (32x32 - 1456x1088)
+   - R16 (32x32 - 1456x1088)
+   - MONO_PISP_COMP1 (32x32 - 1456x1088)
+   - NV21 (32x32 - 1456x1088)
+   - SBGGR8 (32x32 - 1456x1088)
+   - SBGGR16 (32x32 - 1456x1088)
+   - BGGR_PISP_COMP1 (32x32 - 1456x1088)
+   - XBGR8888 (32x32 - 1456x1088)
+   - BGR888 (32x32 - 1456x1088)
+   - RGB888 (32x32 - 1456x1088)
+   - XRGB8888 (32x32 - 1456x1088)
+   - SGBRG16 (32x32 - 1456x1088)
+   - GBRG_PISP_COMP1 (32x32 - 1456x1088)
+   - SGRBG16 (32x32 - 1456x1088)
+   - GRBG_PISP_COMP1 (32x32 - 1456x1088)
+   - SRGGB16 (32x32 - 1456x1088)
+   - RGGB_PISP_COMP1 (32x32 - 1456x1088)
+   - BGR161616 (32x32 - 1456x1088)
+   - RGB161616 (32x32 - 1456x1088)
+   - SRGGB8 (32x32 - 1456x1088)
+   - SGRBG8 (32x32 - 1456x1088)
+   - SGBRG8 (32x32 - 1456x1088)
+   - YUYV (32x32 - 1456x1088)
+   - UYVY (32x32 - 1456x1088)
+[INFO] [1792600527.956161612] [mad.camera]: 
+>> XBGR8888 format sizes:
+   - 160x120
+   - 240x160
+   - 320x240
+   - 400x240
+   - 480x320
+   - 640x360
+   - 640x480
+   - 720x480
+   - 768x480
+   - 854x480
+   - 720x576
+   - 800x600
+   - 960x540
+   - 1024x576
+   - 960x640
+   - 1024x600
+   - 1024x768
+   - 1280x720
+   - 1152x864
+   - 1280x800
+   - 1360x768
+   - 1366x768
+   - 1440x900
+   - 1280x1024
+   - 1280x1080
+   - 1400x1050
+[3:52:27.401308916] [12526] [1;32m INFO [1;37mCamera [1;34mcamera.cpp:1202 [0mconfiguring streams: (0) 800x600-XBGR8888
+[3:52:27.401412639] [12544] [1;32m INFO [1;37mRPI [1;34mpisp.cpp:1484 [0mSensor: /base/axi/pcie@120000/rp1/i2c@88000/imx296@1a - Selected sensor format: 1456x1088-SBGGR10_1X10 - Selected CFE format: 1456x1088-PC1B
+[INFO] [1792600527.956574468] [mad.camera]: camera "/base/axi/pcie@120000/rp1/i2c@88000/imx296@1a" configured with 800x600-XBGR8888 stream
+[WARN] [1792600527.956791321] [mad.camera]: unknown control: SyncFrames (20014)
+[WARN] [1792600527.956898378] [mad.camera]: unknown control: SyncMode (20011)
+[WARN] [1792600527.957004990] [mad.camera]: unknown control: CnnEnableInputTensor (20007)
+[WARN] [1792600527.957111935] [mad.camera]: unknown control: NoiseReductionMode (10002)
+[INFO] [1792600528.709153938] [mad.camera]: using default calibration URL
+[INFO] [1792600528.709266754] [mad.camera]: camera calibration URL: file:///home/maaziz/.ros/camera_info/imx296__base_axi_pcie_120000_rp1_i2c_88000_imx296_1a_800x600.yaml
+[WARN] [1792600528.710193224] [mad.camera]: [imx296__base_axi_pcie_120000_rp1_i2c_88000_imx296_1a_800x600] does not match imx296__base_axi_pcie_120000_rp1_i2c_80000_imx296_1a_800x600 in file /home/maaziz/.ros/camera_info/imx296__base_axi_pcie_120000_rp1_i2c_88000_imx296_1a_800x600.yaml
+Set parameter successful
+[2026-10-21 18:35:31.264521] [0x00007fff41a58040] [info]    mbsafe::Platform, Copyright (C) 2019-2026, Frank Traenkle, https://github.com/modbas
+[2026-10-21 18:35:31.264563] [0x00007fff41a58040] [info]    Linux is not running in realtime
+[2026-10-21 18:35:31.264579] [0x00007fff41a58040] [info]    pagefaults inital count. major: 2 (allowed >=0)  minor: 2488 (allowed >=0) 
+[2026-10-21 18:35:31.325917] [0x00007fff41a58040] [info]    pagefaults caused by mlockall(). major: 0 (allowed >=0)  minor: 7455 (allowed >=0) 
+[2026-10-21 18:35:31.326021] [0x00007fff41a58040] [info]    pagefaults caused by malloc() and touch. major: 0 (allowed >=0)  minor: 0 (allowed >=0) 
+[2026-10-21 18:35:31.326041] [0x00007fff41a58040] [info]    pagefaults caused by 2nd malloc() and touch. major: 0 (allowed 0)  minor: 0 (allowed 0) 
+[2026-10-21 18:35:31.326051] [0x00007fff41a58040] [info]    look at output of ps -leyf and see that RSS is now about 0 MB
+[2026-10-21 18:35:31.326066] [0x00007fff41a58040] [info]    platform is started and running with realtime=false and initSyncBarrier=false
+[INFO] [1792600531.473708563] [mad.vision.vision]: Initializing VisionNode
+[INFO] [1792602546.155580705] [rclcpp]: signal_handler(signum=2)
+[INFO] [1792602550.960438586] [rclcpp]: signal_handler(signum=15)

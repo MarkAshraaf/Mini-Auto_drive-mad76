@@ -1,0 +1,13 @@
+run E3_4cars_reboot_v03: controller data, 90 s
+  car 0: maneuver received 1x (first at 60.4 s)
+         carinputs 3835 msgs (42.6/s), first 0.6 s, last 90.0 s, with pedals != 0: 1269, pedals min/max 0.000/0.171
+         locate prob = 1 in 3492/3495 msgs, min 0.8
+  car 1: maneuver received 1x (first at 60.4 s)
+         carinputs 0 msgs
+         locate prob = 1 in 3495/3495 msgs, min 1.0
+  car 2: maneuver received 1x (first at 60.4 s)
+         carinputs 0 msgs
+         locate prob = 1 in 3495/3495 msgs, min 1.0
+  car 3: maneuver received 1x (first at 60.4 s)
+         carinputs 0 msgs
+         locate prob = 1 in 3495/3495 msgs, min 1.0

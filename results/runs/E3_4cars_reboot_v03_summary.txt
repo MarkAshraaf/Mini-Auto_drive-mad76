@@ -1,0 +1,6 @@
+run E3_4cars_reboot_v03: 2361 vision messages in 60 s = 39.4 msg/s
+  car 0: detected in 2361/2361 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 0.93 m
+  car 1: detected in 2361/2361 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 0.04 m
+  car 2: detected in 2361/2361 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 0.06 m
+  car 3: detected in 2361/2361 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 0.03 m
+  diagnostics: saved

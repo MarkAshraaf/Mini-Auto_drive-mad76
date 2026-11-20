@@ -1,0 +1,9 @@
+[spot1] 80 messages
+  car 0: detected 85/80  s1=605.5 mm  s2=359.8 mm  (std 1.96/0.16 mm)  psi=-2.9 deg
+[spot1_repeat] 160 messages
+  car 0: detected 166/160 (+0 outliers)  s1=605.3 mm  s2=359.8 mm  (std 1.56/0.14 mm)  psi=-2.5 deg
+  car 1: detected 1/160 (+0 outliers)  s1=613.2 mm  s2=359.0 mm  (std 0.00/0.00 mm)  psi=93.5 deg
+  car 2: detected 1/160 (+0 outliers)  s1=550.3 mm  s2=249.1 mm  (std 0.00/0.00 mm)  psi=178.8 deg
+# NOTE: the two runs labelled spot1 above are actually spot 9 (nominal s1=600, s2=340 from marker 4)
+[spot8] 160 messages
+  car 0: detected 160/160 (+0 outliers)  s1=402.1 mm  s2=356.3 mm  (std 0.06/0.05 mm)  psi=-1.4 deg

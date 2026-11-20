@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Two-RPi Setup MAD76</title>
+<style>
+  @page { size: A4; margin: 14mm 14mm 16mm 14mm; }
+  :root { --ink:#1f2328; --muted:#5f6670; --rule:#d5d9de; --blue:#2a78d6; --blue-bg:#eef4fc;
+          --green:#2b8a3e; --green-bg:#ebf7ee; --orange:#c2410c; --orange-bg:#fff4ec; --code-bg:#f5f6f8; }
+  * { box-sizing: border-box; }
+  body { font-family: "DejaVu Sans", Helvetica, Arial, sans-serif; color: var(--ink); background:#fff;
+         font-size: 9.6pt; line-height: 1.42; margin: 0; }
+  h1 { font-size: 17pt; margin: 0 0 2mm 0; }
+  h2 { font-size: 12pt; margin: 6mm 0 2mm 0; padding-bottom: 1mm; border-bottom: 1.5px solid var(--blue); }
+  h3 { font-size: 10.2pt; margin: 4mm 0 1.5mm 0; }
+  p { margin: 0 0 2mm 0; }
+  .sub { color: var(--muted); font-size: 9pt; margin-bottom: 4mm; }
+  table { border-collapse: collapse; width: 100%; margin: 1.5mm 0 3mm 0; font-size: 8.8pt; }
+  th, td { border: 1px solid var(--rule); padding: 1.3mm 2mm; text-align: left; vertical-align: top; }
+  th { background: var(--blue-bg); }
+  code, pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8.3pt; }
+  code { background: var(--code-bg); padding: 0 1mm; border-radius: 2px; }
+  pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 3px; padding: 2mm 3mm;
+        margin: 1.5mm 0 3mm 0; white-space: pre-wrap; break-inside: avoid; }
+  .box { border-radius: 4px; padding: 2.5mm 3.5mm; margin: 2mm 0 3mm 0; break-inside: avoid; }
+  .note { background: var(--orange-bg); border-left: 3px solid var(--orange); }
+  .ok { background: var(--green-bg); border-left: 3px solid var(--green); }
+  .info { background: var(--blue-bg); border-left: 3px solid var(--blue); }
+  .tag { display:inline-block; font-size:7.6pt; padding:0 1.5mm; border-radius:2px; color:#fff; }
+  .t-cam { background: var(--blue); } .t-desk { background: var(--green); }
+  ol, ul { margin: 0 0 2mm 0; padding-left: 6mm; }
+  li { margin-bottom: 0.8mm; }
+  .pb { break-before: page; }
+  .keep { break-inside: avoid; }
+  svg text { font-family: "DejaVu Sans", Helvetica, Arial, sans-serif; }
+  .foot { color: var(--muted); font-size: 7.8pt; margin-top: 5mm; border-top: 1px solid var(--rule); padding-top: 1.5mm; }
+</style>
+</head>
+<body>
+
+<h1>MAD76: two-RPi setup (ceiling camera)</h1>
+<div class="sub">Mark Aziz, bachelor thesis (Prof. F. Tr&auml;nkle, HHN) &middot; state 20 Nov 2026 &middot; phase 1 preparation.
+Values marked <b>(measured)</b> were read on the Pis; everything else is the plan.</div>
+
+<h2>1. Architecture</h2>
+<p>The camera moves to the ceiling (about 2.55 m above the track) on its own Raspberry Pi 5. That Pi only runs the
+camera and the vision node. The car positions (poses) go over Ethernet to madp02, which runs everything else and drives
+the 4 RC remotes. Only poses cross the network (about 4 kB/s, calc), not images (about 510 Mbit/s in grey, calc).</p>
+
+<svg viewBox="0 0 760 250" width="100%" role="img" aria-label="Two-Pi architecture">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker></defs>
+  <!-- cam pi -->
+  <rect x="10" y="10" width="300" height="230" rx="8" fill="#eef4fc" stroke="#2a78d6" stroke-width="2"/>
+  <text x="25" y="35" font-size="15" font-weight="bold" fill="#1f2328">madp02cam (NEW, ceiling)</text>
+  <text x="25" y="53" font-size="11" fill="#5f6670">10.30.77.198 &#183; MAC 98:fe:54:70:9c:cc</text>
+  <rect x="25" y="68" width="270" height="40" rx="5" fill="#fff" stroke="#2a78d6"/>
+  <text x="35" y="86" font-size="12" font-weight="bold">IMX296 camera (CAM/DISP 0)</text>
+  <text x="35" y="101" font-size="10.5" fill="#5f6670">Fujinon 6 mm, 1456&#215;1088, 40 fps</text>
+  <rect x="25" y="118" width="270" height="40" rx="5" fill="#fff" stroke="#2a78d6"/>
+  <text x="35" y="136" font-size="12" font-weight="bold">/mad/camera  camera_node</text>
+  <text x="35" y="151" font-size="10.5" fill="#5f6670">camera_ros, NV21 image, core 0</text>
+  <rect x="25" y="168" width="270" height="56" rx="5" fill="#fff" stroke="#2a78d6"/>
+  <text x="35" y="186" font-size="12" font-weight="bold">/vision  visionnode</text>
+  <text x="35" y="201" font-size="10.5" fill="#5f6670">ArUco + ROI tracking, cores 1,2</text>
+  <text x="35" y="216" font-size="10.5" fill="#5f6670">live window via VNC on this Pi</text>
+  <!-- desk pi -->
+  <rect x="450" y="10" width="300" height="230" rx="8" fill="#ebf7ee" stroke="#2b8a3e" stroke-width="2"/>
+  <text x="465" y="35" font-size="15" font-weight="bold" fill="#1f2328">madp02 (desk, today's Pi)</text>
+  <text x="465" y="53" font-size="11" fill="#5f6670">10.30.77.209 &#183; MAC 2c:cf:67:0c:a3:5a</text>
+  <rect x="465" y="68" width="270" height="34" rx="5" fill="#fff" stroke="#2b8a3e"/>
+  <text x="475" y="90" font-size="12" font-weight="bold">/locate  locatenode  +  /track</text>
+  <rect x="465" y="110" width="270" height="34" rx="5" fill="#fff" stroke="#2b8a3e"/>
+  <text x="475" y="132" font-size="12" font-weight="bold">4&#215; carctrl (car 0&#8211;3)</text>
+  <rect x="465" y="152" width="270" height="34" rx="5" fill="#fff" stroke="#2b8a3e"/>
+  <text x="475" y="174" font-size="12" font-weight="bold">/rc  rcnode &#8594; SPI &#8594; 4 remotes</text>
+  <rect x="465" y="194" width="270" height="34" rx="5" fill="#fff" stroke="#2b8a3e"/>
+  <text x="475" y="216" font-size="12" font-weight="bold">joystick, 4&#215; cardisplay, mgmt</text>
+  <!-- link -->
+  <line x1="297" y1="196" x2="462" y2="85" stroke="#1f2328" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="318" y="118" width="122" height="44" rx="4" fill="#fff" stroke="#d5d9de"/>
+  <text x="379" y="135" font-size="10.5" text-anchor="middle">/mad/vision/caroutputs</text>
+  <text x="379" y="151" font-size="10.5" text-anchor="middle" fill="#5f6670">Ethernet (lab switch)</text>
+</svg>
+
+<h3>The two Pis</h3>
+<table>
+  <tr><th></th><th><span class="tag t-cam">madp02cam</span> (new, ceiling)</th><th><span class="tag t-desk">madp02</span> (desk, today's Pi)</th></tr>
+  <tr><td>Job</td><td>camera + vision node</td><td>rc node (remotes), track, locate, 4 controllers, mgmt</td></tr>
+  <tr><td>IP (DHCP, 20 Nov)</td><td>10.30.77.198</td><td>10.30.77.209</td></tr>
+  <tr><td>MAC eth0</td><td>98:fe:54:70:9c:cc (sent to U. Ingelfinger for a fixed IP)</td><td>2c:cf:67:0c:a3:5a</td></tr>
+  <tr><td>Network</td><td colspan="2">Cisco Catalyst 1000 switch in the lab, cable in a free port. Both in 10.30.77.0/24 (measured).</td></tr>
+  <tr><td>Software</td><td colspan="2">madp02cam is a clone of madp02's SD card. Checked over SSH (measured): branch highres, ROI code,
+    VisionNode.cpp and madpicam.launch identical (same md5), build present, thesis files present, group video, calibration files,
+    NTP synchronised.</td></tr>
+  <tr><td>Camera port</td><td colspan="2"><b>CAM/DISP 0</b> on both Pis. Linux name <code>/rp1/i2c@88000/imx296@1a</code> (measured). The port is part of the
+    calibration file name: i2c_88000 = nominal file for the new lens, i2c_80000 = old-lens calibration. Wrong port = wrong file, no error.</td></tr>
+</table>
+
+<h3>How the two Pis find each other</h3>
+<p>ROS 2 has no central server. Every node announces itself on the network (DDS discovery, multicast). Two Pis on the same
+network with the same <code>ROS_DOMAIN_ID</code> (221) and the same RMW (<code>rmw_fastrtps_cpp</code>) find each other
+automatically, and no code change is needed. <b>Risk:</b> the managed switch could block multicast. Test this first with a
+talker/listener. Fallback: Fast DDS unicast peer list or a discovery server.</p>
+
+<h2 class="pb">2. Nodes on each Pi</h2>
+<table>
+  <tr><th>Pi</th><th>Node (name / namespace)</th><th>Package / executable</th><th>CPU core</th><th>From launch file</th></tr>
+  <tr><td rowspan="3"><span class="tag t-cam">madp02cam</span></td><td>camera (/mad)</td><td>camera_ros / camera_node</td><td>0</td><td rowspan="3">madpicam.launch</td></tr>
+  <tr><td>workaround</td><td>mbmadvisionaruco / setexposuretime.sh</td><td>&#8211;</td></tr>
+  <tr><td>vision</td><td>mbmadvisionaruco / visionnode</td><td>1, 2</td></tr>
+  <tr><td rowspan="13"><span class="tag t-desk">madp02</span></td><td>rc</td><td>mbmadrcpi / rcnode</td><td>0</td><td rowspan="2">madpicamrc.launch</td></tr>
+  <tr><td>joy_node (/mad/car0)</td><td>joy / joy_node</td><td>&#8211;</td></tr>
+  <tr><td>track</td><td>mbmadvisionaruco / TrackNode.py</td><td>&#8211;</td><td rowspan="6">madpitrack.launch</td></tr>
+  <tr><td>locate</td><td>mbmadlocate / locatenode</td><td>0</td></tr>
+  <tr><td>cardisplay (/mad/car0)</td><td>mbmadcar / cardisplaynode</td><td>&#8211;</td></tr>
+  <tr><td>cardisplay (/mad/car1)</td><td>mbmadcar / cardisplaynode</td><td>&#8211;</td></tr>
+  <tr><td>cardisplay (/mad/car2)</td><td>mbmadcar / cardisplaynode</td><td>&#8211;</td></tr>
+  <tr><td>cardisplay (/mad/car3)</td><td>mbmadcar / cardisplaynode</td><td>&#8211;</td></tr>
+  <tr><td>carctrl (/mad/car0)</td><td>mbmadcar / carctrlnode (C++ path controller)</td><td>0</td><td rowspan="4">madpislctrl.launch</td></tr>
+  <tr><td>carctrl (/mad/car1)</td><td>mbmadctrl / carctrlnode (SAC network)</td><td>3</td></tr>
+  <tr><td>carctrl (/mad/car2)</td><td>mbmadctrl / carctrlnode (SAC network)</td><td>3</td></tr>
+  <tr><td>carctrl (/mad/car3)</td><td>mbmadctrl / carctrlnode (SAC network)</td><td>3</td></tr>
+  <tr><td>mgmtserver</td><td>mbmadmgmt / MgmtServer.py</td><td>&#8211;</td><td>madpislfull.launch</td></tr>
+</table>
+<p>Total: 16 nodes in the one-Pi setup = 3 on madp02cam + 13 on madp02 (checked by parsing the launch files, no node started).</p>
+
+<h2>3. Launch file structure and the camera flag</h2>
+<div class="keep">
+<pre>madpislfull.launch                 &#8592; started on madp02   (flag: camera, default true)
+ &#9500;&#9472; madpicamrc.launch              &#8592; receives the flag
+ &#9474;   &#9500;&#9472; madpicam.launch            &#8592; camera + workaround + vision   ONLY IF camera = true
+ &#9474;   &#9500;&#9472; rcnode                     &#8592; remotes (always)
+ &#9474;   &#9492;&#9472; madpijoy.launch            &#8592; joystick (always)
+ &#9500;&#9472; madpitrack.launch              &#8592; track, locate, 4&#215; cardisplay
+ &#9500;&#9472; madpislctrl.launch             &#8592; 4 car controllers
+ &#9492;&#9472; MgmtServer.py
+
+madpicam.launch                    &#8592; started on madp02cam (unchanged file)</pre>
+</div>
+<p>The camera line is inside <code>madpicamrc.launch</code>, not in <code>madpislfull.launch</code>, so both files were changed (20 Nov,
+on madp02 only, marked with the comment <code>CEILING SETUP</code>). Removing madpicamrc completely would also remove the rc node, and the cars could not drive.</p>
+
+<div class="keep"><h3>madpislfull.launch (lines 4&#8211;11)</h3>
+<pre>&lt;!-- CEILING SETUP (two RPis, Mark Aziz, 2026-11-20): flag "camera". ... --&gt;
+&lt;arg name="camera" default="true"/&gt;
+&lt;include file="$(find-pkg-share mbmad)/launch/madpicamrc.launch"&gt;
+    &lt;arg name="camera" value="$(var camera)"/&gt;
+&lt;/include&gt;</pre></div>
+<div class="keep"><h3>madpicamrc.launch (lines 4&#8211;7)</h3>
+<pre>&lt;!-- CEILING SETUP (two RPis, Mark Aziz, 2026-11-20): camera + vision only if camera is true ... --&gt;
+&lt;arg name="camera" default="true"/&gt;
+&lt;include file="$(find-pkg-share mbmad)/launch/madpicam.launch" if="$(var camera)"/&gt;</pre></div>
+<table>
+  <tr><th>Command</th><th>Result (checked without starting nodes)</th></tr>
+  <tr><td><code>ros2 launch mbmad madpislfull.launch</code></td><td>as before: all 16 nodes, camera + vision on this Pi</td></tr>
+  <tr><td><code>ros2 launch mbmad madpislfull.launch camera:=false</code></td><td>13 nodes: madpicam.launch is skipped</td></tr>
+</table>
+<p>Files: <code>~/src/mad2/mad_ws/src/mbmad/launch/</code>. No rebuild needed (the installed launch files are symlinks to src).
+Backups: <code>~/src/mad-thesis/config/launch_backups/*_before_cameraflag_2026-11-20.launch</code>.</p>
+
+<h2 class="pb">4. Starting the system</h2>
+<h3>Setup lines: in EVERY terminal, on BOTH Pis</h3>
+<pre>export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+export ROS_DOMAIN_ID=221
+export FASTRTPS_DEFAULT_PROFILES_FILE=~/src/mad-thesis/config/fastdds_threads.xml
+source ~labor/src/ros_ws/install/setup.bash
+source ~/src/mad2/mad_ws/install/setup.bash</pre>
+<div class="box info">Line 3 is the DDS freeze fix (DDS threads at normal priority). Lines 1&#8211;2 must be identical on both Pis,
+otherwise they don't see each other.</div>
+
+<h3>Today: one Pi (for comparison)</h3>
+<table>
+  <tr><th>Where</th><th>Command</th></tr>
+  <tr><td>Remmina &#8594; madp02, terminal 1</td><td><code>ros2 launch mbmad madpislfull.launch</code></td></tr>
+  <tr><td>Remmina &#8594; madp02, terminal 2</td><td><code>python3 ~/src/mad-thesis/notes/scripts/send_maneuver_wait.py --vmax 0.3</code></td></tr>
+</table>
+
+<h3>Later: two Pis, start order</h3>
+<table>
+  <tr><th>#</th><th>Where</th><th>What / command</th></tr>
+  <tr><td>1</td><td>lab</td><td>Cars and remotes ON (as today).</td></tr>
+  <tr><td>2</td><td><span class="tag t-cam">madp02cam</span> terminal A, <b>inside its VNC desktop</b> (Remmina &#8594; 10.30.77.198)</td>
+      <td><code>ros2 launch mbmad madpicam.launch</code><br>Wait until the live window shows the 4 frame markers and the cars.</td></tr>
+  <tr><td>3</td><td><span class="tag t-desk">madp02</span> terminal B (VNC)</td><td><code>ros2 launch mbmad madpislfull.launch camera:=false</code></td></tr>
+  <tr><td>4</td><td><span class="tag t-desk">madp02</span> extra terminal</td><td><code>ros2 topic hz /mad/vision/caroutputs</code> &#8594; about 40 Hz = network link works. Ctrl+C.</td></tr>
+  <tr><td>5</td><td><span class="tag t-desk">madp02</span> terminal C</td><td><code>python3 ~/src/mad-thesis/notes/scripts/send_maneuver_wait.py --vmax 0.3</code> &#8594; cars drive.</td></tr>
+</table>
+<p>Steps 2 and 3 work in either order (nodes find each other when both are up). Camera first is just easier to check.</p>
+<div class="box note"><b>Live window:</b> the vision node opens its window (<code>DisplayImage=true</code>) on the screen of the Pi it runs on.
+Start terminal A inside the VNC desktop of madp02cam. Over plain SSH there is no screen and the vision node can crash at <code>imshow</code>.
+For measurement runs consider <code>DisplayImage=false</code> (VNC took about 59 % CPU on 11 Nov, measured).</div>
+
+<h3>Stopping</h3>
+<ol>
+  <li>Ctrl+C in terminal C, then B (cars stop, remotes powered off), then A.</li>
+  <li>If madp02cam stops, locate gets no positions: prob drops and the controllers go to Degraded / SafetyHalt (existing safety logic).</li>
+  <li>Before unplugging a Pi: <code>sudo shutdown now</code>, wait until the green LED stops flickering, then unplug.</li>
+</ol>
+
+<h2>5. Useful commands</h2>
+<table>
+  <tr><th>Purpose</th><th>Command (on madp02)</th></tr>
+  <tr><td>Is madp02cam on the network?</td><td><code>ping -c 3 madp02cam.local</code></td></tr>
+  <tr><td>Log in (passwordless, SSH key copied 20 Nov)</td><td><code>ssh maaziz@madp02cam.local</code> &#8594; <code>exit</code> to leave</td></tr>
+  <tr><td>Which camera port? (on the camera Pi)</td><td><code>rpicam-hello --list-cameras</code> &#8594; must show <code>i2c@88000</code></td></tr>
+  <tr><td>MAC address (on the Pi itself)</td><td><code>cat /sys/class/net/eth0/address</code></td></tr>
+  <tr><td>Are the clocks synchronised?</td><td><code>timedatectl | grep -i sync</code> on both Pis</td></tr>
+  <tr><td>Network test before the camera move</td><td>madp02cam: <code>ros2 run demo_nodes_cpp talker</code> &#183; madp02: <code>ros2 run demo_nodes_cpp listener</code></td></tr>
+</table>
+
+<h2>6. Monday checklist (ceiling mount)</h2>
+<ol>
+  <li>Both Pis: <code>sudo shutdown now</code>, wait for the LEDs, unplug.</li>
+  <li>Move the camera cable from madp02 CAM/DISP 0 to madp02cam <b>CAM/DISP 0</b> (latch up, contacts the same way, latch down).</li>
+  <li>Mount madp02cam + camera on the ceiling with U. Ingelfinger. Check whether the cable is long enough.</li>
+  <li>Power on, check over SSH: <code>rpicam-hello --list-cameras</code> shows <code>i2c@88000</code>.</li>
+  <li>Talker/listener network test.</li>
+  <li>Start as in section 4, check 40 Hz on madp02, then detection of the 21 mm markers at the new height (about 14 px, calc).</li>
+  <li>Focus and aperture for the new distance (live window via VNC on madp02cam).</li>
+</ol>
+
+<h2>7. Open points</h2>
+<ul>
+  <li>Fixed IP from IT (MAC sent). After that, use the new IP in Remmina.</li>
+  <li>Same machine-id on both Pis (clone). No problem seen; give madp02cam a new one later (needs Mark's OK).</li>
+  <li>madp02cam does not have the camera flag change (not needed there, it only runs madpicam.launch). Sync the two mad2 copies later.</li>
+  <li>Frame markers, ROI parameters and HeightCompensation must be adapted for the new height (and later for track E).</li>
+  <li>To measure: network delay camera &#8594; madp02 (one-Pi reference: camera&#8594;vision 5.7 ms, run E, measured), msg/s on madp02,
+      whether the 100&#8211;200 ms pauses disappear, detection rate at the ceiling.</li>
+</ul>
+
+<div class="foot">Sources: launch files in ~/src/mad2/mad_ws/src/mbmad/launch (read 20 Nov 2026), checks over SSH on madp02cam (20 Nov 2026).
+Notes: ~/src/mad-thesis/notes/two_pi_setup.md.</div>
+</body>
+</html>

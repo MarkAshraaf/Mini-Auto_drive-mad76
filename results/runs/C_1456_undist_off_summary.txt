@@ -1,0 +1,18 @@
+run C_1456_undist_off: 851 vision messages in 60 s = 14.2 msg/s
+  car 0: detected in 851/851 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 1, duplicate-ID frames: 0, distance 7.16 m
+  car 1: detected in 1/851 frames (0.1 %), longest gap 723 frames (18075 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 0.00 m
+  car 2: detected in 1/851 frames (0.1 %), longest gap 474 frames (11850 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 0.00 m
+  car 3: detected in 2/851 frames (0.2 %), longest gap 593 frames (14825 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 0.18 m
+  diagnostics: saved
+  CPU (10 s, cars driving, measured): core0 100 %, core1 76 %, core2 75 %, core3 67 %;
+  visionnode 127 %, camera_node 87 %, Xtigervnc 28 %
+  Setup: madpislfull.launch, 1456x1088 XBGR8888, 40 fps camera, exposure 2 ms,
+  gain 6.0, Undistort=false, NOMINAL camera_info (fx=fy=1739.13, D=0, new file),
+  DisplayImage=true (via VNC), WiFi blocked, send_maneuver.py --vmax 0.3,
+  2026-10-22 ~18:24. Diagnostics cumulative since vision node start.
+  Vision publishes only 14.2 msg/s: vision processing avg 41.1 ms (> 25 ms),
+  frames queue up (camera->vision avg 71.6 ms). Car 0 found in every processed
+  frame, but driven path is irregular and wider (left the usual line, s1 < 0),
+  distance 7.2 m in 60 s (A/B: 17-18 m) -> car control degraded.
+  Ghost/wrong IDs: 4 single frames. Duplicates: 0.
+  Observed (Mark): car moves in pulses, not smoothly.

@@ -1,0 +1,13 @@
+run E3_4cars_roiv2_v03_ddsfix: controller data, 75 s
+  car 0: maneuver received 1x (first at 38.7 s)
+         carinputs 3117 msgs (41.6/s), first 0.1 s, last 75.0 s, with pedals != 0: 1523, pedals min/max 0.000/0.172
+         locate prob = 1 in 2939/2939 msgs, min 1.0
+  car 1: maneuver received 1x (first at 38.7 s)
+         carinputs 1521 msgs (20.3/s), first 38.8 s, last 75.0 s, with pedals != 0: 1396, pedals min/max 0.000/0.220
+         locate prob = 1 in 2939/2939 msgs, min 1.0
+  car 2: maneuver received 1x (first at 38.7 s)
+         carinputs 1524 msgs (20.3/s), first 38.8 s, last 75.0 s, with pedals != 0: 1395, pedals min/max 0.000/0.220
+         locate prob = 1 in 2939/2939 msgs, min 1.0
+  car 3: maneuver received 1x (first at 38.8 s)
+         carinputs 1525 msgs (20.3/s), first 38.8 s, last 75.0 s, with pedals != 0: 1391, pedals min/max 0.000/0.220
+         locate prob = 1 in 2939/2939 msgs, min 1.0

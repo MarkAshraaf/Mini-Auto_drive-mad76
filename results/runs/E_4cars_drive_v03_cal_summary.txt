@@ -1,0 +1,15 @@
+run E_4cars_drive_v03_cal: 1854 vision messages in 60 s = 30.9 msg/s
+  car 0: detected in 1854/1854 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 18, duplicate-ID frames: 0, distance 13.83 m
+  car 1: detected in 1854/1854 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 20, duplicate-ID frames: 0, distance 21.03 m
+  car 2: detected in 1853/1854 frames (99.9 %), longest gap 1 frames (25 ms), jumps >1.5 m/s: 19, duplicate-ID frames: 0, distance 16.90 m
+  car 3: detected in 1854/1854 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 19, duplicate-ID frames: 0, distance 18.90 m
+  diagnostics: saved
+  CPU (10 s, driving, measured): cores 64/70/68/56 %; visionnode 116 %, camera_node 34 %, Xtigervnc 41 %
+  Setup: as E_4cars_drive_v03 but cars 1 and 2 RC-calibrated (car 3 NOT),
+  all 4 driving, vmax 0.3, 2026-10-27 ~16:46 (2nd attempt; 1st attempt invalid:
+  car 0 controller dds.asyn spin -> freeze, only 11 msg/s, no car inputs).
+  Vision 16.4 ms avg / 37.0 max, 12 deadline errors (before cal.: 115).
+  All 4 detected 99.9-100 %, 0 wrong IDs, min car distance 46 mm.
+  Speed per car, before -> after calibration (mean, std, 5-95 %):
+  car0 0.19/0.04 (0.11-0.26) -> 0.23/0.04 (0.17-0.29); car1 0.30/0.09 -> 0.35/0.08;
+  car2 0.20/0.09 (0.04-0.34) -> 0.28/0.08 (0.14-0.40); car3 (not cal.) 0.30/0.09 -> 0.32/0.10.

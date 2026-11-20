@@ -1,0 +1,16 @@
+run E_v05_f3: 2261 vision messages in 60 s = 37.7 msg/s
+  car 0: detected in 2260/2261 frames (100.0 %), longest gap 1 frames (25 ms), jumps >1.5 m/s: 18, duplicate-ID frames: 0, distance 20.29 m
+  car 1: detected in 2/2261 frames (0.1 %), longest gap 1945 frames (48625 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 0.00 m
+  diagnostics: saved
+  CPU (10 s, driving, measured): cores 54/58/58/54 %; visionnode 92 %, camera_node 28 %, Xtigervnc 45 %
+  Setup: as run E (1456x1088, NV21, ROI, margin 0.3) but RoiSizeFactor 3.0
+  (+-96 px, calculated minimum +-94 px for 0.68 m/s), send_maneuver --carid 0
+  --vmax 0.5, 2026-10-26 ~17:53. Car 1 parked/visible: 2 detections at 0.55/0.25.
+  Vision 11.3 ms avg / 47.9 max, 154 deadline errors (cumulative since start).
+  Speed (measured from positions): median 9.4 mm/frame = 0.38 m/s, avg
+  20.3 m / 60 s = 0.34 m/s (vmax 0.5 is the maximum on straights).
+  Prediction error: median 0.44 mm, 99 % 9.9 mm (15 px).
+  Large steps are pauses of the whole message flow, not ROI losses: once
+  104 mm (~250 ms without any vision message), twice 33-34 mm (~90 ms);
+  car found again in the next message (tile search / velocity term).
+  Observed (Mark): runs well, but sometimes slows down.

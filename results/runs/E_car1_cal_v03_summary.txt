@@ -1,0 +1,11 @@
+run E_car1_cal_v03: 1013 vision messages in 30 s = 33.8 msg/s
+  car 1: detected in 1013/1013 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 26, duplicate-ID frames: 0, distance 10.13 m
+  diagnostics: saved
+  Setup: as E_v05_f3 (1456x1088, NV21, ROI f3, margin 0.3), car 1 ALONE after
+  RC calibration (motor starts +0.06 / -0.05, steering trim adjusted), --carid 1
+  --vmax 0.3, 30 s, 2026-10-27. Car 1 uses the mbmadctrl controller (Simulink),
+  car 0 the mbmadcar controller (C++) - see madpislctrl.launch.
+  Speed from positions (0.25 s windows): car 1 mean 0.34 m/s (above vmax),
+  std 0.06, 5-95 % 0.24-0.45 m/s; car 0 alone (run E): mean 0.28, std 0.03,
+  0.24-0.32. Car 1 before calibration (4-car run): std 0.09, 0.13-0.43.
+  Vision: 100 % detection, 15.0 ms avg, max 25.6 ms. Mark: not smooth.

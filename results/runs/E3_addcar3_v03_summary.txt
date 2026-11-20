@@ -1,0 +1,12 @@
+run E3_addcar3_v03: 3530 vision messages in 90 s = 39.2 msg/s
+  car 0: detected in 3528/3530 frames (99.9 %), longest gap 1 frames (25 ms), jumps >1.5 m/s: 19, duplicate-ID frames: 0, distance 22.68 m
+  car 1: detected in 3528/3530 frames (99.9 %), longest gap 1 frames (25 ms), jumps >1.5 m/s: 18, duplicate-ID frames: 0, distance 32.88 m
+  car 2: detected in 3529/3530 frames (100.0 %), longest gap 1 frames (25 ms), jumps >1.5 m/s: 20, duplicate-ID frames: 0, distance 26.89 m
+  car 3: detected in 3530/3530 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 5, duplicate-ID frames: 0, distance 24.00 m
+  diagnostics: saved
+  Setup: ROI v2 + DDS fix, 4 cars, vmax 0.3, 2026-11-11 ~16:45. Cars 0-2 drove;
+  car 3 was put on the track and started with send_maneuver --carid 3.
+  Car 3 was already on the track when this recording started, so the moment of
+  its first detection is NOT in the data (only that it was tracked 100 % and
+  drove 24 m). Cars 1 and 2 needed a re-send of the maneuver to start
+  ("only car 0 drives" problem, see CLAUDE.md).

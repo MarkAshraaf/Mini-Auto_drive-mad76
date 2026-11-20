@@ -1,0 +1,12 @@
+run E_1456_roi_nv21: 2261 vision messages in 60 s = 37.7 msg/s
+  car 0: detected in 2261/2261 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 15, duplicate-ID frames: 0, distance 16.75 m
+  diagnostics: saved
+  CPU (10 s, cars driving, measured): core0 68 %, core1 73 %, core2 66 %, core3 72 %;
+  visionnode 109 %, camera_node 28 % (D: 92 %), Xtigervnc 47 %
+  Setup: 1456x1088, camera format NV21 (vision uses the Y plane = grayscale),
+  Undistort=false, RoiTracking=true, ArucoMarginPerCell=0.3, nominal
+  camera_info, car battery recharged, 2026-10-22 ~19:56.
+  Vision 13.0 ms avg / 21.7 max, 0 deadline errors; camera->vision 5.7 ms avg.
+  Jumps: 14-19 counted, but only 1 real (52 mm, single point at 0.32/0.40);
+  the others are receive-timing artifacts of the recorder (messages arriving
+  in bursts, dt down to 0.4 ms). (Two recorders ran by mistake, same result.)

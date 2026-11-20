@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  Fast DDS profile for MAD76 (2026-11-11): run the DDS background threads at
+  normal priority. The MAD nodes set SCHED_FIFO 90 before creating the ROS
+  node, so all DDS threads inherit real-time priority 90; a spinning
+  "dds.asyn" thread then froze the whole Pi (RT throttling).
+  Use: export FASTRTPS_DEFAULT_PROFILES_FILE=~/src/mad-thesis/config/fastdds_threads.xml
+  Undo: do not set the variable.
+-->
+<dds xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <profiles>
+    <participant profile_name="mad_dds_threads_normal_prio" is_default_profile="true">
+      <rtps>
+        <!-- dds.asyn: background sending thread (the one that spins) -->
+        <builtin_controllers_sender_thread>
+          <scheduling_policy>0</scheduling_policy>
+          <priority>0</priority>
+        </builtin_controllers_sender_thread>
+        <!-- DDS timer thread -->
+        <timed_events_thread>
+          <scheduling_policy>0</scheduling_policy>
+          <priority>0</priority>
+        </timed_events_thread>
+        <!-- DDS receiving threads -->
+        <builtin_transports_reception_threads>
+          <scheduling_policy>0</scheduling_policy>
+          <priority>0</priority>
+        </builtin_transports_reception_threads>
+      </rtps>
+    </participant>
+  </profiles>
+</dds>

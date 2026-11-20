@@ -1,0 +1,23 @@
+[b'\x00'] vision: CheckpointSequence: health is ok
+    MBSAFE main system = True
+    MBSAFE main system status = ok
+    MBSAFE main system error = none
+    MBSAFE main system errorCount = 0
+    CpJitterMon 0 = True
+    CpJitterMon 0 status = dt=0.023758 min=0.000033 max=0.397170 avg=0.033104
+    CpJitterMon 0 error = 0.045281 is not in range [0.012500,0.037500]
+    CpJitterMon 0 errorCount = 3077
+    CpJitterMon 3 = True
+    CpJitterMon 3 status = dt=0.032387 min=0.015763 max=0.385626 avg=0.032477
+    CpJitterMon 3 error = 0.046926 is not in range [0.012500,0.037500]
+    CpJitterMon 3 errorCount = 3876
+    CpDeadlineMon 2->3 = True
+    CpDeadlineMon 2->3 status = dt=0.022699 min=-0.001200 max=0.346282 avg=0.005421
+    CpDeadlineMon 2->3 error = -0.000284 is not in range [0.000000,0.050000]
+    CpDeadlineMon 2->3 errorCount = 1055
+    CpDeadlineMon 3->4 = True
+    CpDeadlineMon 3->4 status = dt=0.020740 min=0.010529 max=0.043414 avg=0.015320
+    CpDeadlineMon 3->4 error = 0.025521 is not in range [0.000000,0.025000]
+    CpDeadlineMon 3->4 errorCount = 5
+    measureCount = 32895
+    errorCount = 8013

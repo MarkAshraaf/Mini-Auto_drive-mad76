@@ -1,0 +1,15 @@
+run E_4cars_v03: 1938 vision messages in 60 s = 32.3 msg/s
+  car 0: detected in 1937/1938 frames (99.9 %), longest gap 1 frames (25 ms), jumps >1.5 m/s: 8, duplicate-ID frames: 0, distance 9.33 m
+  car 1: detected in 1934/1938 frames (99.8 %), longest gap 4 frames (100 ms), jumps >1.5 m/s: 2, duplicate-ID frames: 0, distance 0.20 m
+  car 2: detected in 1938/1938 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 0.20 m
+  car 3: detected in 1935/1938 frames (99.8 %), longest gap 3 frames (75 ms), jumps >1.5 m/s: 2, duplicate-ID frames: 0, distance 0.30 m
+  diagnostics: saved
+  CPU (10 s, driving, measured): cores 63/69/62/63 %; visionnode 117 %, camera_node 39 %, Xtigervnc 48 %
+  Setup: as E_v05_f3 (1456x1088, NV21, ROI factor 3, margin 0.3), 4 cars on the
+  track, only car 0 driving (--carid 0 --vmax 0.3); cars 1-3 not radio-paired,
+  standing (moved by hand during the run). 2026-10-26 ~18:24, after reboot.
+  Vision processing 15.3 ms avg / 43.4 max, 5 deadline errors (4 ROIs + tile).
+  Camera->vision 5.4 ms avg but max 346 ms, 1055 errors -> message-flow pauses
+  again (see E_v05_f3). 32.3 msg/s (1 car: 37.7).
+  Car 0 path wider than in earlier runs (s1 up to 0.75, s2 down to 0.02):
+  different driving line, cause not analysed.

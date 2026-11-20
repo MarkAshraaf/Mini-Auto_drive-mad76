@@ -1,0 +1,18 @@
+run E3_4cars_wait_v03: 1974 vision messages in 60 s = 32.9 msg/s
+  car 0: detected in 1940/1974 frames (98.3 %), longest gap 31 frames (775 ms), jumps >1.5 m/s: 48, duplicate-ID frames: 0, distance 10.15 m
+  car 1: detected in 1971/1974 frames (99.8 %), longest gap 2 frames (50 ms), jumps >1.5 m/s: 58, duplicate-ID frames: 0, distance 12.87 m
+  car 2: detected in 588/1974 frames (29.8 %), longest gap 1375 frames (34375 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 0.03 m
+  car 3: detected in 1974/1974 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 48, duplicate-ID frames: 0, distance 11.39 m
+  diagnostics: saved
+  Setup: ROI v2, DDS fix, NEW send_maneuver_wait.py (waits for the 4 controllers),
+  4 cars, vmax 0.3, 2026-11-11 ~17:12, after a reboot.
+  Controllers: all 4 received the maneuver at the same time (fix works).
+  Car 2: received maneuver and sent pedals up to 0.215 for ~16 s, but did not
+  move (vision: 0.03 m) -> car 2 itself did not react (battery / radio?).
+  Car 2 disappeared at t=15.5 s at (0.35, 0.16) while standing; car 0 had a 1.1 s
+  gap at t=14.6 s at (0.40, 0.13), 6 cm away -> probably car 0 hit the standing
+  car 2 (marker hidden / car flipped). To be confirmed by Mark.
+  Vision: 9.9 ms avg / 35 ms max, 19 deadline errors, 32.9 msg/s; visionnode
+  117 % CPU because only 3 of 4 expected cars were tracked -> tile search in
+  every frame (with all 4 tracked: 63 %). Message pauses max 123 ms (3 > 100 ms).
+  Jumps (48-58) are receive-timing artifacts: real steps > 3 cm only 0-1 per car.

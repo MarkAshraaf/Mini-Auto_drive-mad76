@@ -1,0 +1,5 @@
+run E3_newcar_v03: 2986 vision messages in 90 s = 33.2 msg/s
+  car 0: detected in 2985/2986 frames (100.0 %), longest gap 1 frames (25 ms), jumps >1.5 m/s: 39, duplicate-ID frames: 0, distance 22.71 m
+  car 1: detected in 2986/2986 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 0.07 m
+  car 2: detected in 2986/2986 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 0.07 m
+  diagnostics: saved

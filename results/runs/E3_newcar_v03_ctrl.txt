@@ -1,0 +1,13 @@
+run E3_newcar_v03: controller data, 140 s
+  car 0: maneuver received 1x (first at 21.5 s)
+         carinputs 4778 msgs (34.1/s), first 0.7 s, last 113.1 s, with pedals != 0: 3862, pedals min/max 0.000/0.169
+         locate prob = 1 in 3729/3733 msgs, min 0.8
+  car 1: maneuver received 1x (first at 21.6 s)
+         carinputs 0 msgs
+         locate prob = 1 in 3732/3733 msgs, min 0.9
+  car 2: maneuver received 1x (first at 21.6 s)
+         carinputs 0 msgs
+         locate prob = 1 in 3732/3733 msgs, min 0.9
+  car 3: maneuver received 1x (first at 21.6 s)
+         carinputs 0 msgs
+         locate prob = 1 in 0/3733 msgs, min 0.0

@@ -1,0 +1,14 @@
+run D_1456_roi: 1368 vision messages in 60 s = 22.8 msg/s
+  car 0: detected in 1364/1368 frames (99.7 %), longest gap 1 frames (25 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 10.12 m
+  diagnostics: saved
+  CPU (10 s, cars driving, measured): core0 100 %, core1 58 %, core2 57 %, core3 47 %;
+  visionnode 96 %, camera_node 92 % (core 0), Xtigervnc 26 %
+  Setup: as run C (1456x1088, Undistort=false, nominal camera_info) plus
+  RoiTracking=true (RoiSizeFactor 4, RoiTileGrid 2, RoiMaxMissed 10,
+  RoiConfirmFrames 2), 2026-10-22 ~18:42.
+  Vision processing 13.9 ms avg (C: 41.1), only 1 deadline error -> ROI fixed
+  the vision node. Remaining bottleneck: images arrive at the vision node only
+  at ~24 Hz and late (camera->vision 62.5 ms avg, 3930 errors); camera_node
+  92 % CPU and core 0 at 100 % (camera, locate, car 0 control, rc share core 0).
+  Ghost/wrong IDs: 0. Duplicates: 0. Jumps: 0.
+  Observed (Mark): smoother than C, but not as smooth as at 800x600 (A/B).

@@ -1,0 +1,160 @@
+diff --git a/mad_ws/src/mbmad/launch/madpicam.launch b/mad_ws/src/mbmad/launch/madpicam.launch
+index dface0fd..7604438a 100644
+--- a/mad_ws/src/mbmad/launch/madpicam.launch
++++ b/mad_ws/src/mbmad/launch/madpicam.launch
+@@ -4,25 +4,27 @@
+     <node pkg="camera_ros" exec="camera_node" name="camera" namespace="/mad" output="screen" launch-prefix="taskset -c 0">
+         <param name="FrameDurationLimits" value="[25000,25000]" />
+         <param name="role" value="viewfinder" />
+-        <param name="width" value="800" />
+-        <param name="height" value="600" />
++        <param name="width" value="1456" />
++        <param name="height" value="1088" />
+         <!--
+         <param name="width" value="1456" />
+         <param name="height" value="1088" /> 
+         <param name="width" value="1024" />
+         <param name="height" value="768" />
+         -->
+-        <param name="format" value="XBGR8888" />
++        <param name="format" value="NV21" />
+         <param name="ExposureTimeMode" value="1" />
+         <!-- <param name="AeEnable" value="false" /> -->
+         <param name="ExposureTime" value="2000" />
+         <param name="AnalogueGainMode" value="1" />
+-        <param name="AnalogueGain" value="3.0" />
++        <param name="AnalogueGain" value="6.0" />
+     </node>
+     <node pkg="mbmadvisionaruco" exec="setexposuretime.sh" name="workaround" output="screen">
+     </node>
+     <node pkg="mbmadvisionaruco" exec="visionnode" name="vision" output="screen" launch-prefix="taskset -c 1,2">
+-        <param name="Undistort" value="true"/>
++        <param name="Undistort" value="false"/>
++        <param name="RoiTracking" value="true"/>
++        <param name="ArucoMarginPerCell" value="0.3"/>
+         <param name="DisplayImage" value="true"/>
+         <param name="HeightCompensation" value="[0.000, 0.006, -0.006, 0.006]"/>
+         <remap from="/diagnostics" to="diagnostics"/>
+diff --git a/mad_ws/src/mbmadvisionaruco/CMakeLists.txt b/mad_ws/src/mbmadvisionaruco/CMakeLists.txt
+index ee13b371..e5cac197 100644
+--- a/mad_ws/src/mbmadvisionaruco/CMakeLists.txt
++++ b/mad_ws/src/mbmadvisionaruco/CMakeLists.txt
+@@ -36,7 +36,7 @@ find_package(mbsafemsgs REQUIRED)
+ 
+ include_directories(include)
+ 
+-add_executable(visionnode src/VisionNode.cpp src/Frame.hpp)
++add_executable(visionnode src/VisionNode.cpp src/Frame.hpp src/RoiTracker.hpp)
+ target_include_directories(visionnode PUBLIC
+   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+   $<INSTALL_INTERFACE:include>
+diff --git a/mad_ws/src/mbmadvisionaruco/src/VisionNode.cpp b/mad_ws/src/mbmadvisionaruco/src/VisionNode.cpp
+index 1bac3949..0f3e948e 100644
+--- a/mad_ws/src/mbmadvisionaruco/src/VisionNode.cpp
++++ b/mad_ws/src/mbmadvisionaruco/src/VisionNode.cpp
+@@ -35,6 +35,7 @@
+ #include "mbsafe/Task.hpp"
+ #include "mbsafe/SingleHealth.hpp"
+ #include "Frame.hpp"
++#include "RoiTracker.hpp"
+ 
+ #undef _MB_DEBUG
+ //#define _MB_DEBUG
+@@ -126,7 +127,26 @@ public:
+       frameMarkersId[2], cv::Point2f(frameMarkersS1[2], frameMarkersS2[2]),
+       frameMarkersId[3], cv::Point2f(frameMarkersS1[3], frameMarkersS2[3]),
+       heightCompensationBottomTop, heightCompensationLeftRight);
+-    
++
++    // ROS2 param ArucoMarginPerCell: margin of each marker cell ignored when reading the bits
++    // (OpenCV default 0.13; 0.3 makes the small car markers robust in grayscale NV21 images)
++    detectorParams->perspectiveRemoveIgnoredMarginPerCell = declare_parameter<double>("ArucoMarginPerCell",
++      detectorParams->perspectiveRemoveIgnoredMarginPerCell);
++
++    // ROS2 params ROI tracking
++    roiTracking = declare_parameter<bool>("RoiTracking", roiTracking);
++    RoiTracker::Params roiParams;
++    roiParams.roiSizeFactor = declare_parameter<double>("RoiSizeFactor", roiParams.roiSizeFactor);
++    roiParams.tileGrid = declare_parameter<int>("RoiTileGrid", roiParams.tileGrid);
++    roiParams.maxMissed = declare_parameter<int>("RoiMaxMissed", roiParams.maxMissed);
++    roiParams.confirmFrames = declare_parameter<int>("RoiConfirmFrames", roiParams.confirmFrames);
++    if (roiParams.tileGrid < 1) {
++      RCLCPP_ERROR(get_logger(), "Invalid ROI configuration: RoiTileGrid must be >= 1.");
++      return false;
++    }
++    roiTracker = std::make_shared<mbmad::RoiTracker>(dictionary, detectorParams, carMaxId, roiParams);
++    RCLCPP_INFO(get_logger(), "ROI tracking %s", roiTracking ? "on" : "off");
++
+     rclcpp::QoS qos { rclcpp::KeepLast(1) };
+     //qos.reliable();
+     qos.best_effort().durability_volatile();
+@@ -159,6 +179,7 @@ private:
+   cv::Size imageSize = cv::Size(860, 645);
+   bool displayImage = false;
+   bool undistort = true;
++  bool roiTracking = false;
+ 
+   rclcpp::Subscription<sensor_msgs::msg::Image>::SharedPtr subImg;
+   rclcpp::Subscription<sensor_msgs::msg::CameraInfo>::SharedPtr subCaminfo;
+@@ -179,6 +200,7 @@ private:
+   cv::Ptr<cv::aruco::Dictionary> dictionary;
+   cv::Ptr<cv::aruco::DetectorParameters> detectorParams;    
+   std::shared_ptr<mbmad::Frame> frame;
++  std::shared_ptr<mbmad::RoiTracker> roiTracker;
+ 
+   mbsafe::CheckpointSequence cpSeq { *this, CheckpointGraph::lastCheckpoint };
+   mbsafe::CheckpointJitterMonitor cpJitterMonCameraAcquisition { *this, cpSeq,
+@@ -230,7 +252,21 @@ private:
+   void imageCallback(const sensor_msgs::msg::Image::SharedPtr msg)
+   {
+     if (camCalibDone) {      
+-      cv::Mat img = cv_bridge::toCvShare(msg, "bgr8")->image;
++      // ArUco needs grayscale only: use grayscale images (camera format R8) as they are
++      // and the luma plane of NV21 images (camera format NV21) without conversion
++      cv::Mat img;
++      if (msg->encoding == sensor_msgs::image_encodings::NV21) {
++        cvImg.encoding = sensor_msgs::image_encodings::MONO8;
++        // copy, because cvImg.image is used after msg is released
++        img = cv::Mat(static_cast<int>(msg->height), static_cast<int>(msg->width), CV_8UC1,
++                      msg->data.data(), msg->step).clone();
++      } else if (msg->encoding == sensor_msgs::image_encodings::MONO8) {
++        cvImg.encoding = sensor_msgs::image_encodings::MONO8;
++        img = cv_bridge::toCvShare(msg, cvImg.encoding)->image.clone();
++      } else {
++        cvImg.encoding = sensor_msgs::image_encodings::BGR8;
++        img = cv_bridge::toCvShare(msg, cvImg.encoding)->image;
++      }
+ 
+       if (boardCalibDone) {        
+         ++seqctr;
+@@ -258,6 +294,9 @@ private:
+       }
+ 
+       if (displayImage && seqctr % displayImageDownsample == 0U) {
++        if (roiTracking && boardCalibDone) {
++          roiTracker->draw(cvImg.image);
++        }
+         cv::imshow("VisionNode", cvImg.image);
+         cv::waitKey(1);
+       }
+@@ -300,7 +339,6 @@ private:
+     if (camCalibDone) {
+       cvImg.header.stamp = rclcpp::Clock().now();
+       cvImg.header.frame_id = "camera";
+-      cvImg.encoding = "bgr8";
+       pubImg->publish(*cvImg.toImageMsg());
+     }
+   }
+@@ -331,7 +369,11 @@ private:
+     psis.clear();
+     
+     // detect markers and estimate pose
+-    cv::aruco::detectMarkers(img, dictionary, corners, ids, detectorParams, rejected);
++    if (roiTracking) {
++      roiTracker->detect(img, ids, corners);
++    } else {
++      cv::aruco::detectMarkers(img, dictionary, corners, ids, detectorParams, rejected);
++    }
+ 
+     // for better performance, prereserve vector sizes based on number of detected markers
+     points.reserve(ids.size());

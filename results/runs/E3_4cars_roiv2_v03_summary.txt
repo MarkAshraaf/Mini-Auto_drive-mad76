@@ -1,0 +1,17 @@
+run E3_4cars_roiv2_v03: 1294 vision messages in 60 s = 21.6 msg/s
+  car 0: detected in 1294/1294 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 1.34 m
+  car 1: detected in 1294/1294 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 0.03 m
+  car 2: detected in 1294/1294 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 0.04 m
+  car 3: detected in 1294/1294 frames (100.0 %), longest gap 0 frames (0 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 0.03 m
+  diagnostics: saved
+  Setup: ROI v2 (time-based ROI, RoiVMax 0.68, cap 300 px; adaptive tile search
+  RoiExpectedCars 4 / RoiTileEveryN 10), NV21, 1456x1088, 4 cars, vmax 0.3,
+  2026-11-11 ~16:15 (2nd start; 1st start froze: car 0 controller dds.asyn spin
+  on core 0 starved the rc node -> remotes not powered, vision crashed).
+  System was stopped by Ctrl+C after ~34 s, so msg/s over 60 s is not valid;
+  real message interval median 26 ms (p95 37 ms, max 76 ms).
+  VISION (measured): processing 6.35 ms avg / 24.5 ms max, 0 deadline errors
+  (previous 4-car run with ROI v1: 16.4 ms avg, 12 errors); camera->vision 6.3 ms.
+  All 4 cars detected 100 %. DRIVING invalid: only car 0 moved (1.3 m) and
+  stopped next to car 1; cars 1-3 did not move (cars stood close together near
+  the start line s2 ~0.35-0.42, possibly blocking each other).

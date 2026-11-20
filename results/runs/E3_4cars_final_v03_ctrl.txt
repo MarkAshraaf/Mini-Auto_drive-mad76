@@ -1,0 +1,13 @@
+run E3_4cars_final_v03: controller data, 75 s
+  car 0: maneuver received 1x (first at 24.9 s)
+         carinputs 3328 msgs (44.4/s), first 0.1 s, last 75.0 s, with pedals != 0: 2238, pedals min/max 0.000/0.173
+         locate prob = 1 in 2727/2727 msgs, min 1.0
+  car 1: maneuver received 1x (first at 24.9 s)
+         carinputs 2234 msgs (29.8/s), first 24.9 s, last 75.0 s, with pedals != 0: 1639, pedals min/max 0.000/0.220
+         locate prob = 1 in 2727/2727 msgs, min 1.0
+  car 2: maneuver received 1x (first at 24.9 s)
+         carinputs 2233 msgs (29.8/s), first 24.9 s, last 75.0 s, with pedals != 0: 1630, pedals min/max 0.000/0.220
+         locate prob = 1 in 2724/2727 msgs, min 0.8
+  car 3: maneuver received 1x (first at 24.9 s)
+         carinputs 2214 msgs (29.5/s), first 24.9 s, last 75.0 s, with pedals != 0: 1608, pedals min/max 0.000/0.220
+         locate prob = 1 in 2706/2727 msgs, min 0.8
