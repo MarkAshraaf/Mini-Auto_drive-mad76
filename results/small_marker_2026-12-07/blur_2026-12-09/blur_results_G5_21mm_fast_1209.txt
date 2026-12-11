@@ -1,0 +1,4 @@
+/home/maaziz/src/mad-thesis/results/raw/G5_21mm_fast_1209: 479 frames, car 0 found 424 (88.5 %), exposure 3500 us, marker side 12.8 px (= 612 px/m)
+  v 0.10-0.30 m/s: n   22  blur calc 0.38 px  measured (widest-narrowest edge) 0.38 px  sharpest edge 1.46 px
+  v 0.30-0.45 m/s: n   26  blur calc 0.91 px  measured (widest-narrowest edge) 0.60 px  sharpest edge 1.36 px
+  v 0.45-0.60 m/s: n  303  blur calc 1.11 px  measured (widest-narrowest edge) 0.53 px  sharpest edge 1.39 px

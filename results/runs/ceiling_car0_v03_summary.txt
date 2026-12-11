@@ -1,0 +1,3 @@
+run ceiling_car0_v03: 2316 vision messages in 60 s = 38.6 msg/s
+  car 0: detected in 1845/2316 frames (79.7 %), longest gap 34 frames (850 ms), jumps >1.5 m/s: 0, duplicate-ID frames: 0, distance 0.41 m
+  diagnostics: saved

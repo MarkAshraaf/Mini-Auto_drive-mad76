@@ -1,0 +1,5 @@
+messages 4122 in 109.2 s = 37.7 msg/s, seq gaps (not received/published) 0
+camera -> vision publish : avg 12.4  median 10.3  p95 25.4  max 43.0 ms
+network (vision -> here) : avg 0.0  median -0.2  p95 0.8  max 12.8 ms
+camera -> received here  : avg 12.5  median 10.3  p95 25.6  max 44.1 ms
+time between messages    : avg 26.5  median 24.7  p95 56.5  max 105.4 ms, pauses > 100 ms: 1

@@ -1,0 +1,342 @@
+<title>Track F Walkthrough</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one long page in three numbered parts (the three questions). Each part = drawing on the left, plain explanation on the right. Colours of the drawings follow the track: blue = sl (car's left curb), orange = sr (right curb), green = sopt (ideal line), violet = your MATLAB points, ink = frame markers. */
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --fg:#17202a; --muted:#596673; --line:#d3dae1; --grid:#e3e8ed;
+  --sl:#2a63c9; --sr:#d8741a; --so:#178a52; --pts:#7a3fc4; --hi:#c2185b; --asph:#3a4047; --floor:#dfe7df; --cam:#c2185b;
+  --f-disp:"Space Grotesk",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171c; --panel:#1a2128; --fg:#e6ebef; --muted:#9aa7b3; --line:#2f3a44; --grid:#232c34;
+  --sl:#6f9df0; --sr:#f0a24e; --so:#4fcf8c; --pts:#b88cf2; --hi:#f06292; --asph:#4a525b; --floor:#1f2b22; --cam:#f06292; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171c; --panel:#1a2128; --fg:#e6ebef; --muted:#9aa7b3; --line:#2f3a44; --grid:#232c34;
+  --sl:#6f9df0; --sr:#f0a24e; --so:#4fcf8c; --pts:#b88cf2; --hi:#f06292; --asph:#4a525b; --floor:#1f2b22; --cam:#f06292; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 60px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1{font-family:var(--f-disp);font-size:clamp(1.6rem,3.4vw,2.3rem);margin:0;text-wrap:balance;line-height:1.15}
+h2{font-family:var(--f-disp);font-size:1.45rem;margin:0;text-wrap:balance}
+h3{font-family:var(--f-disp);font-size:1.08rem;margin:0 0 6px}
+p{margin:0 0 10px;max-width:68ch}
+.lead{color:var(--muted);max-width:75ch}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px}
+nav.toc a{font-family:var(--f-disp);text-decoration:none;color:var(--fg);border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:8px 12px}
+nav.toc a b{color:var(--hi);margin-right:6px}
+section.part{display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px}
+.parthead{display:flex;gap:14px;align-items:baseline;border-bottom:2px solid var(--fg);padding-bottom:8px}
+.num{font-family:var(--f-disp);font-size:2rem;color:var(--hi);line-height:1}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:880px){.two{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:.88rem;color:var(--muted)}
+.ctrl label{display:flex;gap:8px;align-items:center}
+.ctrl input[type=range]{width:220px;max-width:55vw}
+.seg{display:inline-flex;gap:4px;flex-wrap:wrap}
+.seg button,.btn{font:inherit;font-size:.86rem;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:6px 11px;border-radius:6px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.steps{display:flex;flex-direction:column;gap:6px}
+.steps button{text-align:left;font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:8px 10px;border-radius:6px;cursor:pointer;display:flex;gap:10px}
+.steps button b{font-family:var(--f-mono);color:var(--muted);min-width:1.4em}
+.steps button[aria-pressed="true"]{border-color:var(--hi);box-shadow:inset 3px 0 0 var(--hi)}
+.steps button[aria-pressed="true"] b{color:var(--hi)}
+.note{font-size:.84rem;color:var(--muted)}
+pre,code{font-family:var(--f-mono)}
+pre{font-size:.78rem;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;margin:0;overflow-x:auto}
+code{font-size:.86em;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-family:var(--f-mono);font-size:.82rem;font-variant-numeric:tabular-nums}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+.yaml .hl{background:color-mix(in srgb,var(--hi) 22%,transparent);display:inline-block;width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--muted);margin-top:8px}
+.legend span{display:flex;align-items:center;gap:6px}.sw{width:16px;height:4px;border-radius:2px;display:inline-block}
+table{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tw{overflow-x:auto}
+.pis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:880px){.pis{grid-template-columns:1fr}}
+.pi{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--panel);min-width:0}
+.pi h3 small{font-family:var(--f-mono);font-weight:400;color:var(--muted);font-size:.75rem;display:block}
+.file{font-family:var(--f-mono);font-size:.78rem;border-left:3px solid var(--line);padding:4px 8px;margin:6px 0;word-break:break-all}
+.file.new{border-color:var(--so)}.file.edit{border-color:var(--sr)}.file.old{border-color:var(--muted)}
+.tag{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:4px;margin-left:6px;border:1px solid currentColor}
+.t-new{color:var(--so)}.t-edit{color:var(--sr)}.t-old{color:var(--muted)}
+.cmd{display:flex;gap:8px;align-items:stretch}.cmd pre{flex:1;white-space:pre-wrap;word-break:break-all}
+.verdict{font-family:var(--f-mono);font-size:.84rem;margin-top:8px;padding:8px 10px;border-radius:6px;border:1px solid var(--line)}
+.ok{color:var(--so)}.bad{color:var(--hi)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.84rem}
+.flow div{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 9px}
+.flow i{font-style:normal;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+<div class="wrap">
+<header style="display:flex;flex-direction:column;gap:8px">
+  <span class="eyebrow">MAD76 thesis · phase 2–3 · track F on the projected floor · state 2 Dec 2026</span>
+  <h1>Track F: from your clothoids to a car on the projected floor</h1>
+  <p class="lead">Three questions, answered with your real data: the 366 points of <code>trackparams_F1.yaml</code>, the 73 points you typed into MATLAB, and the position check of 1 Dec. Every drawing reacts to the buttons and the slider.</p>
+  <nav class="toc" aria-label="Parts"><a href="#part1"><b>1</b>Clothoids → points</a><a href="#part2"><b>2</b>Files and the argument</a><a href="#part3"><b>3</b>Track ↔ markers</a></nav>
+</header>
+
+<section class="part" id="part1">
+  <div class="parthead"><span class="num">1</span><h2>How the clothoid track became points, and what the points mean</h2></div>
+  <div class="two">
+    <div class="box">
+      <canvas id="cv1" width="900" height="640" aria-label="Track F build steps"></canvas>
+      <div class="ctrl">
+        <label for="idx">Point number <input type="range" id="idx" min="0" max="365" value="60"> <span id="idxv" style="font-family:var(--f-mono)"></span></label>
+        <div class="seg" role="group" aria-label="View"><button id="z1a" aria-pressed="true">Whole track</button><button id="z1b" aria-pressed="false">Zoom on the point</button></div>
+      </div>
+      <div class="legend" id="leg1"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+      <div class="steps" id="steps"></div>
+      <div class="box"><div class="eyebrow" style="margin-bottom:6px" id="stepEy"></div><h3 id="stepT"></h3><div id="stepP"></div></div>
+    </div>
+  </div>
+  <div class="two">
+    <div class="box">
+      <h3>What makes it a clothoid: the curvature along the ideal line</h3>
+      <canvas id="cv2" width="900" height="300" aria-label="Curvature along track F"></canvas>
+      <p class="note" style="margin-top:6px">Curvature κ = 1 / radius, calculated from the 366 sopt points (window 6 cm). A clothoid is the ramp between a straight (κ = 0) and an arc (κ constant): the curvature changes evenly, so the steering turns in smoothly instead of jumping. The small spikes are the ones we want to remove later in F2. Hover or tap the chart.</p>
+    </div>
+    <div class="box">
+      <h3>What the points are for the system</h3>
+      <div class="tw"><table>
+        <tr><th>In the YAML</th><th>Means</th><th>Who uses it</th></tr>
+        <tr><td><b style="color:var(--sl)">sl1, sl2</b></td><td>left curb of the car (x and y in metres)</td><td>locate (middle of the lane), lane lines</td></tr>
+        <tr><td><b style="color:var(--sr)">sr1, sr2</b></td><td>right curb of the car</td><td>locate, lane lines</td></tr>
+        <tr><td><b style="color:var(--so)">sopt1, sopt2</b></td><td>ideal line, a point every 2 cm</td><td>the controller of car 0 (alpha −1)</td></tr>
+      </table></div>
+      <p style="margin-top:10px">The Pi never sees a clothoid. It only gets these lists of numbers. TrackNode draws a smooth cubic spline through them, and the controller steers along that spline.</p>
+      <div class="flow"><div>MATLAB clothoids</div><i>→</i><div>points every 2 cm</div><i>→</i><div>YAML</div><i>→</i><div>TrackNode: spline</div><i>→</i><div>controller + locate</div></div>
+      <p class="note" style="margin-top:8px">Calculated: a spline through points 2 cm apart stays within about 0.1 mm of the clothoid.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="part2">
+  <div class="parthead"><span class="num">2</span><h2>Where the files are, what changed, and the argument that picks the track</h2></div>
+  <div class="pis">
+    <div class="pi"><h3>Your laptop <small>MATLAB</small></h3>
+      <div class="file new">track_F_full.m<span class="tag t-new">new</span><br>builds track F, writes trackparams_F.yaml next to itself</div>
+      <div class="file old">track_E_full.m, trackparams_E.yaml<span class="tag t-old">kept</span></div>
+      <p class="note">Copy of track_F_full.m also on madp02: ~/src/mad-thesis/notes/trackgen/</p>
+    </div>
+    <div class="pi"><h3>madp02 <small>desk Pi: remotes, track, locate, controllers · 10.30.77.209</small></h3>
+      <div class="file new">~/src/mad-thesis/notes/projector_F/trackparams_F1.yaml<span class="tag t-new">new</span><br>track F, 366 points, ideal line 7.25 m (your upload, unchanged)</div>
+      <div class="file old">~/src/mad2/mad_ws/src/mbmadvisionaruco/data/trackparams.yaml<span class="tag t-old">kept</span><br>old mat, 78 points, 1.55 m. Default when no argument is given</div>
+      <div class="file old">…/data/trackparams_old.yaml<span class="tag t-old">kept</span></div>
+      <div class="file edit">~/src/mad2/…/mbmad/launch/madpislfull.launch + madpicamrc.launch<span class="tag t-edit">edited 20 Nov</span><br>camera:=false flag (backups in mad-thesis/config/launch_backups)</div>
+      <div class="file new">~/src/mad-thesis/notes/projector_F/<span class="tag t-new">new</span><br>projector pictures, marker PDF, make_projector_F.py</div>
+    </div>
+    <div class="pi"><h3>madp02cam <small>ceiling Pi: camera + vision · 10.30.77.214</small></h3>
+      <div class="file edit">~/src/mad2/…/mbmad/launch/madpicam.launch<span class="tag t-edit">edited 26 Nov + 1 Dec</span><br>arguments s1_min, s1_max, s2_min, s2_max, camera_height, marker_height; height correction calculated from them</div>
+      <div class="file old">backups: ~/src/mad-thesis/config/launch_backups/madpicam_madp02cam_before_*.launch<span class="tag t-old">kept</span></div>
+      <p class="note">The camera Pi needs no track file, only where the four frame markers are.</p>
+    </div>
+  </div>
+  <div class="two">
+    <div class="box">
+      <h3>The argument: try it</h3>
+      <div class="seg" role="group" aria-label="Track"><button id="tOld" aria-pressed="false">Old mat</button><button id="tF" aria-pressed="true">Track F</button><button id="tTypo" aria-pressed="false">Track F, typo in the path</button></div>
+      <p class="note" style="margin:10px 0 6px">madp02, terminal B, after the 5 setup lines:</p>
+      <div class="cmd"><pre id="cmdB"></pre><button class="btn" id="copyB">Copy</button></div>
+      <div class="verdict" id="verd"></div>
+      <p class="note" style="margin:12px 0 6px">madp02cam, terminal A (numbers of the picture that is projected):</p>
+      <div class="cmd"><pre id="cmdA">ros2 launch mbmad madpicam.launch s1_min:=0.10 s1_max:=2.00 s2_min:=0.11 s2_max:=1.44</pre><button class="btn" id="copyA">Copy</button></div>
+    </div>
+    <div class="box">
+      <h3>How the argument works</h3>
+      <p><code>madpislfull.launch</code> starts <code>madpitrack.launch</code>. That file has one line:</p>
+      <pre>&lt;arg name="trackparams" default="…/data/trackparams.yaml"/&gt;
+&lt;node … exec="TrackNode.py"&gt;
+    &lt;param from="$(var trackparams)"/&gt;
+&lt;/node&gt;</pre>
+      <p style="margin-top:10px">Nothing in it was edited. Without the argument the <b>default</b> (old mat) is used. With <code>trackparams:=…F1.yaml</code> your file is used. Checked on 1 Dec without starting nodes: old mat = 78 points, 1.55 m; with the argument = 366 points, 7.25 m.</p>
+      <p class="note">A wrong path does not stop the launch with a clear message in every case, so check the length before giving speed (I do this after your "ready").</p>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="part3">
+  <div class="parthead"><span class="num">3</span><h2>How the new track is tied to the marker positions</h2></div>
+  <div class="two">
+    <div class="box">
+      <canvas id="cv3" width="900" height="660" aria-label="Track, markers and camera view"></canvas>
+      <div class="ctrl">
+        <div class="seg" role="group" aria-label="View"><button id="v3a" aria-pressed="true">System view (metres in the YAML)</button><button id="v3b" aria-pressed="false">Floor view (as projected)</button></div>
+        <div class="seg" role="group" aria-label="Numbers"><button id="n3a" aria-pressed="true">Right numbers</button><button id="n3b" aria-pressed="false">Forgot the numbers</button></div>
+      </div>
+      <div class="ctrl">
+        <label for="shr">Projector shift right <input type="range" id="shr" min="-15" max="15" value="7"> <span id="shrv" style="font-family:var(--f-mono)"></span></label>
+        <label for="shd">down <input type="range" id="shd" min="-10" max="10" value="7.5" step="0.5"> <span id="shdv" style="font-family:var(--f-mono)"></span></label>
+      </div>
+      <div class="legend" id="leg3"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+      <div class="box"><h3 id="p3t"></h3><div id="p3p"></div></div>
+      <div class="box"><h3>The one rule</h3>
+        <p>Track and marker spots come from the <b>same script and the same coordinates</b>. Zero is the corner of the green floor, s1 to the right, s2 up. The vision learns from the four paper markers where these coordinates lie in the camera image, so a car's position always lands on the track it sees projected.</p>
+        <div class="tw"><table><tr><th>Marker</th><th>Place</th><th>s1</th><th>s2</th></tr>
+          <tr><td>6</td><td>top left</td><td>0.10</td><td>1.44</td></tr><tr><td>5</td><td>top right</td><td>2.00</td><td>1.44</td></tr>
+          <tr><td>4</td><td>bottom left</td><td>0.10</td><td>0.11</td></tr><tr><td>7</td><td>bottom right</td><td>2.00</td><td>0.11</td></tr></table></div>
+      </div>
+    </div>
+  </div>
+  <div class="two">
+    <div class="box">
+      <h3>The proof: your position check, 1 Dec</h3>
+      <canvas id="cv4" width="900" height="380" aria-label="Position check at the start line"></canvas>
+      <div class="legend"><span><i class="sw" style="background:var(--muted)"></i>expected (track F)</span><span><i class="sw" style="background:var(--hi)"></i>measured by the vision</span></div>
+    </div>
+    <div class="box">
+      <div class="tw"><table id="pct"><tr><th>Spot</th><th>Measured s1, s2</th><th>Expected s2</th><th>Off</th></tr></table></div>
+      <p style="margin-top:10px">Left edge to right edge: <b id="lr"></b> (target 18.0 cm). The middle is halfway. Left is up, so nothing is mirrored or swapped.</p>
+      <p>All three start-line readings are about <b>1.1 cm too high</b>. At the right hairpin the one reading was only 0.3 cm off, so the shift is probably only at the top (papers 5 and 6). One reading there is not proof.</p>
+      <p class="note">The right hairpin was found only rarely (0.3 %). That is the detection problem, not the coordinates.</p>
+    </div>
+  </div>
+</section>
+</div>
+<script>
+const D={"sl":[[0.5599,0.58,0.6,0.62,0.64,0.66,0.68,0.7,0.72,0.7401,0.7601,0.7801,0.8001,0.8201,0.8401,0.8601,0.8801,0.9001,0.9201,0.9401,0.9601,0.9801,1.0002,1.0202,1.0402,1.0602,1.0802,1.1002,1.1202,1.1402,1.1602,1.1802,1.2002,1.2202,1.2402,1.2602,1.2803,1.3003,1.3203,1.3403,1.3603,1.3803,1.4003,1.4203,1.4403,1.4603,1.4803,1.5003,1.5204,1.5405,1.561,1.5818,1.6029,1.6242,1.6462,1.6689,1.6925,1.717,1.7422,1.7679,1.7932,1.8175,1.8409,1.863,1.8838,1.9032,1.9214,1.9382,1.9532,1.9662,1.977,1.9855,1.992,1.9969,2.0005,2.003,2.0046,2.0055,2.0059,2.006,2.0061,2.0061,2.006,2.006,2.006,2.006,2.006,2.006,2.006,2.006,2.006,2.006,2.006,2.006,2.006,2.006,2.006,2.006,2.006,2.006,2.006,2.006,2.006,2.006,2.006,2.0058,2.0044,2.0008,1.9946,1.9836,1.9697,1.9531,1.9339,1.9122,1.8883,1.8637,1.8371,1.8088,1.7797,1.75,1.7204,1.6911,1.6625,1.6353,1.6098,1.5856,1.5634,1.5435,1.5263,1.5128,1.5024,1.494,1.489,1.4867,1.486,1.486,1.486,1.486,1.486,1.486,1.486,1.486,1.486,1.486,1.486,1.486,1.486,1.486,1.486,1.486,1.4855,1.484,1.4815,1.4782,1.474,1.4688,1.4628,1.4561,1.4487,1.4407,1.4323,1.4233,1.4139,1.4043,1.3947,1.3853,1.3763,1.3678,1.3599,1.3526,1.346,1.3402,1.3353,1.3313,1.3284,1.3264,1.3253,1.3248,1.3249,1.325,1.325,1.325,1.325,1.325,1.325,1.325,1.325,1.325,1.325,1.325,1.3254,1.3258,1.3259,1.3249,1.3218,1.3158,1.3064,1.2937,1.278,1.2597,1.239,1.2157,1.1898,1.1616,1.1336,1.1063,1.077,1.0472,1.0178,0.989,0.9612,0.9348,0.9101,0.8875,0.8673,0.8496,0.8346,0.8226,0.8137,0.8081,0.8053,0.8044,0.8044,0.8047,0.8049,0.805,0.805,0.805,0.805,0.805,0.805,0.805,0.805,0.805,0.805,0.8051,0.8051,0.8045,0.8033,0.8013,0.7984,0.7943,0.7893,0.7832,0.7761,0.7683,0.76,0.7514,0.7426,0.7339,0.7248,0.7155,0.7065,0.6974,0.6886,0.6805,0.6731,0.6663,0.6603,0.6553,0.6514,0.6483,0.646,0.6446,0.644,0.644,0.644,0.644,0.644,0.644,0.644,0.644,0.644,0.644,0.644,0.644,0.644,0.644,0.644,0.6439,0.643,0.6402,0.6347,0.6261,0.6145,0.5997,0.5818,0.5614,0.5387,0.5141,0.488,0.4603,0.4316,0.4037,0.3765,0.3502,0.3232,0.2955,0.2686,0.2417,0.2151,0.1901,0.1677,0.1481,0.1313,0.1185,0.1084,0.1009,0.0964,0.0945,0.094,0.094,0.094,0.094,0.094,0.094,0.094,0.094,0.094,0.094,0.094,0.094,0.094,0.094,0.094,0.094,0.094,0.094,0.094,0.094,0.094,0.094,0.094,0.094,0.094,0.094,0.0941,0.0945,0.0953,0.0968,0.0991,0.1024,0.107,0.1133,0.1217,0.1321,0.1444,0.1587,0.1748,0.1927,0.2123,0.2334,0.2557,0.279,0.3035,0.3287,0.354,0.3789,0.4031,0.4265,0.4492,0.4715,0.4934,0.5149,0.5359,0.5599],[1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.386,1.3859,1.3857,1.3853,1.3845,1.3834,1.3816,1.3789,1.3749,1.3692,1.3615,1.3517,1.3399,1.3263,1.311,1.2941,1.2757,1.2558,1.2342,1.2109,1.1864,1.1613,1.1361,1.1112,1.0869,1.0629,1.0395,1.0166,0.9943,0.9728,0.952,0.9317,0.9116,0.8915,0.8716,0.8516,0.8316,0.8116,0.7916,0.7716,0.7516,0.7316,0.7116,0.6916,0.6716,0.6516,0.6316,0.6115,0.5915,0.5715,0.5515,0.5315,0.5115,0.4915,0.4715,0.4511,0.4287,0.4031,0.3763,0.3491,0.3192,0.2924,0.2679,0.2454,0.2251,0.2075,0.1933,0.1816,0.1729,0.1674,0.1652,0.1664,0.171,0.1789,0.1899,0.2037,0.2205,0.2401,0.2621,0.2861,0.3103,0.3345,0.3634,0.3921,0.4185,0.4423,0.4635,0.4836,0.5036,0.5236,0.5436,0.5636,0.5836,0.6036,0.6236,0.6437,0.6637,0.6837,0.7037,0.7235,0.7418,0.7557,0.7667,0.7771,0.7865,0.7949,0.8029,0.8101,0.8164,0.8219,0.8264,0.8299,0.8324,0.8339,0.8343,0.8336,0.8318,0.829,0.8252,0.8204,0.8147,0.8081,0.8008,0.7928,0.7842,0.7753,0.7654,0.7529,0.7374,0.7191,0.699,0.6787,0.6587,0.6387,0.6187,0.5987,0.5787,0.5586,0.5386,0.5187,0.4995,0.4804,0.4599,0.4371,0.4118,0.3845,0.3566,0.3285,0.3014,0.276,0.2527,0.2316,0.2128,0.1965,0.1832,0.174,0.168,0.1649,0.1652,0.1689,0.1759,0.1862,0.1995,0.2158,0.2347,0.2559,0.2794,0.3047,0.3318,0.3601,0.3886,0.4154,0.4399,0.4622,0.4829,0.5023,0.5218,0.5416,0.5616,0.5816,0.6016,0.6216,0.6417,0.6617,0.6817,0.7019,0.7217,0.7399,0.7552,0.7674,0.7769,0.7852,0.7935,0.8013,0.8086,0.8153,0.8212,0.8261,0.8299,0.8326,0.8342,0.8346,0.8341,0.8324,0.8295,0.8256,0.8208,0.8151,0.8085,0.8011,0.7932,0.785,0.7757,0.7652,0.7533,0.7385,0.7203,0.7004,0.6804,0.6604,0.6404,0.6204,0.6004,0.5804,0.5604,0.5404,0.5203,0.5003,0.4803,0.4601,0.4385,0.4141,0.3873,0.3591,0.3312,0.305,0.2798,0.2561,0.2347,0.2158,0.1997,0.1867,0.1766,0.1697,0.1657,0.1642,0.1647,0.1671,0.172,0.1795,0.1903,0.2049,0.223,0.2435,0.2663,0.291,0.3159,0.3421,0.3701,0.398,0.4243,0.4476,0.4684,0.4884,0.5084,0.5284,0.5484,0.5684,0.5884,0.6084,0.6284,0.6485,0.6685,0.6885,0.7085,0.7285,0.7485,0.7685,0.7885,0.8085,0.8285,0.8485,0.8685,0.8885,0.9085,0.9286,0.9488,0.9696,0.991,1.0132,1.0359,1.059,1.0827,1.1072,1.1324,1.1577,1.1826,1.2067,1.2298,1.2518,1.2725,1.2917,1.3091,1.3247,1.3385,1.3503,1.3602,1.3679,1.3737,1.3779,1.3809,1.383,1.3844,1.3853,1.3858,1.386,1.386]],"sr":[[0.56,0.58,0.6,0.62,0.64,0.66,0.68,0.7,0.72,0.7401,0.7601,0.7801,0.8001,0.8201,0.8401,0.8601,0.8801,0.9001,0.9201,0.9401,0.9601,0.9801,1.0002,1.0202,1.0402,1.0602,1.0802,1.1002,1.1202,1.1402,1.1602,1.1802,1.2002,1.2202,1.2402,1.2602,1.2803,1.3003,1.3203,1.3403,1.3603,1.3803,1.4003,1.4203,1.4403,1.4603,1.4803,1.5003,1.5203,1.5402,1.5597,1.5789,1.5979,1.6165,1.6345,1.6517,1.6679,1.6828,1.6967,1.7093,1.7213,1.733,1.7441,1.755,1.7653,1.7749,1.7837,1.7914,1.7981,1.8038,1.8088,1.8131,1.8167,1.8197,1.822,1.8237,1.8249,1.8256,1.8259,1.826,1.8261,1.8261,1.826,1.826,1.826,1.826,1.826,1.826,1.826,1.826,1.826,1.826,1.826,1.826,1.826,1.826,1.826,1.826,1.826,1.826,1.826,1.826,1.826,1.826,1.826,1.8259,1.8252,1.8235,1.8223,1.8189,1.815,1.8099,1.8038,1.797,1.7896,1.7827,1.7741,1.7654,1.7564,1.7471,1.738,1.729,1.7203,1.7118,1.7044,1.6967,1.6897,1.6836,1.6783,1.6739,1.6721,1.6695,1.6676,1.6664,1.666,1.666,1.666,1.666,1.666,1.666,1.666,1.666,1.666,1.666,1.666,1.666,1.666,1.666,1.666,1.6659,1.6648,1.6609,1.654,1.6438,1.6302,1.6135,1.5939,1.5715,1.5467,1.5199,1.4914,1.4619,1.4318,1.4014,1.3711,1.3412,1.3121,1.2841,1.2578,1.2335,1.2118,1.1928,1.1767,1.1639,1.1543,1.1484,1.1456,1.1448,1.1449,1.145,1.145,1.145,1.145,1.145,1.145,1.145,1.145,1.145,1.145,1.145,1.1454,1.1459,1.146,1.1454,1.144,1.1422,1.1394,1.1354,1.1304,1.1244,1.1179,1.111,1.1032,1.0951,1.0862,1.0775,1.0683,1.0593,1.0504,1.0416,1.0332,1.0251,1.0175,1.0105,1.0045,0.9992,0.9947,0.991,0.9882,0.9862,0.9849,0.9844,0.9844,0.9847,0.9849,0.985,0.985,0.985,0.985,0.985,0.985,0.985,0.985,0.985,0.985,0.9851,0.985,0.984,0.981,0.9747,0.9644,0.9508,0.9341,0.9146,0.8927,0.8686,0.8425,0.8145,0.7851,0.7544,0.7236,0.693,0.6627,0.6337,0.6059,0.5796,0.5553,0.5334,0.5143,0.4978,0.4845,0.4748,0.4685,0.4651,0.4641,0.464,0.464,0.464,0.464,0.464,0.464,0.464,0.464,0.464,0.464,0.464,0.464,0.464,0.464,0.4639,0.4634,0.4621,0.46,0.4574,0.4545,0.4502,0.4447,0.4385,0.4316,0.4245,0.4171,0.4084,0.3978,0.3862,0.3734,0.3598,0.3469,0.3352,0.3259,0.3187,0.3115,0.3039,0.297,0.2909,0.2858,0.2828,0.2797,0.277,0.2752,0.2743,0.274,0.274,0.274,0.274,0.274,0.274,0.274,0.274,0.274,0.274,0.274,0.274,0.274,0.274,0.274,0.274,0.274,0.274,0.274,0.274,0.274,0.274,0.274,0.274,0.274,0.274,0.2741,0.2744,0.2751,0.2762,0.2778,0.28,0.2828,0.2862,0.2904,0.2954,0.3013,0.308,0.3155,0.3238,0.3328,0.3425,0.353,0.3641,0.3756,0.3877,0.4006,0.4146,0.4299,0.4462,0.4633,0.4809,0.499,0.5175,0.5366,0.56],[1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.206,1.2059,1.2057,1.2053,1.2047,1.2038,1.2024,1.2006,1.1982,1.1951,1.1913,1.1866,1.181,1.1745,1.167,1.1586,1.1496,1.1399,1.13,1.1197,1.1088,1.0971,1.0845,1.0706,1.0558,1.0401,1.0238,1.0068,0.989,0.9705,0.9513,0.9316,0.9118,0.8918,0.8717,0.8516,0.8316,0.8116,0.7916,0.7716,0.7516,0.7316,0.7116,0.6916,0.6716,0.6516,0.6316,0.6115,0.5915,0.5715,0.5515,0.5315,0.5115,0.4915,0.4714,0.4518,0.4343,0.4199,0.4072,0.401,0.3918,0.3846,0.3769,0.3698,0.3635,0.358,0.3541,0.3502,0.3476,0.3458,0.3452,0.3455,0.347,0.3494,0.3528,0.3568,0.3622,0.3683,0.3751,0.3824,0.3906,0.3944,0.4035,0.4151,0.4287,0.4448,0.4636,0.4836,0.5036,0.5236,0.5436,0.5636,0.5836,0.6036,0.6236,0.6436,0.6636,0.6836,0.7037,0.7238,0.7456,0.7716,0.8002,0.8287,0.857,0.8844,0.9099,0.9334,0.9545,0.9729,0.9881,0.9999,1.0083,1.013,1.0143,1.0121,1.0064,0.9971,0.9845,0.9686,0.9497,0.9281,0.9041,0.878,0.8503,0.8211,0.7919,0.7645,0.74,0.7183,0.6984,0.6787,0.6587,0.6387,0.6187,0.5987,0.5787,0.5586,0.5386,0.5185,0.4977,0.4768,0.4574,0.4402,0.4255,0.4131,0.404,0.3956,0.3872,0.379,0.3714,0.3648,0.3592,0.3543,0.3505,0.3476,0.3457,0.3447,0.3448,0.3459,0.348,0.3512,0.3552,0.3602,0.3661,0.3724,0.3795,0.3871,0.3954,0.4043,0.4148,0.4277,0.4433,0.461,0.4803,0.5009,0.5215,0.5416,0.5616,0.5816,0.6016,0.6216,0.6417,0.6617,0.6817,0.7015,0.7216,0.7435,0.7682,0.7957,0.8254,0.8547,0.8824,0.9081,0.9316,0.9524,0.9707,0.9861,0.9985,1.0076,1.0131,1.0146,1.0127,1.0069,0.9978,0.9855,0.9698,0.9512,0.9299,0.9063,0.8804,0.8525,0.8239,0.7954,0.7676,0.7424,0.7206,0.7004,0.6804,0.6604,0.6404,0.6204,0.6004,0.5804,0.5604,0.5404,0.5203,0.5003,0.4803,0.4605,0.4421,0.4265,0.4135,0.4026,0.3939,0.3873,0.38,0.3727,0.3662,0.3605,0.3558,0.3522,0.349,0.3464,0.3448,0.3442,0.3444,0.3455,0.3476,0.3501,0.353,0.3569,0.3624,0.3688,0.3758,0.3834,0.3893,0.3974,0.4073,0.4189,0.4325,0.4492,0.4684,0.4884,0.5084,0.5284,0.5484,0.5684,0.5884,0.6084,0.6284,0.6485,0.6685,0.6885,0.7085,0.7285,0.7485,0.7685,0.7885,0.8085,0.8285,0.8485,0.8685,0.8885,0.9085,0.9285,0.9483,0.9676,0.9861,1.004,1.0212,1.0379,1.0538,1.0686,1.0823,1.0949,1.1069,1.1184,1.1293,1.1396,1.1491,1.1579,1.166,1.1733,1.1798,1.1854,1.1901,1.1941,1.1973,1.1999,1.202,1.2036,1.2047,1.2054,1.2058,1.206,1.206]],"so":[[0.56,0.58,0.6,0.62,0.64,0.66,0.68,0.7,0.72,0.7401,0.7601,0.7801,0.8001,0.8201,0.8401,0.8601,0.8801,0.9001,0.9201,0.9401,0.9601,0.9801,1.0002,1.0202,1.0402,1.0602,1.0802,1.1002,1.1202,1.1402,1.1602,1.1802,1.2002,1.2202,1.2402,1.2602,1.2803,1.3003,1.3203,1.3403,1.3603,1.3803,1.4003,1.4203,1.4403,1.4603,1.4803,1.5003,1.5203,1.5404,1.5604,1.5804,1.6004,1.6204,1.6403,1.6603,1.6802,1.6999,1.7194,1.7386,1.7572,1.7753,1.7925,1.809,1.8245,1.839,1.8525,1.8648,1.8757,1.885,1.8929,1.8993,1.9044,1.9083,1.9113,1.9134,1.9147,1.9155,1.9159,1.916,1.9161,1.9161,1.916,1.916,1.916,1.916,1.916,1.916,1.916,1.916,1.916,1.916,1.916,1.916,1.916,1.916,1.916,1.916,1.916,1.916,1.916,1.916,1.916,1.916,1.916,1.9158,1.9148,1.9121,1.9084,1.9012,1.8924,1.8815,1.8688,1.8546,1.839,1.8232,1.8056,1.7871,1.768,1.7486,1.7292,1.7101,1.6914,1.6736,1.6571,1.6411,1.6265,1.6135,1.6023,1.5933,1.5872,1.5817,1.5783,1.5766,1.576,1.576,1.576,1.576,1.576,1.576,1.576,1.576,1.576,1.576,1.576,1.576,1.576,1.576,1.576,1.576,1.5752,1.5724,1.5678,1.561,1.5521,1.5412,1.5283,1.5138,1.4977,1.4803,1.4618,1.4426,1.4228,1.4029,1.3829,1.3633,1.3442,1.3259,1.3088,1.2931,1.2789,1.2665,1.256,1.2476,1.2413,1.2374,1.2354,1.2348,1.2349,1.235,1.235,1.235,1.235,1.235,1.235,1.235,1.235,1.235,1.235,1.235,1.2354,1.2359,1.236,1.2352,1.2329,1.229,1.2229,1.2146,1.2042,1.192,1.1785,1.1634,1.1465,1.1284,1.1099,1.0919,1.0726,1.0533,1.0341,1.0153,0.9972,0.98,0.9638,0.949,0.9359,0.9244,0.9146,0.9068,0.9009,0.8971,0.8951,0.8944,0.8944,0.8947,0.8949,0.895,0.895,0.895,0.895,0.895,0.895,0.895,0.895,0.895,0.895,0.8951,0.895,0.8943,0.8922,0.888,0.8814,0.8726,0.8617,0.8489,0.8344,0.8185,0.8012,0.783,0.7639,0.7442,0.7242,0.7043,0.6846,0.6655,0.6473,0.6301,0.6142,0.5999,0.5873,0.5766,0.5679,0.5616,0.5572,0.5549,0.5541,0.554,0.554,0.554,0.554,0.554,0.554,0.554,0.554,0.554,0.554,0.554,0.554,0.554,0.554,0.5539,0.5532,0.5512,0.5474,0.5417,0.5345,0.5249,0.5133,0.4999,0.4851,0.4693,0.4526,0.4344,0.4147,0.3949,0.375,0.355,0.335,0.3154,0.2973,0.2802,0.2633,0.247,0.2323,0.2195,0.2086,0.2007,0.194,0.189,0.1858,0.1844,0.184,0.184,0.184,0.184,0.184,0.184,0.184,0.184,0.184,0.184,0.184,0.184,0.184,0.184,0.184,0.184,0.184,0.184,0.184,0.184,0.184,0.184,0.184,0.184,0.184,0.184,0.1841,0.1845,0.1852,0.1865,0.1885,0.1912,0.1949,0.1998,0.206,0.2137,0.2229,0.2333,0.2452,0.2583,0.2726,0.2879,0.3043,0.3216,0.3395,0.3582,0.3773,0.3968,0.4165,0.4363,0.4562,0.4762,0.4962,0.5162,0.5362,0.56],[1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.296,1.2959,1.2957,1.2953,1.2946,1.2936,1.292,1.2898,1.2866,1.2822,1.2764,1.2692,1.2605,1.2504,1.239,1.2264,1.2127,1.1979,1.1821,1.1653,1.1476,1.1292,1.1103,1.0909,1.0713,1.0515,1.0316,1.0117,0.9917,0.9717,0.9517,0.9317,0.9117,0.8917,0.8716,0.8516,0.8316,0.8116,0.7916,0.7716,0.7516,0.7316,0.7116,0.6916,0.6716,0.6516,0.6316,0.6115,0.5915,0.5715,0.5515,0.5315,0.5115,0.4915,0.4715,0.4515,0.4315,0.4115,0.3918,0.375,0.3555,0.3385,0.3224,0.3076,0.2943,0.2827,0.2737,0.2659,0.2602,0.2566,0.2552,0.256,0.259,0.2641,0.2713,0.2803,0.2914,0.3042,0.3186,0.3343,0.3505,0.3645,0.3835,0.4036,0.4236,0.4436,0.4636,0.4836,0.5036,0.5236,0.5436,0.5636,0.5836,0.6036,0.6236,0.6436,0.6636,0.6837,0.7037,0.7237,0.7437,0.7637,0.7835,0.8029,0.8217,0.8397,0.8564,0.8718,0.8855,0.8974,0.9072,0.9149,0.9204,0.9235,0.9243,0.9228,0.9191,0.9131,0.9048,0.8945,0.8822,0.8681,0.8524,0.8354,0.8172,0.7982,0.7786,0.7587,0.7387,0.7187,0.6987,0.6787,0.6587,0.6387,0.6187,0.5987,0.5787,0.5586,0.5386,0.5186,0.4986,0.4786,0.4586,0.4386,0.4186,0.3988,0.3803,0.362,0.3443,0.3275,0.3121,0.2982,0.286,0.2754,0.2668,0.2608,0.2569,0.2548,0.255,0.2574,0.262,0.2687,0.2774,0.288,0.3004,0.3142,0.3294,0.3459,0.3636,0.3822,0.4017,0.4216,0.4416,0.4616,0.4816,0.5016,0.5216,0.5416,0.5616,0.5816,0.6016,0.6216,0.6417,0.6617,0.6817,0.7017,0.7217,0.7417,0.7617,0.7816,0.8011,0.82,0.8379,0.8547,0.8701,0.8839,0.8959,0.9061,0.9142,0.9201,0.9237,0.9246,0.9234,0.9197,0.9137,0.9055,0.8953,0.8831,0.8692,0.8537,0.8368,0.8187,0.7998,0.7803,0.7604,0.7404,0.7204,0.7004,0.6804,0.6604,0.6404,0.6204,0.6004,0.5804,0.5604,0.5404,0.5203,0.5003,0.4803,0.4603,0.4403,0.4203,0.4004,0.3808,0.3625,0.3461,0.3299,0.3144,0.3005,0.2881,0.2778,0.2695,0.2628,0.258,0.2552,0.2542,0.2545,0.2563,0.2598,0.2648,0.2716,0.2809,0.2927,0.3062,0.321,0.3372,0.3526,0.3697,0.3887,0.4084,0.4284,0.4484,0.4684,0.4884,0.5084,0.5284,0.5484,0.5684,0.5884,0.6084,0.6284,0.6485,0.6685,0.6885,0.7085,0.7285,0.7485,0.7685,0.7885,0.8085,0.8285,0.8485,0.8685,0.8885,0.9085,0.9286,0.9486,0.9686,0.9886,1.0086,1.0285,1.0484,1.0683,1.0879,1.1073,1.1263,1.1448,1.1626,1.1796,1.1957,1.2108,1.2248,1.2375,1.249,1.2591,1.2679,1.2751,1.281,1.2855,1.2889,1.2914,1.2933,1.2946,1.2954,1.2958,1.296,1.296]],"pts":[[0.54,1.296,0.0],[0.639,1.296,0.0],[0.739,1.296,0.0],[0.838,1.296,0.0],[0.938,1.296,0.0],[1.037,1.296,0.0],[1.136,1.296,0.0],[1.236,1.296,0.0],[1.335,1.296,0.0],[1.435,1.296,0.0],[1.534,1.296,0.0],[1.633,1.294,-3.1],[1.731,1.279,-17.1],[1.818,1.232,-39.4],[1.881,1.156,-62.2],[1.91,1.061,-81.5],[1.916,0.962,-89.7],[1.916,0.863,-90.0],[1.916,0.763,-90.0],[1.916,0.664,-90.0],[1.916,0.564,-90.0],[1.916,0.465,-90.0],[1.906,0.367,-109.9],[1.847,0.288,-143.4],[1.755,0.255,-176.9],[1.66,0.278,149.6],[1.593,0.35,116.1],[1.576,0.446,90.0],[1.576,0.546,90.0],[1.576,0.645,90.0],[1.576,0.745,90.1],[1.552,0.84,120.1],[1.481,0.907,153.6],[1.384,0.923,-172.9],[1.295,0.884,-139.4],[1.242,0.801,-105.9],[1.235,0.702,-90.0],[1.235,0.603,-90.0],[1.235,0.503,-90.0],[1.234,0.404,-96.9],[1.194,0.314,-130.4],[1.112,0.261,-163.9],[1.014,0.262,162.6],[0.933,0.317,129.1],[0.896,0.408,95.6],[0.895,0.507,90.0],[0.895,0.607,90.0],[0.895,0.706,90.0],[0.887,0.805,107.2],[0.832,0.886,140.7],[0.742,0.924,174.2],[0.646,0.905,-152.3],[0.576,0.836,-118.8],[0.554,0.741,-90.0],[0.554,0.641,-90.0],[0.554,0.542,-90.0],[0.554,0.442,-90.0],[0.535,0.346,-117.5],[0.467,0.276,-151.0],[0.371,0.254,-180.0],[0.275,0.274,152.2],[0.205,0.343,118.7],[0.184,0.439,90.0],[0.184,0.538,90.0],[0.184,0.638,90.0],[0.184,0.737,90.0],[0.184,0.837,90.0],[0.184,0.936,90.0],[0.187,1.035,84.7],[0.208,1.132,68.2],[0.262,1.215,45.4],[0.344,1.27,22.6],[0.441,1.292,5.7],[0.54,1.296,0.0]],"old":[[0.4655,0.4857,0.5058,0.5258,0.5458,0.5655,0.5849,0.6039,0.6222,0.6395,0.6552,0.6687,0.6794,0.6866,0.6901,0.6901,0.6868,0.6802,0.6701,0.6568,0.6406,0.6223,0.6026,0.5825,0.5624,0.5426,0.5229,0.5032,0.4833,0.4633,0.4433,0.4233,0.4032,0.3832,0.3633,0.3433,0.3233,0.3032,0.2831,0.2629,0.2428,0.2227,0.2028,0.1833,0.164,0.1442,0.1241,0.1042,0.0855,0.0689,0.0552,0.045,0.0389,0.0371,0.0396,0.0465,0.0572,0.0714,0.0881,0.1065,0.1257,0.1453,0.165,0.1848,0.2046,0.2244,0.2443,0.2643,0.2844,0.3045,0.3246,0.3448,0.3649,0.3851,0.4052,0.4254,0.4455,0.4655],[0.3775,0.3771,0.3759,0.3739,0.3708,0.3667,0.3613,0.3545,0.3461,0.3358,0.3232,0.3082,0.2911,0.2723,0.2525,0.2323,0.2125,0.1935,0.176,0.1609,0.1489,0.1407,0.1365,0.1359,0.1379,0.1417,0.1461,0.1502,0.1535,0.1561,0.1584,0.1605,0.1627,0.1653,0.1682,0.1711,0.1735,0.175,0.1761,0.1764,0.1755,0.1735,0.1706,0.1652,0.1596,0.1558,0.1553,0.1587,0.1661,0.1775,0.1922,0.2096,0.2288,0.2488,0.2687,0.2877,0.3047,0.319,0.3302,0.3385,0.3446,0.3493,0.3532,0.3571,0.3608,0.3645,0.3677,0.3704,0.3725,0.3739,0.3748,0.3754,0.376,0.3766,0.3774,0.3781,0.3784,0.3775]],"oldsl":[[0.4915,0.5172,0.5429,0.5686,0.5943,0.62,0.6456,0.6711,0.6963,0.7207,0.7437,0.7645,0.7822,0.7953,0.8029,0.8063,0.8074,0.8073,0.8065,0.8055,0.8044,0.8037,0.8037,0.804,0.8027,0.7973,0.7865,0.7712,0.7525,0.7311,0.7083,0.6851,0.6621,0.6395,0.6174,0.5957,0.5745,0.5536,0.533,0.5125,0.4919,0.4712,0.4501,0.4289,0.4074,0.3857,0.364,0.3421,0.3198,0.2963,0.2738,0.2585,0.2494,0.2421,0.2308,0.2151,0.1963,0.1754,0.1533,0.1304,0.1072,0.0841,0.0617,0.0403,0.0203,0.0019,-0.0145,-0.0286,-0.0402,-0.0493,-0.0558,-0.0598,-0.0613,-0.0603,-0.0569,-0.0511,-0.043,-0.0324,-0.0191,-0.0032,0.0154,0.0362,0.0588,0.0826,0.1071,0.1322,0.1576,0.1832,0.2088,0.2345,0.2602,0.2859,0.3116,0.3373,0.363,0.3887,0.4144,0.4401,0.4658,0.4915],[0.4445,0.4447,0.4448,0.4451,0.4455,0.4458,0.4453,0.4436,0.4399,0.4335,0.4237,0.4102,0.3927,0.3714,0.3472,0.3217,0.2961,0.2706,0.2453,0.2203,0.1956,0.1712,0.1472,0.1234,0.0998,0.0767,0.0551,0.0363,0.0209,0.0101,0.0039,0.0019,0.003,0.0065,0.0119,0.0187,0.0268,0.0359,0.0456,0.0559,0.0662,0.0764,0.0864,0.0961,0.1056,0.1151,0.1245,0.134,0.1429,0.1478,0.1412,0.123,0.1013,0.0792,0.0592,0.0427,0.0298,0.0205,0.0145,0.0119,0.0127,0.0169,0.0244,0.0349,0.0481,0.0638,0.0818,0.1017,0.1233,0.1462,0.17,0.1944,0.2191,0.2439,0.2685,0.2928,0.3164,0.3391,0.3605,0.3798,0.3966,0.4105,0.4216,0.4302,0.4366,0.4412,0.4442,0.4461,0.4471,0.4473,0.4472,0.4467,0.4462,0.4457,0.4452,0.4447,0.4444,0.4443,0.4444,0.4445]],"oldsr":[[0.4908,0.5055,0.5201,0.5347,0.5494,0.5641,0.5787,0.5933,0.6078,0.622,0.6357,0.6481,0.6576,0.663,0.6653,0.6658,0.6654,0.6639,0.6597,0.6508,0.6371,0.6229,0.6089,0.595,0.5813,0.5678,0.5544,0.5411,0.528,0.5149,0.5019,0.489,0.4761,0.4632,0.4503,0.4373,0.4242,0.4111,0.3979,0.3845,0.371,0.3573,0.3434,0.3294,0.3152,0.3009,0.2865,0.2719,0.2573,0.2426,0.2279,0.2135,0.1994,0.1862,0.1743,0.1642,0.156,0.1498,0.1457,0.1429,0.1397,0.1339,0.1239,0.1105,0.0971,0.0872,0.0804,0.076,0.0745,0.0766,0.0822,0.0906,0.1011,0.1129,0.1257,0.1392,0.1531,0.1674,0.1819,0.1965,0.2112,0.2259,0.2407,0.2554,0.2701,0.2848,0.2995,0.3143,0.329,0.3437,0.3584,0.3731,0.3879,0.4026,0.4173,0.432,0.4467,0.4614,0.4761,0.4908],[0.3077,0.3074,0.3061,0.3051,0.3045,0.304,0.3033,0.3023,0.3005,0.2976,0.2931,0.2859,0.2752,0.2617,0.2472,0.2324,0.2176,0.2019,0.1862,0.1746,0.1704,0.1704,0.1725,0.1757,0.1792,0.1831,0.1875,0.1923,0.1975,0.203,0.2087,0.2147,0.2207,0.2269,0.2332,0.2394,0.2456,0.2517,0.2576,0.2633,0.2688,0.2739,0.2787,0.283,0.2869,0.2902,0.2929,0.2949,0.2963,0.2968,0.2962,0.2941,0.2903,0.2843,0.2759,0.2655,0.2534,0.2402,0.2263,0.212,0.1979,0.1849,0.1748,0.1706,0.1754,0.1865,0.1997,0.2139,0.2286,0.243,0.2564,0.2681,0.278,0.2863,0.2931,0.2985,0.3027,0.3057,0.3078,0.3091,0.3097,0.3098,0.3097,0.3092,0.3087,0.3083,0.308,0.308,0.3083,0.3088,0.3093,0.3097,0.3099,0.3098,0.3094,0.3088,0.3082,0.3076,0.3072,0.3077]],"pc":[{"spot":"1_middle","s1":0.5643,"s2":1.3082,"psi":-2.1},{"spot":"2_left_edge","s1":0.5586,"s2":1.3953,"psi":2.6},{"spot":"3_right_edge","s1":0.5622,"s2":1.219,"psi":-1.5},{"spot":"4_right_hairpin_bottom","s1":1.7597,"s2":0.2586,"psi":1.0}]};
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+const C={};function rc(){['--fg','--muted','--line','--grid','--sl','--sr','--so','--pts','--hi','--asph','--floor','--cam','--panel','--bg'].forEach(k=>C[k.slice(2)]=css(k));}
+const P=a=>a[0].map((x,i)=>[x,a[1][i]]);
+const SO=P(D.so),SL=P(D.sl),SR=P(D.sr),OSO=P(D.old),OSL=P(D.oldsl),OSR=P(D.oldsr);const N=SO.length;
+const S=[0];for(let i=1;i<N;i++)S.push(S[i-1]+Math.hypot(SO[i][0]-SO[i-1][0],SO[i][1]-SO[i-1][1]));const L=S[N-1];
+// ---------- drawing helper ----------
+function V(cv,aspect){const d=window.devicePixelRatio||1,w=cv.clientWidth||600,h=Math.round(w*aspect);cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.height=h+'px';const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+  const o={g,w,h,set(x0,x1,y0,y1,pad=14){const s=Math.min((w-2*pad)/(x1-x0),(h-2*pad)/(y1-y0));o.s=s;o.ox=w/2-s*(x0+x1)/2;o.oy=h/2+s*(y0+y1)/2;return o},
+   X:p=>o.ox+o.s*p[0],Y:p=>o.oy-o.s*p[1],
+   poly(a,col,lw,dash,close){g.beginPath();a.forEach((p,i)=>i?g.lineTo(o.X(p),o.Y(p)):g.moveTo(o.X(p),o.Y(p)));if(close)g.closePath();g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.stroke();g.setLineDash([]);},
+   fillRing(A,B,col){g.beginPath();A.forEach((p,i)=>i?g.lineTo(o.X(p),o.Y(p)):g.moveTo(o.X(p),o.Y(p)));g.closePath();[...B].reverse().forEach((p,i)=>i?g.lineTo(o.X(p),o.Y(p)):g.moveTo(o.X(p),o.Y(p)));g.closePath();g.fillStyle=col;g.fill('evenodd');},
+   band(A,B,col){g.beginPath();[...A,...[...B].reverse()].forEach((p,i)=>i?g.lineTo(o.X(p),o.Y(p)):g.moveTo(o.X(p),o.Y(p)));g.closePath();g.fillStyle=col;g.fill();},
+   rect(x,y,w2,h2,fill,stroke,lw=1,dash){g.beginPath();g.rect(o.X([x,0]),o.Y([0,y+h2]),w2*o.s,h2*o.s);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.setLineDash(dash||[]);g.stroke();g.setLineDash([]);}},
+   dot(p,r,col,ring){g.beginPath();g.arc(o.X(p),o.Y(p),r,0,7);if(ring){g.strokeStyle=col;g.lineWidth=2;g.stroke();}else{g.fillStyle=col;g.fill();}},
+   line(a,b,col,lw,dash){o.poly([a,b],col,lw,dash)},
+   arrow(p,ang,len,col,lw=2){const q=[p[0]+len*Math.cos(ang),p[1]+len*Math.sin(ang)];o.line(p,q,col,lw);const a=Math.atan2(-(q[1]-p[1]),q[0]-p[0]),h=6;g.beginPath();g.moveTo(o.X(q),o.Y(q));g.lineTo(o.X(q)-h*Math.cos(a-.45),o.Y(q)-h*Math.sin(a-.45));g.lineTo(o.X(q)-h*Math.cos(a+.45),o.Y(q)-h*Math.sin(a+.45));g.closePath();g.fillStyle=col;g.fill();},
+   text(p,t,col,dx=6,dy=-6,font='600 12px "IBM Plex Mono",monospace',bg=true){g.font=font;const x=o.X(p)+dx,y=o.Y(p)+dy,w2=g.measureText(t).width;if(bg){g.fillStyle=C.panel;g.globalAlpha=.85;g.fillRect(x-3,y-12,w2+6,16);g.globalAlpha=1;}g.fillStyle=col;g.fillText(t,x,y);},
+   car(p,ang,col){const l=.034,b=.016,c=Math.cos(ang),s=Math.sin(ang);const pts=[[l/2,0],[-l/2,b/2],[-l/2,-b/2]].map(([u,v])=>[p[0]+u*c-v*s,p[1]+u*s+v*c]);g.beginPath();pts.forEach((q,i)=>i?g.lineTo(o.X(q),o.Y(q)):g.moveTo(o.X(q),o.Y(q)));g.closePath();g.fillStyle=col;g.fill();g.strokeStyle=C.panel;g.lineWidth=1.5;g.stroke();}};
+  return o;}
+function track(o,sl,sr,so,alpha=1){o.g.globalAlpha=alpha;o.fillRing(sl,sr,C.asph);o.poly(sl,C.sl,2,null,true);o.poly(sr,C.sr,2,null,true);if(so)o.poly(so,C.so,1.4,[6,5],true);o.g.globalAlpha=1;}
+function legend(el,items){el.innerHTML=items.map(([c,t,d])=>`<span><i class="sw" style="background:var(--${c})${d?';opacity:.6':''}"></i>${t}</span>`).join('');}
+// ---------- part 1 ----------
+const ST=[
+ {t:'The 73 points you typed',p:`<p>In <code>track_F_full.m</code>, table <code>PTS</code>, you gave the <b>centre of the road</b> point by point: x and y in cm and the <b>heading</b> (direction) in degrees. Violet dots, the small arrows show the heading.</p><p>These points are only the skeleton. Nothing is curved yet.</p>`},
+ {t:'MATLAB road(): clothoid pieces between them',p:`<p><code>road(scenario, PTS, 18, 'Heading', …)</code> joins the points with <b>clothoid pieces</b> and makes the road 18 cm wide. Because you also gave the heading, MATLAB can bend smoothly from one point to the next.</p><p class="note">Drawn here from the final curbs, because the MATLAB road object itself is not on the Pi.</p>`},
+ {t:'roadBoundaries(): the two curbs',p:`<p>MATLAB gives back the two edges of the road as many points. The longer one is the <b>outer curb</b>. It is turned to drive <b>clockwise</b>, like the old MAD76 mat.</p>`},
+ {t:'Centre line, a point every 2 cm: sopt',p:`<p>The outer curb is moved <b>9 cm inwards</b>, which gives the middle of the road. That line is cut into equal pieces of about <b>2 cm</b>: 366 points, 7.25 m. This is <b style="color:var(--so)">sopt</b>, the ideal line.</p>`},
+ {t:'sl and sr: straight across, 9 cm to each side',p:`<p>For every sopt point, <b style="color:var(--sl)">sl</b> lies 9 cm to the car's <b>left</b> and <b style="color:var(--sr)">sr</b> 9 cm to its <b>right</b>, at a right angle. So point number i of all three lists lies on one straight rung of exactly 18 cm.</p><p>This is the "straight across" pairing we chose instead of the nearest point (track E).</p>`},
+ {t:'Written to trackparams_F1.yaml',p:``},
+ {t:'On the Pi: a spline, and the car follows it',p:`<p><b>TrackNode</b> reads the six lists and lays a smooth cubic spline through the points. The controller of car 0 follows the spline through <b style="color:var(--so)">sopt</b>; locate uses the middle between <b style="color:var(--sl)">sl</b> and <b style="color:var(--sr)">sr</b> to know where the car is on the lap.</p><p class="note">The moving car is an animation at about 0.29 m/s, the speed car 0 reached in run R4.</p>`}];
+let step=0,idx=60,zoom=false,anim=0,t0=performance.now();
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ST.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=`<b>${i+1}</b><span>${s.t}</span>`;b.onclick=()=>{step=i;upd1();};$('steps').appendChild(b);});
+$('idx').oninput=e=>{idx=+e.target.value;upd1();draw2();};
+$('z1a').onclick=()=>{zoom=false;upd1();};$('z1b').onclick=()=>{zoom=true;upd1();};
+const fmt=v=>v.toFixed(6);
+function yamlSnip(i){const names=['sl1','sl2','sr1','sr2','sopt1','sopt2'],arr=[D.sl[0],D.sl[1],D.sr[0],D.sr[1],D.so[0],D.so[1]];let out='';
+  names.forEach((n,k)=>{const head=4+k*367;out+=`<span style="color:var(--muted)">${String(head).padStart(4)}</span>    ${n}:\n`;for(const j of [i-1,i,i+1]){if(j<0||j>=N)continue;const ln=head+1+j;const s=`${String(ln).padStart(4)}    - ${fmt(arr[k][j])}`;out+=j===i?`<span class="hl">${s}</span>\n`:`<span style="color:var(--muted)">${s}</span>\n`;}if(k<5)out+='       …\n';});return out;}
+function upd1(){[...$('steps').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===step));$('z1a').setAttribute('aria-pressed',!zoom);$('z1b').setAttribute('aria-pressed',zoom);
+  $('stepEy').textContent='Step '+(step+1)+' of 7';$('stepT').textContent=ST[step].t;
+  const i=idx,nx=Math.min(i+1,N-1),rung=Math.hypot(SL[i][0]-SR[i][0],SL[i][1]-SR[i][1]);
+  const kv=`<dl class="kv" style="margin-top:8px"><dt>point</dt><dd>${i+1} of ${N} · ${(S[i]).toFixed(2)} m from the start</dd><dt style="color:var(--so)">sopt</dt><dd>(${SO[i][0].toFixed(3)}, ${SO[i][1].toFixed(3)}) m</dd><dt style="color:var(--sl)">sl</dt><dd>(${SL[i][0].toFixed(3)}, ${SL[i][1].toFixed(3)}) m</dd><dt style="color:var(--sr)">sr</dt><dd>(${SR[i][0].toFixed(3)}, ${SR[i][1].toFixed(3)}) m</dd><dt>rung sl–sr</dt><dd>${(100*rung).toFixed(2)} cm</dd><dt>step to next</dt><dd>${(100*(S[nx]-S[i])).toFixed(2)} cm</dd></dl>`;
+  $('stepP').innerHTML=(step===5?`<p>Six lists, one number per line. Point ${i+1} is line ${5+i} in <b style="color:var(--sl)">sl1</b>, and 367 lines further in each next list. The YAML stores only numbers, no curves.</p><pre class="yaml">${yamlSnip(i)}</pre>`:ST[step].p)+kv;
+  $('idxv').textContent=(i+1)+' / '+N;
+  const lg=[[['pts','your PTS points']],[['asph','road 18 cm'],['so','centre (dashed)',1]],[['sl','outer curb'],['sr','inner curb']],[['so','sopt points'],['sl','sl',1],['sr','sr',1]],[['sl','sl'],['sr','sr'],['so','sopt'],['muted','rungs']],[['sl','sl'],['sr','sr'],['so','sopt'],['hi','point in the YAML']],[['so','spline through sopt'],['hi','car 0']]][step];legend($('leg1'),lg);
+  cancelAnimationFrame(anim);if(step===6&&!reduced){const loop=()=>{draw1();anim=requestAnimationFrame(loop)};loop();}else draw1();}
+function bounds1(){if(!zoom)return[-.02,2.12,.12,1.43];const p=SO[idx],h=.24;return[p[0]-h*1.4,p[0]+h*1.4,p[1]-h,p[1]+h];}
+function draw1(){rc();const o=V($('cv1'),.7).set(...bounds1());const g=o.g,i=idx;
+  // grid 10 cm
+  g.strokeStyle=C.grid;g.lineWidth=1;const b=bounds1();for(let x=Math.ceil(b[0]*10)/10;x<b[1];x+=.1)o.line([x,b[2]-1],[x,b[3]+1],C.grid,1);for(let y=Math.ceil(b[2]*10)/10;y<b[3];y+=.1)o.line([b[0]-1,y],[b[1]+1,y],C.grid,1);
+  const pts=D.pts;
+  if(step===0){track(o,SL,SR,null,.12);o.poly(pts.map(p=>[p[0],p[1]]),C.pts,1,[3,4]);pts.forEach(p=>{o.dot([p[0],p[1]],3.2,C.pts);o.arrow([p[0],p[1]],p[2]*Math.PI/180,zoom?.05:.06,C.pts,1.4);});
+    const k=pts.reduce((m,p,j)=>Math.hypot(p[0]-SO[i][0],p[1]-SO[i][1])<Math.hypot(pts[m][0]-SO[i][0],pts[m][1]-SO[i][1])?j:m,0);o.dot([pts[k][0],pts[k][1]],7,C.hi,true);o.text([pts[k][0],pts[k][1]],`PTS row ${k+1}: ${(pts[k][0]*100).toFixed(1)} cm, ${(pts[k][1]*100).toFixed(1)} cm, ${pts[k][2]}°`,C.hi,10,-10);}
+  else if(step===1){o.fillRing(SL,SR,C.asph);o.poly(SO,C.so,1.4,[6,5],true);pts.forEach(p=>o.dot([p[0],p[1]],2.4,C.pts));}
+  else if(step===2){o.fillRing(SL,SR,C.asph);o.g.globalAlpha=.35;o.fillRing(SL,SR,C.asph);o.g.globalAlpha=1;o.poly(SL,C.sl,2.5,null,true);o.poly(SR,C.sr,2.5,null,true);for(let j=0;j<N;j+=zoom?1:3){o.dot(SL[j],1.8,C.sl);o.dot(SR[j],1.8,C.sr);}}
+  else if(step===3){o.fillRing(SL,SR,C.asph);o.poly(SL,C.sl,1,[2,3],true);o.poly(SR,C.sr,1,[2,3],true);for(let j=0;j<N;j+=zoom?1:2)o.dot(SO[j],zoom?3:2,C.so);o.dot(SO[i],7,C.hi,true);o.text(SO[i],'sopt '+(i+1),C.hi,10,-10);if(zoom){const nx=Math.min(i+1,N-1);o.line(SO[i],SO[nx],C.hi,2.5);o.text(SO[nx],(100*(S[nx]-S[i])).toFixed(2)+' cm',C.hi,10,16);}}
+  else if(step===4||step===5){o.fillRing(SL,SR,C.asph);for(let j=0;j<N;j+=zoom?1:3)o.line(SL[j],SR[j],C.muted,.8);o.poly(SL,C.sl,2.2,null,true);o.poly(SR,C.sr,2.2,null,true);o.poly(SO,C.so,1.4,[6,5],true);
+    o.line(SL[i],SR[i],C.hi,3);o.dot(SL[i],5,C.sl);o.dot(SR[i],5,C.sr);o.dot(SO[i],5,C.so);o.text(SL[i],step===5?'sl1/sl2 line '+(5+i)+' / '+(372+i):'sl '+(i+1),C.sl,10,-10);o.text(SR[i],step===5?'sr1/sr2 line '+(739+i)+' / '+(1106+i):'sr '+(i+1),C.sr,10,18);if(step===5)o.text(SO[i],'sopt1/sopt2 line '+(1473+i)+' / '+(1840+i),C.so,10,4);}
+  else{o.fillRing(SL,SR,C.asph);o.poly(SL,C.sl,1.6,null,true);o.poly(SR,C.sr,1.6,null,true);o.poly(SO,C.so,2.4,null,true);
+    const tt=reduced?S[i]:((performance.now()-t0)/1000*0.29)%L;let j=1;while(j<N-1&&S[j]<tt)j++;const a=(tt-S[j-1])/((S[j]-S[j-1])||1);const p=[SO[j-1][0]+a*(SO[j][0]-SO[j-1][0]),SO[j-1][1]+a*(SO[j][1]-SO[j-1][1])];o.car(p,Math.atan2(SO[j][1]-SO[j-1][1],SO[j][0]-SO[j-1][0]),C.hi);}
+  o.text([b[0]+.01,b[2]+.01],'grid 10 cm · s1 →  s2 ↑',C.muted,0,-2,'11px "IBM Plex Mono",monospace',false);}
+// ---------- curvature chart ----------
+const K=SO.map((_,i)=>{const w=3,a=SO[(i-w+N-1)%(N-1)],b=SO[i],c=SO[(i+w)%(N-1)];const h1=Math.atan2(b[1]-a[1],b[0]-a[0]),h2=Math.atan2(c[1]-b[1],c[0]-b[0]);let d=h2-h1;d=Math.atan2(Math.sin(d),Math.cos(d));return d/(Math.hypot(b[0]-a[0],b[1]-a[1])/2+Math.hypot(c[0]-b[0],c[1]-b[1])/2);});
+let hov=-1;
+function draw2(){rc();const cv=$('cv2');const o=V(cv,.32),g=o.g,w=o.w,h=o.h,l=44,r=10,t=14,bt=30,pw=w-l-r,ph=h-t-bt,ym=9;
+  const px=s=>l+pw*s/L,py=k=>t+ph*(1-(k+ym)/(2*ym));g.font='11px "IBM Plex Mono",monospace';
+  for(let k=-8;k<=8;k+=4){g.strokeStyle=k?C.grid:C.muted;g.lineWidth=1;g.beginPath();g.moveTo(l,py(k));g.lineTo(l+pw,py(k));g.stroke();g.fillStyle=C.muted;g.textAlign='right';g.fillText(k,l-6,py(k)+4);}
+  for(let s=0;s<=7;s++){g.fillStyle=C.muted;g.textAlign='center';g.fillText(s+' m',px(s),h-bt+16);}
+  g.textAlign='left';g.fillText('κ [1/m]',4,t+2);g.fillText('+ left turn',l+4,py(8.2));g.fillText('− right turn',l+4,py(-7.6));
+  g.beginPath();K.forEach((k,i)=>i?g.lineTo(px(S[i]),py(k)):g.moveTo(px(S[i]),py(k)));g.strokeStyle=C.so;g.lineWidth=1.8;g.stroke();
+  g.fillStyle=C.muted;g.textAlign='center';[[0.4,0,'straight κ = 0'],[1.3,-5.9,'arc: radius 17 cm']].forEach(([s,k,tx])=>g.fillText(tx,px(s),py(k)-8));
+  const mark=(i,col)=>{g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();g.moveTo(px(S[i]),t);g.lineTo(px(S[i]),t+ph);g.stroke();g.fillStyle=col;g.textAlign=px(S[i])>w-150?'right':'left';const k=K[i];g.fillText(`${S[i].toFixed(2)} m: κ ${k.toFixed(1)} → radius ${Math.abs(k)>.3?(100/Math.abs(k)).toFixed(0)+' cm':'straight'}`,px(S[i])+(g.textAlign==='left'?6:-6),t+12);};
+  mark(idx,C.hi);if(hov>=0&&hov!==idx)mark(hov,C.muted);
+  cv.onmousemove=cv.onclick=e=>{const R=cv.getBoundingClientRect();const s=(e.clientX-R.left-l)/pw*L;let j=0;while(j<N-1&&S[j]<s)j++;hov=j;if(e.type==='click'){idx=j;$('idx').value=j;upd1();}draw2();};cv.onmouseleave=()=>{hov=-1;draw2();};}
+// ---------- part 2 ----------
+const BASE='ros2 launch mbmad madpislfull.launch camera:=false',FP='/home/maaziz/src/mad-thesis/notes/projector_F/trackparams_F1.yaml';
+let tm='F';function upd2(){$('tOld').setAttribute('aria-pressed',tm==='old');$('tF').setAttribute('aria-pressed',tm==='F');$('tTypo').setAttribute('aria-pressed',tm==='typo');
+  $('cmdB').textContent=tm==='old'?BASE:tm==='F'?BASE+' trackparams:='+FP:BASE+' trackparams:='+FP.replace('F1.yaml','F.yaml');
+  $('verd').innerHTML=tm==='old'?'<span class="bad">TrackNode loads data/trackparams.yaml: 78 points, ideal line 1.55 m (old mat).</span><br>On the projected floor car 0 would steer to a track that is not there.':tm==='F'?'<span class="ok">TrackNode loads trackparams_F1.yaml: 366 points, ideal line 7.25 m.</span><br>Checked on 1 Dec without starting any node.':'<span class="bad">This file does not exist (F.yaml instead of F1.yaml).</span><br>Not tested what TrackNode then does. That is why I check the length before any speed.';}
+$('tOld').onclick=()=>{tm='old';upd2()};$('tF').onclick=()=>{tm='F';upd2()};$('tTypo').onclick=()=>{tm='typo';upd2()};
+function copy(btn,el){btn.onclick=()=>{const t=$(el).textContent;const done=()=>{btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1400)};navigator.clipboard?.writeText(t).then(done,()=>{const r=document.createRange();r.selectNodeContents($(el));const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Press Ctrl+C';});};}
+copy($('copyB'),'cmdB');copy($('copyA'),'cmdA');
+// ---------- part 3 ----------
+const MK={6:[.10,1.44],5:[2.00,1.44],4:[.10,.11],7:[2.00,.11]},FX=2.10,FY=1.55,SC=1.04,CAM=[2.135,1.595],CAR=[.58,1.296];
+let v3='sys',n3='ok';const OLD=[[0,0],[.8,0],[.8,.45],[0,.45]];
+const camC=[SC*(FX/2+.07),SC*(FY/2-.075)];
+function wrong(p){return[(p[0]-.10)/1.90*.8,(p[1]-.11)/1.33*.45];}
+function upd3(){$('v3a').setAttribute('aria-pressed',v3==='sys');$('v3b').setAttribute('aria-pressed',v3==='floor');$('n3a').setAttribute('aria-pressed',n3==='ok');$('n3b').setAttribute('aria-pressed',n3==='bad');
+  const dx=+$('shr').value/100,dy=+$('shd').value/100;$('shrv').textContent=(dx*100).toFixed(0)+' cm';$('shdv').textContent=(dy*100).toFixed(1)+' cm';draw3(dx,dy);}
+['shr','shd'].forEach(k=>$(k).oninput=upd3);$('v3a').onclick=()=>{v3='sys';upd3()};$('v3b').onclick=()=>{v3='floor';upd3()};$('n3a').onclick=()=>{n3='ok';upd3()};$('n3b').onclick=()=>{n3='bad';upd3()};
+function draw3(dx,dy){rc();const off=[SC*dx,-SC*dy];const toRoom=p=>[SC*p[0]+off[0],SC*p[1]+off[1]],toPic=q=>[(q[0]-off[0])/SC,(q[1]-off[1])/SC];
+  const sys=v3==='sys';const o=V($('cv3'),.73);sys?o.set(-.2,2.3,-.18,1.73):o.set(camC[0]-1.5,camC[0]+1.5,camC[1]-1.02,camC[1]+1.02);
+  const T=sys?(p=>p):toRoom,map=a=>a.map(T);
+  if(!sys){const pw=FY*16/9;const a=toRoom([FX/2-pw/2,0]);o.rect(a[0],a[1],pw*SC,FY*SC,'#000000');}
+  const f0=T([0,0]);o.rect(f0[0],f0[1],FX*SC**(sys?0:1),FY*SC**(sys?0:1),C.floor);
+  track(o,map(SL),map(SR),map(SO));
+  if(sys&&n3==='bad'){o.rect(0,0,.8,.45,null,C.hi,2,[6,4]);track(o,OSL,OSR,OSO,.55);o.text([.02,.47],'old mat 0.80 × 0.45 m',C.hi,0,-2);}
+  Object.entries(MK).forEach(([k,p])=>{const q=T(p),hs=.03*(sys?1:SC);o.rect(q[0]-hs,q[1]-hs,2*hs,2*hs,'#ffffff',C.fg,1);o.rect(q[0]-hs*.66,q[1]-hs*.66,hs*1.33,hs*1.33,'#111111');o.text(q,k,C.fg,p[0]<1?12:-28,p[1]<1?-6:16,'700 13px "Space Grotesk",sans-serif');});
+  // camera view
+  const cr=sys?[toPic([camC[0]-CAM[0]/2,camC[1]-CAM[1]/2]),[CAM[0]/SC,CAM[1]/SC]]:[[camC[0]-CAM[0]/2,camC[1]-CAM[1]/2],CAM];o.rect(cr[0][0],cr[0][1],cr[1][0],cr[1][1],null,C.cam,2.4,[8,5]);o.text([cr[0][0],cr[0][1]+cr[1][1]],'camera view',C.cam,4,16);
+  const car=T(CAR);o.car(car,0,C.hi);
+  let rep=CAR;if(n3==='bad'){rep=wrong(CAR);if(sys){o.car(rep,0,C.hi);o.g.globalAlpha=.9;o.arrow(CAR,Math.atan2(rep[1]-CAR[1],rep[0]-CAR[0]),Math.hypot(rep[0]-CAR[0],rep[1]-CAR[1])-.03,C.hi,2);o.g.globalAlpha=1;o.text(rep,'where the system thinks car 0 is',C.hi,10,18);}}
+  // checks
+  const inside=p=>{const q=sys?p:toRoom(p);const c0=cr[0],c1=[cr[0][0]+cr[1][0],cr[0][1]+cr[1][1]],m=.03*(sys?1:SC);return q[0]-m>=c0[0]&&q[0]+m<=c1[0]&&q[1]-m>=c0[1]&&q[1]+m<=c1[1];};
+  const mOut=Object.entries(MK).filter(([k,p])=>!inside(p)).map(([k])=>k);
+  let tOut=0;[...SL,...SR].forEach(p=>{const q=sys?p:toRoom(p);if(q[0]<cr[0][0]||q[0]>cr[0][0]+cr[1][0]||q[1]<cr[0][1]||q[1]>cr[0][1]+cr[1][1])tOut++;});
+  legend($('leg3'),[['asph','track F'],['cam','camera view (illustration: centred for today’s picture)'],['hi','car 0 at the start line']]);
+  $('p3t').textContent=sys?'System view: the numbers the computer works with':'Floor view: what is really on the floor';
+  const st=`<div class="verdict">${mOut.length?`<span class="bad">marker ${mOut.join(', ')} outside the camera view → the vision does not start</span>`:'<span class="ok">all 4 markers inside the camera view</span>'}<br>${tOut?`<span class="bad">part of the track outside the view → car lost there</span>`:'<span class="ok">whole track inside the view</span>'}</div>`;
+  $('p3p').innerHTML=(sys?`<p>Here track and markers <b>never move</b>, whatever the projector shift: they are fixed numbers in the YAML and in the launch command. Move the sliders: only the <b>camera view</b> moves.</p>`:`<p>On the floor everything is <b>4 % bigger</b> (you measured 198 × 138 cm for 190 × 133 cm), and the projector shift moves track and markers <b>together</b>. Move the sliders: the camera stays where it is on the ceiling.</p>`)+
+   (n3==='ok'?`<p>Car 0 at the middle of the start line is reported at about <b>(0.56, 1.30)</b>, on the track. Measured 1 Dec: (0.564, 1.308).</p>`:`<p class="bad">Without the four numbers the vision assumes the markers of the old mat (0 to 0.80 × 0 to 0.45 m). The same car is then reported at <b>(${rep[0].toFixed(2)}, ${rep[1].toFixed(2)})</b>, about ${Math.hypot(rep[0]-CAR[0],rep[1]-CAR[1]).toFixed(1)} m away, and drives off.</p>`)+st;}
+// ---------- position check ----------
+function drawPC(){rc();const o=V($('cv4'),.42).set(.40,.92,1.17,1.42,16);const b=[.2,1.0];
+  const ids=[];for(let j=N-16;j<N-1;j++)ids.push(j);for(let j=0;j<24;j++)ids.push(j);const pick=A=>ids.map(j=>A[j]);
+  o.band(pick(SL),pick(SR),C.asph);o.poly(pick(SL),C.sl,2);o.poly(pick(SR),C.sr,2);o.poly(pick(SO),C.so,1.4,[6,5]);
+  for(let r=0;r<2;r++)for(let m=0;m<9;m++){o.rect(.56+r*.02,1.206+m*.02,.02,.02,(r+m)%2?'#ffffff':'#111111');}
+  const E={'2_left_edge':1.386,'1_middle':1.296,'3_right_edge':1.206};const lab={'2_left_edge':'2 left edge','1_middle':'1 middle','3_right_edge':'3 right edge'};
+  D.pc.filter(p=>E[p.spot]!=null).forEach(p=>{const e=[p.s1,E[p.spot]],m=[p.s1,p.s2];o.dot(e,5,C.muted,true);o.line(e,m,C.hi,1.5);o.dot(m,4.5,C.hi);o.text(m,`${lab[p.spot]}: ${p.s2.toFixed(3)} (expected ${E[p.spot].toFixed(3)}, +${(100*(p.s2-E[p.spot])).toFixed(1)} cm)`,C.fg,14,4);});
+  o.text([.41,1.175],'zoom on the start line · s1 →  s2 ↑',C.muted,0,-2,'11px "IBM Plex Mono",monospace',false);}
+(function table(){const E={'1_middle':1.296,'2_left_edge':1.386,'3_right_edge':1.206};const nm={'1_middle':'1 middle','2_left_edge':'2 left edge','3_right_edge':'3 right edge','4_right_hairpin_bottom':'4 right hairpin'};
+  D.pc.forEach(p=>{const tr=document.createElement('tr');const ex=E[p.spot];tr.innerHTML=`<td>${nm[p.spot]||p.spot}</td><td>${p.s1.toFixed(3)}, ${p.s2.toFixed(3)}</td><td>${ex!=null?ex.toFixed(3):'on the ideal line'}</td><td>${ex!=null?'+'+(100*(p.s2-ex)).toFixed(1)+' cm':'0.9 cm from it'}</td>`;$('pct').appendChild(tr);});
+  const l=D.pc.find(p=>p.spot==='2_left_edge'),r=D.pc.find(p=>p.spot==='3_right_edge');$('lr').textContent=(100*(l.s2-r.s2)).toFixed(1)+' cm';})();
+// ---------- boot ----------
+function all(){upd1();draw2();upd2();upd3();drawPC();}
+let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(all,60);}).observe(document.body);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',all);new MutationObserver(all).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+all();
+})();
+</script>

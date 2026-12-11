@@ -1,0 +1,747 @@
+=== sample 1 16:17:11
+top - 16:17:14 up 22 min,  3 users,  load average: 1.52, 1.15, 0.58
+Tasks: 251 total,   1 running, 250 sleeping,   0 stopped,   0 zombie
+%Cpu0  : 21.3 us,  2.9 sy,  0.0 ni, 74.9 id,  0.0 wa,  0.0 hi,  1.0 si,  0.0 st   %Cpu1  : 26.7 us,  0.9 sy,  0.0 ni, 72.4 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  : 26.3 us,  1.4 sy,  0.0 ni, 72.4 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  : 48.6 us,  0.9 sy,  0.0 ni, 50.5 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   5875.3 free,   1661.5 used,   1042.5 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   6402.7 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   3054 maaziz   -91   0 1771392 712528 405840 S  52.7   8.6   3:40.79 visionnode
+   2589 maaziz    20   0  417856 124800  66048 S  50.7   1.5   4:13.42 Xtigervnc
+   3050 maaziz    20   0 1702560 127248  85504 S  20.4   1.5   1:19.14 camera_node
+   3093 maaziz    20   0 1081552  72192  32256 S   2.5   0.9   0:01.92 python3
+   2944 maaziz    20   0   20624   7232   4608 S   1.5   0.1   0:07.52 sshd
+     75 root      20   0       0      0      0 I   0.5   0.0   0:02.20 kworker/1:2-events_freezable
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.02 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.12 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+=== sample 2 16:17:18
+top - 16:17:20 up 22 min,  3 users,  load average: 1.60, 1.18, 0.60
+Tasks: 251 total,   3 running, 248 sleeping,   0 stopped,   0 zombie
+%Cpu0  : 20.1 us,  3.2 sy,  0.0 ni, 76.7 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  : 29.9 us,  2.3 sy,  0.0 ni, 67.8 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  : 22.4 us,  1.4 sy,  0.0 ni, 76.3 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  : 59.8 us,  0.5 sy,  0.0 ni, 39.7 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   5875.2 free,   1661.5 used,   1042.5 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   6402.7 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   2589 maaziz    20   0  417856 124800  66048 R  59.9   1.5   4:17.36 Xtigervnc
+   3054 maaziz   -91   0 1771392 712528 405840 R  52.5   8.6   3:44.08 visionnode
+   3050 maaziz    20   0 1702560 127248  85504 S  18.3   1.5   1:20.31 camera_node
+   2944 maaziz    20   0   20624   7232   4608 S   2.0   0.1   0:07.64 sshd
+     75 root      20   0       0      0      0 I   1.5   0.0   0:02.23 kworker/1:2-events_freezable
+   3207 maaziz    20   0    9392   4608   2560 R   1.0   0.1   0:00.02 top
+     21 root      rt   0       0      0      0 S   0.5   0.0   0:00.02 migration/1
+     54 root      20   0       0      0      0 S   0.5   0.0   0:00.01 kcompactd7
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.02 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.12 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+=== sample 3 16:17:24
+top - 16:17:26 up 22 min,  3 users,  load average: 1.63, 1.20, 0.60
+Tasks: 251 total,   3 running, 248 sleeping,   0 stopped,   0 zombie
+%Cpu0  : 20.8 us,  3.2 sy,  0.0 ni, 75.9 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  : 22.1 us,  1.4 sy,  0.0 ni, 76.5 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  : 31.3 us,  0.5 sy,  0.0 ni, 68.2 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  : 58.8 us,  0.9 sy,  0.0 ni, 40.3 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   5874.1 free,   1662.6 used,   1042.5 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   6401.5 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   2589 maaziz    20   0  417856 124800  66048 S  63.7   1.5   4:20.87 Xtigervnc
+   3054 maaziz   -91   0 1771392 712528 405840 R  54.2   8.6   3:47.33 visionnode
+   3050 maaziz    20   0 1702560 127248  85504 S  17.9   1.5   1:21.43 camera_node
+   2944 maaziz    20   0   20624   7232   4608 R   2.0   0.1   0:07.74 sshd
+   3212 maaziz    20   0    9392   4096   2048 R   1.0   0.0   0:00.02 top
+     49 root      20   0       0      0      0 S   0.5   0.0   0:00.01 kcompactd2
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.02 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.12 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+=== sample 4 16:17:30
+top - 16:17:32 up 22 min,  3 users,  load average: 1.74, 1.23, 0.62
+Tasks: 252 total,   2 running, 250 sleeping,   0 stopped,   0 zombie
+%Cpu0  : 20.3 us,  1.4 sy,  0.0 ni, 77.9 id,  0.0 wa,  0.0 hi,  0.5 si,  0.0 st   %Cpu1  : 26.1 us,  0.5 sy,  0.0 ni, 73.4 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  : 29.2 us,  0.9 sy,  0.0 ni, 69.9 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  : 63.4 us,  0.0 sy,  0.0 ni, 36.6 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   5874.5 free,   1662.2 used,   1042.5 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   6401.9 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   2589 maaziz    20   0  417856 124800  66048 R  63.2   1.5   4:24.85 Xtigervnc
+   3054 maaziz   -91   0 1771392 712528 405840 S  55.2   8.6   3:50.66 visionnode
+   3050 maaziz    20   0 1702560 127248  85504 S  18.4   1.5   1:22.59 camera_node
+   2944 maaziz    20   0   20624   7232   4608 S   2.0   0.1   0:07.86 sshd
+     17 root      20   0       0      0      0 I   0.5   0.0   0:00.13 rcu_preempt
+   3093 maaziz    20   0 1081552  72192  32256 S   0.5   0.9   0:01.96 python3
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.02 ksoftirqd/0
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+     21 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/1
+=== sample 5 16:17:36
+top - 16:17:38 up 22 min,  3 users,  load average: 1.68, 1.22, 0.62
+Tasks: 252 total,   2 running, 250 sleeping,   0 stopped,   0 zombie
+%Cpu0  : 19.2 us,  3.7 sy,  0.0 ni, 76.7 id,  0.0 wa,  0.0 hi,  0.5 si,  0.0 st   %Cpu1  : 20.9 us,  0.9 sy,  0.0 ni, 77.7 id,  0.0 wa,  0.0 hi,  0.5 si,  0.0 st 
+%Cpu2  : 32.7 us,  0.9 sy,  0.0 ni, 66.4 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  : 69.9 us,  0.0 sy,  0.0 ni, 30.1 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   5875.4 free,   1661.3 used,   1042.5 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   6402.8 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   2589 maaziz    20   0  417856 124800  66048 R  69.0   1.5   4:28.91 Xtigervnc
+   3054 maaziz   -91   0 1771392 712528 405840 S  55.0   8.6   3:53.99 visionnode
+   3050 maaziz    20   0 1702560 127248  85504 S  18.5   1.5   1:23.77 camera_node
+   2944 maaziz    20   0   20624   7232   4608 S   2.5   0.1   0:07.98 sshd
+   3093 maaziz    20   0 1081552  72192  32256 S   0.5   0.9   0:02.00 python3
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.02 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.13 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+     21 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/1
+=== sample 6 16:17:42
+top - 16:17:45 up 22 min,  3 users,  load average: 1.55, 1.20, 0.62
+Tasks: 252 total,   3 running, 249 sleeping,   0 stopped,   0 zombie
+%Cpu0  : 26.4 us,  0.9 sy,  0.0 ni, 72.7 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  : 23.5 us,  0.5 sy,  0.0 ni, 76.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  : 27.6 us,  0.9 sy,  0.0 ni, 71.5 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  : 39.1 us,  0.0 sy,  0.0 ni, 60.9 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   5871.6 free,   1665.1 used,   1042.5 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   6399.0 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   3054 maaziz   -91   0 1771392 712528 405840 R  50.2   8.6   3:57.27 visionnode
+   2589 maaziz    20   0  417856 124800  66048 R  47.3   1.5   4:32.29 Xtigervnc
+   3050 maaziz    20   0 1702560 127248  85504 S  18.4   1.5   1:24.91 camera_node
+   2944 maaziz    20   0   20624   7232   4608 S   1.5   0.1   0:08.07 sshd
+   3228 maaziz    20   0    9392   4608   2560 R   1.0   0.1   0:00.02 top
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.02 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.13 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+     21 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/1
+=== sample 7 16:17:49
+top - 16:17:51 up 22 min,  3 users,  load average: 1.69, 1.25, 0.64
+Tasks: 252 total,   3 running, 249 sleeping,   0 stopped,   0 zombie
+%Cpu0  : 20.3 us,  1.8 sy,  0.0 ni, 77.4 id,  0.0 wa,  0.0 hi,  0.5 si,  0.0 st   %Cpu1  : 17.9 us,  0.9 sy,  0.0 ni, 81.1 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  : 32.9 us,  0.5 sy,  0.0 ni, 66.7 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  : 65.9 us,  1.4 sy,  0.0 ni, 32.3 id,  0.0 wa,  0.0 hi,  0.5 si,  0.0 st 
+MiB Mem :   8064.1 total,   5875.3 free,   1661.4 used,   1042.5 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   6402.8 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   2589 maaziz    20   0  417856 124800  66048 R  68.2   1.5   4:36.50 Xtigervnc
+   3054 maaziz   -91   0 1771392 712528 405840 R  51.7   8.6   4:00.59 visionnode
+   3050 maaziz    20   0 1702560 127248  85504 S  18.4   1.5   1:26.08 camera_node
+   2944 maaziz    20   0   20624   7232   4608 S   2.0   0.1   0:08.20 sshd
+   3233 maaziz    20   0    9392   4096   2560 R   1.0   0.0   0:00.02 top
+   3093 maaziz    20   0 1081552  72192  32256 S   0.5   0.9   0:02.02 python3
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.02 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.13 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+=== sample 8 16:17:55
+top - 16:17:57 up 22 min,  3 users,  load average: 1.64, 1.24, 0.64
+Tasks: 252 total,   1 running, 251 sleeping,   0 stopped,   0 zombie
+%Cpu0  : 15.3 us,  2.9 sy,  0.0 ni, 81.3 id,  0.0 wa,  0.0 hi,  0.5 si,  0.0 st   %Cpu1  : 23.8 us,  0.0 sy,  0.0 ni, 76.2 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  : 30.6 us,  0.5 sy,  0.0 ni, 69.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  : 66.0 us,  1.4 sy,  0.0 ni, 32.6 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   5875.6 free,   1661.1 used,   1042.5 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   6403.0 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   2589 maaziz    20   0  417856 124800  66048 S  66.2   1.5   4:40.27 Xtigervnc
+   3054 maaziz   -91   0 1771392 712528 405840 S  54.2   8.6   4:03.88 visionnode
+   3050 maaziz    20   0 1702560 127248  85504 S  19.4   1.5   1:27.23 camera_node
+   2944 maaziz    20   0   20624   7232   4608 S   2.0   0.1   0:08.31 sshd
+   1367 labor     20   0  954304  61552  40960 S   0.5   0.7   0:00.59 wf-panel-pi
+   3093 maaziz    20   0 1081552  72192  32256 S   0.5   0.9   0:02.03 python3
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.02 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.13 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+=== sample 9 16:18:01
+top - 16:18:03 up 22 min,  3 users,  load average: 1.50, 1.22, 0.63
+Tasks: 252 total,   2 running, 250 sleeping,   0 stopped,   0 zombie
+%Cpu0  : 24.2 us,  1.0 sy,  0.0 ni, 74.4 id,  0.0 wa,  0.0 hi,  0.5 si,  0.0 st   %Cpu1  : 28.9 us,  0.5 sy,  0.0 ni, 70.6 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  : 22.1 us,  1.4 sy,  0.0 ni, 76.5 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  : 57.6 us,  1.4 sy,  0.0 ni, 41.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   5870.6 free,   1666.2 used,   1042.5 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   6398.0 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   2589 maaziz    20   0  417856 124800  66048 S  65.2   1.5   4:44.18 Xtigervnc
+   3054 maaziz   -91   0 1771392 712528 405840 R  52.2   8.6   4:07.17 visionnode
+   3050 maaziz    20   0 1702560 127248  85504 S  18.9   1.5   1:28.39 camera_node
+   2944 maaziz    20   0   20624   7232   4608 S   2.0   0.1   0:08.42 sshd
+   3243 maaziz    20   0    9392   4608   2560 R   0.5   0.1   0:00.01 top
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.03 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.13 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+     21 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/1
+=== sample 10 16:18:07
+top - 16:18:09 up 23 min,  3 users,  load average: 1.54, 1.23, 0.64
+Tasks: 252 total,   2 running, 250 sleeping,   0 stopped,   0 zombie
+%Cpu0  : 15.9 us,  2.4 sy,  0.0 ni, 81.7 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  : 17.8 us,  2.8 sy,  0.0 ni, 79.3 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  : 34.6 us,  0.5 sy,  0.0 ni, 65.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  : 57.7 us,  0.9 sy,  0.0 ni, 40.9 id,  0.0 wa,  0.0 hi,  0.5 si,  0.0 st 
+MiB Mem :   8064.1 total,   5872.4 free,   1664.3 used,   1042.5 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   6399.8 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   2589 maaziz    20   0  417856 124800  66048 R  64.2   1.5   4:48.05 Xtigervnc
+   3054 maaziz   -91   0 1771392 712528 405840 S  53.7   8.6   4:10.51 visionnode
+   3050 maaziz    20   0 1702560 127248  85504 S  17.9   1.5   1:29.53 camera_node
+     75 root      20   0       0      0      0 I   2.0   0.0   0:02.35 kworker/1:2-events_freezable
+   2944 maaziz    20   0   20624   7232   4608 S   2.0   0.1   0:08.54 sshd
+   3093 maaziz    20   0 1081552  72192  32256 S   0.5   0.9   0:02.05 python3
+   3248 maaziz    20   0    9392   4608   2560 R   0.5   0.1   0:00.01 top
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.03 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.13 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+=== sample 11 16:18:13
+top - 16:18:15 up 23 min,  3 users,  load average: 1.85, 1.31, 0.67
+Tasks: 251 total,   1 running, 250 sleeping,   0 stopped,   0 zombie
+%Cpu0  : 17.6 us,  3.7 sy,  0.0 ni, 78.2 id,  0.0 wa,  0.0 hi,  0.5 si,  0.0 st   %Cpu1  : 18.9 us,  1.8 sy,  0.0 ni, 79.3 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  : 32.4 us,  0.5 sy,  0.0 ni, 67.1 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  : 68.5 us,  0.9 sy,  0.0 ni, 30.6 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   5869.8 free,   1666.9 used,   1042.5 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   6397.2 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   2589 maaziz    20   0  417856 124800  66048 S  68.7   1.5   4:52.25 Xtigervnc
+   3054 maaziz   -91   0 1771392 712528 405840 S  53.2   8.6   4:13.81 visionnode
+   3050 maaziz    20   0 1702560 127248  85504 S  18.4   1.5   1:30.68 camera_node
+   2944 maaziz    20   0   20624   7232   4608 S   2.5   0.1   0:08.66 sshd
+     88 root       0 -20       0      0      0 I   0.5   0.0   0:00.15 kworker/u13:0-brcmf_wq/mmc1:0001:1
+   1778 labor     20   0  311232   7168   6144 S   0.5   0.1   0:00.02 gvfs-afc-volume
+   3180 root      20   0       0      0      0 I   0.5   0.0   0:00.02 kworker/0:2-mm_percpu_wq
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.03 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.14 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+=== sample 12 16:18:19
+top - 16:18:22 up 23 min,  3 users,  load average: 1.78, 1.30, 0.68
+Tasks: 251 total,   1 running, 250 sleeping,   0 stopped,   0 zombie
+%Cpu0  : 17.5 us,  2.8 sy,  0.0 ni, 79.6 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  : 22.2 us,  1.4 sy,  0.0 ni, 76.5 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  : 31.8 us,  0.9 sy,  0.0 ni, 67.3 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  : 65.6 us,  0.0 sy,  0.0 ni, 34.4 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   5873.5 free,   1663.2 used,   1042.5 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   6401.0 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   2589 maaziz    20   0  417856 124800  66048 S  65.2   1.5   4:55.94 Xtigervnc
+   3054 maaziz   -91   0 1771392 712528 405840 S  53.7   8.6   4:17.05 visionnode
+   3050 maaziz    20   0 1702560 127248  85504 S  18.9   1.5   1:31.87 camera_node
+   2944 maaziz    20   0   20624   7232   4608 S   1.5   0.1   0:08.75 sshd
+   3258 maaziz    20   0    9392   4608   2560 R   0.5   0.1   0:00.01 top
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.03 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.14 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+     21 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/1
+=== sample 13 16:18:26
+top - 16:18:28 up 23 min,  3 users,  load average: 1.72, 1.30, 0.68
+Tasks: 252 total,   2 running, 250 sleeping,   0 stopped,   0 zombie
+%Cpu0  : 19.4 us,  2.3 sy,  0.0 ni, 78.3 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  : 30.1 us,  0.5 sy,  0.0 ni, 69.4 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  : 20.5 us,  0.9 sy,  0.0 ni, 78.6 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  : 62.0 us,  0.0 sy,  0.0 ni, 37.5 id,  0.0 wa,  0.0 hi,  0.5 si,  0.0 st 
+MiB Mem :   8064.1 total,   5874.2 free,   1662.5 used,   1042.5 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   6401.7 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   2589 maaziz    20   0  417856 124800  66048 R  63.7   1.5   4:59.85 Xtigervnc
+   3054 maaziz   -91   0 1771392 712528 405840 S  51.7   8.6   4:20.39 visionnode
+   3050 maaziz    20   0 1702560 127248  85504 S  18.9   1.5   1:33.04 camera_node
+   2944 maaziz    20   0   20624   7232   4608 S   2.0   0.1   0:08.87 sshd
+   1367 labor     20   0  954304  61552  40960 S   0.5   0.7   0:00.60 wf-panel-pi
+   2681 maaziz    20   0  951504  99824  72192 S   0.5   1.2   0:00.84 lxpanel
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.03 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.14 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+=== sample 14 16:18:32
+top - 16:18:34 up 23 min,  3 users,  load average: 1.58, 1.28, 0.67
+Tasks: 252 total,   2 running, 250 sleeping,   0 stopped,   0 zombie
+%Cpu0  : 19.3 us,  3.2 sy,  0.0 ni, 77.5 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  : 19.1 us,  1.8 sy,  0.0 ni, 79.1 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  : 31.5 us,  1.9 sy,  0.0 ni, 66.7 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  : 62.8 us,  0.0 sy,  0.0 ni, 37.2 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   5872.7 free,   1664.0 used,   1042.5 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   6400.1 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   2589 maaziz    20   0  417856 124800  66048 S  61.2   1.5   5:03.71 Xtigervnc
+   3054 maaziz   -91   0 1771392 712528 405840 R  52.2   8.6   4:23.68 visionnode
+   3050 maaziz    20   0 1702560 127248  85504 S  18.9   1.5   1:34.22 camera_node
+   2944 maaziz    20   0   20624   7232   4608 S   1.5   0.1   0:08.98 sshd
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.03 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.14 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+     21 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/1
+     22 root      20   0       0      0      0 S   0.0   0.0   0:00.01 ksoftirqd/1
+=== sample 15 16:18:38
+top - 16:18:40 up 23 min,  3 users,  load average: 1.73, 1.32, 0.69
+Tasks: 252 total,   2 running, 250 sleeping,   0 stopped,   0 zombie
+%Cpu0  : 21.5 us,  2.7 sy,  0.0 ni, 75.8 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  : 21.7 us,  0.5 sy,  0.0 ni, 77.9 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  : 30.7 us,  1.4 sy,  0.0 ni, 67.9 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  : 74.7 us,  0.0 sy,  0.0 ni, 25.3 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   5874.3 free,   1662.4 used,   1042.5 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   6401.7 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   2589 maaziz    20   0  417856 124800  66048 R  74.6   1.5   5:07.41 Xtigervnc
+   3054 maaziz   -91   0 1771392 712528 405840 S  54.2   8.6   4:26.95 visionnode
+   3050 maaziz    20   0 1702560 127248  85504 S  20.4   1.5   1:35.43 camera_node
+   2944 maaziz    20   0   20624   7232   4608 S   2.0   0.1   0:09.08 sshd
+   1121 labor     20   0 1236448  11264   9216 S   0.5   0.1   0:00.25 rpi-connectd
+   2681 maaziz    20   0  951504  99824  72192 S   0.5   1.2   0:00.90 lxpanel
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.03 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.14 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+=== sample 16 16:18:44
+top - 16:18:46 up 23 min,  3 users,  load average: 1.59, 1.29, 0.69
+Tasks: 248 total,   1 running, 247 sleeping,   0 stopped,   0 zombie
+%Cpu0  : 14.0 us,  4.2 sy,  0.0 ni, 80.8 id,  0.0 wa,  0.0 hi,  0.9 si,  0.0 st   %Cpu1  :  2.3 us,  1.4 sy,  0.0 ni, 96.3 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  :  3.2 us,  0.0 sy,  0.0 ni, 96.8 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  :  9.3 us,  0.9 sy,  0.0 ni, 89.8 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   5868.8 free,   1667.9 used,   1042.5 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   6396.3 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   2589 maaziz    20   0  411168 117824  59072 S  13.4   1.4   5:09.98 Xtigervnc
+   2944 maaziz    20   0   20624   7232   4608 S   3.5   0.1   0:09.22 sshd
+   2681 maaziz    20   0  951504  99824  72192 S   0.5   1.2   0:00.94 lxpanel
+   2945 maaziz    20   0  389440  38912  28160 S   0.5   0.5   0:00.25 lxterminal
+   2951 maaziz    20   0    6256   4608   2560 S   0.5   0.1   0:00.03 bash
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.03 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.14 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+     21 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/1
+=== sample 17 16:18:50
+top - 16:18:53 up 23 min,  3 users,  load average: 1.46, 1.27, 0.69
+Tasks: 249 total,   1 running, 248 sleeping,   0 stopped,   0 zombie
+%Cpu0  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  :  0.5 us,  0.5 sy,  0.0 ni, 99.1 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   6325.8 free,    823.4 used,   1033.8 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   7240.7 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   3285 maaziz    20   0    9392   4608   2560 R   0.5   0.1   0:00.01 top
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.03 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.14 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+     21 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/1
+     22 root      20   0       0      0      0 S   0.0   0.0   0:00.01 ksoftirqd/1
+     25 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/2
+     26 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/2
+     27 root      20   0       0      0      0 S   0.0   0.0   0:00.01 ksoftirqd/2
+=== sample 18 16:18:57
+top - 16:18:59 up 23 min,  3 users,  load average: 1.35, 1.25, 0.68
+Tasks: 249 total,   1 running, 248 sleeping,   0 stopped,   0 zombie
+%Cpu0  :  0.0 us,  0.5 sy,  0.0 ni, 99.5 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  :  0.0 us,  1.9 sy,  0.0 ni, 98.1 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   6326.0 free,    823.2 used,   1033.8 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   7240.9 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+     75 root      20   0       0      0      0 I   2.0   0.0   0:02.47 kworker/1:2-events_freezable
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.03 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.14 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+     21 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/1
+     22 root      20   0       0      0      0 S   0.0   0.0   0:00.01 ksoftirqd/1
+     25 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/2
+     26 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/2
+     27 root      20   0       0      0      0 S   0.0   0.0   0:00.01 ksoftirqd/2
+=== sample 19 16:19:03
+top - 16:19:05 up 23 min,  3 users,  load average: 1.14, 1.21, 0.67
+Tasks: 249 total,   2 running, 247 sleeping,   0 stopped,   0 zombie
+%Cpu0  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  :  0.5 us,  0.0 sy,  0.0 ni, 99.5 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   6324.2 free,    825.1 used,   1033.8 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   7239.0 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   3295 maaziz    20   0    9392   4608   2560 R   0.5   0.1   0:00.01 top
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.03 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.14 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+     21 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/1
+     22 root      20   0       0      0      0 S   0.0   0.0   0:00.01 ksoftirqd/1
+     25 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/2
+     26 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/2
+     27 root      20   0       0      0      0 S   0.0   0.0   0:00.01 ksoftirqd/2
+=== sample 20 16:19:09
+top - 16:19:11 up 24 min,  3 users,  load average: 1.05, 1.19, 0.67
+Tasks: 249 total,   2 running, 247 sleeping,   0 stopped,   0 zombie
+%Cpu0  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  :  0.5 us,  0.0 sy,  0.0 ni, 99.5 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   6323.5 free,    825.8 used,   1033.8 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   7238.3 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   1121 labor     20   0 1236448  11264   9216 S   0.5   0.1   0:00.26 rpi-connectd
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.03 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.14 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+     21 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/1
+     22 root      20   0       0      0      0 S   0.0   0.0   0:00.01 ksoftirqd/1
+     25 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/2
+     26 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/2
+     27 root      20   0       0      0      0 S   0.0   0.0   0:00.01 ksoftirqd/2
+=== sample 21 16:19:15
+top - 16:19:17 up 24 min,  3 users,  load average: 0.96, 1.17, 0.67
+Tasks: 248 total,   1 running, 247 sleeping,   0 stopped,   0 zombie
+%Cpu0  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  :  0.0 us,  0.5 sy,  0.0 ni, 99.5 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   6323.9 free,    825.3 used,   1033.8 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   7238.8 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   3305 maaziz    20   0    9392   4608   2560 R   0.5   0.1   0:00.01 top
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.03 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.14 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+     21 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/1
+     22 root      20   0       0      0      0 S   0.0   0.0   0:00.01 ksoftirqd/1
+     25 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/2
+     26 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/2
+     27 root      20   0       0      0      0 S   0.0   0.0   0:00.01 ksoftirqd/2
+=== sample 22 16:19:21
+top - 16:19:23 up 24 min,  3 users,  load average: 0.89, 1.15, 0.66
+Tasks: 249 total,   1 running, 248 sleeping,   0 stopped,   0 zombie
+%Cpu0  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  :  0.5 us,  0.0 sy,  0.0 ni, 99.5 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   6324.4 free,    824.9 used,   1033.9 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   7239.3 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   3310 maaziz    20   0    9392   4608   2560 R   0.5   0.1   0:00.02 top
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.03 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.14 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+     21 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/1
+     22 root      20   0       0      0      0 S   0.0   0.0   0:00.01 ksoftirqd/1
+     25 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/2
+     26 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/2
+     27 root      20   0       0      0      0 S   0.0   0.0   0:00.01 ksoftirqd/2
+=== sample 23 16:19:27
+top - 16:19:30 up 24 min,  3 users,  load average: 0.81, 1.13, 0.66
+Tasks: 250 total,   1 running, 249 sleeping,   0 stopped,   0 zombie
+%Cpu0  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   6326.5 free,    822.8 used,   1033.9 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   7241.4 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   3316 maaziz    20   0    9392   4608   2560 R   1.0   0.1   0:00.02 top
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.03 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.14 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+     21 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/1
+     22 root      20   0       0      0      0 S   0.0   0.0   0:00.01 ksoftirqd/1
+     25 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/2
+     26 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/2
+     27 root      20   0       0      0      0 S   0.0   0.0   0:00.01 ksoftirqd/2
+=== sample 24 16:19:34
+top - 16:19:36 up 24 min,  3 users,  load average: 0.69, 1.09, 0.65
+Tasks: 250 total,   1 running, 249 sleeping,   0 stopped,   0 zombie
+%Cpu0  :  0.5 us,  0.5 sy,  0.0 ni, 99.1 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  :  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8064.1 total,   6327.9 free,    821.3 used,   1033.9 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   7242.8 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   3322 maaziz    20   0    9392   4608   2560 R   0.5   0.1   0:00.01 top
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     11 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u8:0
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.03 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:00.14 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.00 migration/0
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+     21 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/1
+     22 root      20   0       0      0      0 S   0.0   0.0   0:00.01 ksoftirqd/1
+     25 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/2
+     26 root      rt   0       0      0      0 S   0.0   0.0   0:00.02 migration/2
+     27 root      20   0       0      0      0 S   0.0   0.0   0:00.01 ksoftirqd/2
+=== end
+temp=46.1'C
+throttled=0x0

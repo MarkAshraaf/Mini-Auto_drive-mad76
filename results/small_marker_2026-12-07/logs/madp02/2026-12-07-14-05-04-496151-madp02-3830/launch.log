@@ -1,0 +1,9 @@
+1796648704.4975004 [INFO] [launch]: All log files can be found below /home/maaziz/.ros/log/2026-12-07-14-05-04-496151-madp02-3830
+1796648704.4976628 [INFO] [launch]: Default logging verbosity is set to INFO
+1796648704.9501064 [INFO] [taskset-1]: process started with pid [3835]
+1796648704.9504077 [INFO] [setexposuretime.sh-2]: process started with pid [3837]
+1796648704.9505267 [INFO] [taskset-3]: process started with pid [3839]
+1796648706.3349557 [ERROR] [taskset-1]: process has died [pid 3835, exit code -6, cmd 'taskset -c 0 /home/labor/src/ros_ws/install/camera_ros/lib/camera_ros/camera_node --ros-args -r __node:=camera -r __ns:=/mad --params-file /tmp/launch_params_t4mua9ta --params-file /tmp/launch_params_i1_22poe --params-file /tmp/launch_params_rsn4zzo8 --params-file /tmp/launch_params_9t7rnvew --params-file /tmp/launch_params_l4i3fxji --params-file /tmp/launch_params_cxks2ang --params-file /tmp/launch_params_7yfj1xdi --params-file /tmp/launch_params_n7wethlt --params-file /tmp/launch_params_69_61tkl'].
+1796648712.2643270 [INFO] [setexposuretime.sh-2]: process has finished cleanly [pid 3837]
+1796648767.6717560 [WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+1796648767.8204505 [INFO] [taskset-3]: process has finished cleanly [pid 3839]

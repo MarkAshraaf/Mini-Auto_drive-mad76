@@ -1,0 +1,28 @@
+--- /home/maaziz/src/mad-thesis/config/launch_backups/madpicam_madp02cam_before_roiscale_2026-12-07.launch	2026-12-07 16:30:03.452202648 +0100
++++ /home/maaziz/src/mad2/mad_ws/src/mbmad/launch/madpicam.launch	2026-12-07 17:05:15.721672655 +0100
+@@ -13,6 +13,14 @@
+     <arg name="s2_max" default="0.45"/>
+     <arg name="camera_height" default="2.545"/>
+     <arg name="marker_height" default="0.0165"/>
++    <!-- small car markers (2026-12-07): roi_scale 1.0 + roi_small_thresh false = behaviour before;
++         option D of the offline test = roi_scale:=2.0 roi_small_thresh:=true -->
++    <arg name="roi_scale" default="1.0"/>
++    <arg name="roi_small_thresh" default="false"/>
++    <!-- roi_car_dict:=true: car ROIs read only car markers 0-3 with 1-bit error correction (2026-12-07) -->
++    <arg name="roi_car_dict" default="false"/>
++    <!-- display only: boxes around the 4 frame markers in the live window (U. Ingelfinger, 2026-12-07) -->
++    <arg name="frame_marker_boxes" default="true"/>
+     <arg name="camera_s1" default="$(eval '($(var s1_min) + $(var s1_max)) / 2.0')"/>
+     <arg name="camera_s2" default="$(eval '($(var s2_min) + $(var s2_max)) / 2.0')"/>
+     <!-- height compensation at an edge = (edge - camera) * marker_height / camera_height -->
+@@ -50,6 +58,10 @@
+         <param name="RoiExpectedCars" value="4"/>
+         <param name="RoiTileEveryN" value="10"/>
+         <param name="ArucoMarginPerCell" value="0.3"/>
++        <param name="RoiScale" value="$(var roi_scale)"/>
++        <param name="RoiSmallThresh" value="$(var roi_small_thresh)"/>
++        <param name="RoiCarDict" value="$(var roi_car_dict)"/>
++        <param name="FrameMarkerBoxes" value="$(var frame_marker_boxes)"/>
+         <param name="DisplayImage" value="true"/>
+         <!-- order: bottom (s2_min), top (s2_max), left (s1_min), right (s1_max) -->
+         <param name="HeightCompensation" value="[$(var hc_bottom), $(var hc_top), $(var hc_left), $(var hc_right)]"/>

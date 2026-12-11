@@ -1,2 +1,9 @@
 __pycache__/
 *.pyc
+
+# raw camera recordings (0.7-1.2 GB each, GitHub limit 100 MB per file) - kept only on the Pis
+frames.u8
+# colcon build output inside the mad2 snapshot (rebuilt with colcon build)
+mad2_highres/mad_ws/build/
+mad2_highres/mad_ws/install/
+mad2_highres/mad_ws/log/

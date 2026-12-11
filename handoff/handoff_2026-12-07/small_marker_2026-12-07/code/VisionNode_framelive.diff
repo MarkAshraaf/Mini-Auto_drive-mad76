@@ -1,0 +1,103 @@
+--- /home/maaziz/src/mad-thesis/config/code_backups/VisionNode_madp02cam_before_framelive_2026-12-07.cpp	2026-12-07 17:23:46.879482995 +0100
++++ /home/maaziz/src/mad2/mad_ws/src/mbmadvisionaruco/src/VisionNode.cpp	2026-12-07 17:24:06.523303814 +0100
+@@ -156,6 +156,13 @@
+     }
+     // display only: boxes around the frame markers in the live window (2026-12-07)
+     frameMarkerBoxes = declare_parameter<bool>("FrameMarkerBoxes", frameMarkerBoxes);
++    // live check of the frame markers for the display: every N-th frame, small search around the start positions
++    frameMarkerLive = declare_parameter<bool>("FrameMarkerLive", frameMarkerLive);
++    frameMarkerLiveEveryN = declare_parameter<int>("FrameMarkerLiveEveryN", frameMarkerLiveEveryN);
++    if (frameMarkerLiveEveryN < 1) {
++      RCLCPP_ERROR(get_logger(), "Invalid configuration: FrameMarkerLiveEveryN must be >= 1.");
++      return false;
++    }
+     frameMarkerIds.assign(frameMarkersId.begin(), frameMarkersId.end());
+     roiParams.markerLength = markerLength;
+     roiParams.frameTime = static_cast<float>(mbmad::CarParameters::p()->Tva);
+@@ -164,6 +171,8 @@
+       return false;
+     }
+     roiTracker = std::make_shared<mbmad::RoiTracker>(dictionary, detectorParams, carMaxId, roiParams);
++    RCLCPP_INFO(get_logger(), "FrameMarkerBoxes %s, FrameMarkerLive %s (every %d frames)", frameMarkerBoxes ? "on" : "off",
++                frameMarkerLive ? "on" : "off", frameMarkerLiveEveryN);
+     RCLCPP_INFO(get_logger(), "ROI tracking %s, RoiScale %.1f, RoiSmallThresh %s, RoiCarDict %s", roiTracking ? "on" : "off",
+                 static_cast<double>(roiParams.roiScale), roiParams.roiSmallThresh ? "on" : "off",
+                 roiParams.roiCarDict ? "on" : "off");
+@@ -211,6 +220,9 @@
+   bool frameMarkerBoxes = true;
+   std::vector<int> frameMarkerIds;
+   std::map<int, std::vector<cv::Point2f>> frameMarkerCorners; // last seen corners per frame marker id
++  bool frameMarkerLive = true;
++  int frameMarkerLiveEveryN = 8;
++  std::map<int, bool> frameMarkerSeen; // result of the last live check per frame marker id
+   double testDropEvery = 0.0;
+   int testDropCount = 10;
+   double testDropLast = -1.0;
+@@ -341,6 +353,10 @@
+       
+       if (boardCalibDone) {        
+         detectMarkers(cvImg.image);
++        // after the car outputs are published, so the cars get no extra latency
++        if (frameMarkerBoxes && frameMarkerLive && seqctr % static_cast<uint64_t>(frameMarkerLiveEveryN) == 0U) {
++          checkFrameMarkers(cvImg.image);
++        }
+       } else {
+         detectBoard(cvImg.image);    
+       }
+@@ -427,13 +443,51 @@
+    */
+   void drawFrameMarkerBoxes(cv::Mat& img) const
+   {
+-    const cv::Scalar color = img.channels() == 1 ? cv::Scalar(255) : cv::Scalar(0, 255, 255);
++    // grayscale image: seen = box, not seen = box with a cross and "NOT SEEN"; colour image: green / red
++    const bool gray = img.channels() == 1;
+     for (const auto& [id, c] : frameMarkerCorners) {
+-      const cv::Rect marker = cv::boundingRect(c);
+-      const int margin = std::max(6, marker.width / 2);
+-      const cv::Rect box(marker.x - margin, marker.y - margin, marker.width + 2 * margin, marker.height + 2 * margin);
++      const auto it = frameMarkerSeen.find(id);
++      const bool seen = !frameMarkerLive || it == frameMarkerSeen.end() || it->second;
++      const cv::Scalar color = gray ? cv::Scalar(255) : (seen ? cv::Scalar(0, 255, 0) : cv::Scalar(0, 0, 255));
++      const cv::Rect box = frameMarkerBox(c);
+       cv::rectangle(img, box, color, 3);
+-      cv::putText(img, "F" + std::to_string(id), box.tl() + cv::Point(0, -8), cv::FONT_HERSHEY_SIMPLEX, 0.8, color, 2);
++      std::string label = "F" + std::to_string(id);
++      if (!seen) {
++        cv::line(img, box.tl(), box.br(), color, 3);
++        cv::line(img, cv::Point(box.x + box.width, box.y), cv::Point(box.x, box.y + box.height), color, 3);
++        label += " NOT SEEN";
++      }
++      cv::putText(img, label, box.tl() + cv::Point(0, -8), cv::FONT_HERSHEY_SIMPLEX, 0.8, color, 2);
++    }
++  }
++
++  static cv::Rect frameMarkerBox(const std::vector<cv::Point2f>& c)
++  {
++    const cv::Rect marker = cv::boundingRect(c);
++    const int margin = std::max(6, marker.width / 2);
++    return cv::Rect(marker.x - margin, marker.y - margin, marker.width + 2 * margin, marker.height + 2 * margin);
++  }
++
++  /**
++   * @brief Live check (display only): search each frame marker in a small box around its start position.
++   * Uses the original dictionary and parameters; the coordinate frame is NOT changed.
++   */
++  void checkFrameMarkers(const cv::Mat& img)
++  {
++    const cv::Rect imgRect(0, 0, img.cols, img.rows);
++    std::vector<int> fIds;
++    std::vector<std::vector<cv::Point2f>> fCorners, fRejected;
++    for (const auto& [id, c] : frameMarkerCorners) {
++      const cv::Rect marker = cv::boundingRect(c);
++      const int margin = std::max(10, marker.width);
++      const cv::Rect roi = cv::Rect(marker.x - margin, marker.y - margin, marker.width + 2 * margin,
++                                    marker.height + 2 * margin) & imgRect;
++      bool seen = false;
++      if (roi.area() > 0) {
++        cv::aruco::detectMarkers(img(roi), dictionary, fCorners, fIds, detectorParams, fRejected);
++        seen = std::find(fIds.begin(), fIds.end(), id) != fIds.end();
++      }
++      frameMarkerSeen[id] = seen;
+     }
+   }
+ 

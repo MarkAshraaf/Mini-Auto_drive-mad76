@@ -1,0 +1,32 @@
+== knownid 10 2
+GATE 10 px, max 2 bits | frames 558: strict 535 (95.9 %), missed 23
+  known-ID recovered 3 of 23 misses -> total 96.4 %; recovered but >5 px from true position: 0; mean error 1.5 px
+  ghost check, empty track crops (no car 0): 0 false accepts in 558 crops
+  frame marker 4 (perimeter 96 px vs car 52): accepted as car 0 in 0 of 112 frames, with exclusion 0
+  frame marker 5 (perimeter 96 px vs car 52): accepted as car 0 in 0 of 112 frames, with exclusion 0
+  frame marker 6 (perimeter 95 px vs car 52): accepted as car 0 in 0 of 112 frames, with exclusion 0
+  frame marker 7 (perimeter 98 px vs car 52): accepted as car 0 in 0 of 112 frames, with exclusion 0
+== mindist
+LIVE: car dict, minMarkerDistanceRate 0.05 (default)    found  95.9 %  wrong IDs   8  2.33 ms/ROI
+car dict, minMarkerDistanceRate 0.02                    found  95.9 %  wrong IDs   9  2.33 ms/ROI
+car dict, minMarkerDistanceRate 0.01                    found  96.1 %  wrong IDs   9  2.35 ms/ROI
+car dict, minMarkerDistanceRate 0.001                   found  96.2 %  wrong IDs   9  2.39 ms/ROI
+full dict, NO correction, minMarkerDistanceRate 0.01    found  92.3 %  wrong IDs   4  2.34 ms/ROI
+== paper 10 1
+marker/paper ratio: median 0.624 (n=184, p5 0.597 p95 0.640)
+GATE 10px max 1 bits: strict 95.9 %, misses 23; via paper recovered 18 -> total 99.1 %, wrong place 2
+  sanity on hit frames: paper method also reads car 0 in 174 of 182
+  ghost check empty track: 0 false accepts in 558 crops
+== paper 10 2
+marker/paper ratio: median 0.624 (n=184, p5 0.597 p95 0.640)
+GATE 10px max 2 bits: strict 95.9 %, misses 23; via paper recovered 20 -> total 99.5 %, wrong place 2
+  sanity on hit frames: paper method also reads car 0 in 179 of 182
+  ghost check empty track: 0 false accepts in 558 crops
+== paper checks
+marker/paper ratio: median 0.624 (n=184, p5 0.597 p95 0.640)
+  k=99: recovered 6.1 px from the interpolated position; neighbours hit? [(98, 1), (100, 1)], step between neighbours 14.2 px
+  k=509: recovered 5.8 px from the interpolated position; neighbours hit? [(508, 1), (510, 0)], step between neighbours 6.4 px
+  frame marker 4: paper method accepts car 0 in 0 of 112 frames
+  frame marker 5: paper method accepts car 0 in 0 of 112 frames
+  frame marker 6: paper method accepts car 0 in 0 of 112 frames
+  frame marker 7: paper method accepts car 0 in 0 of 112 frames

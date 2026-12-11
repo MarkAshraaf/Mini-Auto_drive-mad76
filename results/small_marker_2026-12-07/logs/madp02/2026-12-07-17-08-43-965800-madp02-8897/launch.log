@@ -1,0 +1,15 @@
+1796659723.9671493 [INFO] [launch]: All log files can be found below /home/maaziz/.ros/log/2026-12-07-17-08-43-965800-madp02-8897
+1796659723.9673371 [INFO] [launch]: Default logging verbosity is set to INFO
+1796659724.3526940 [INFO] [taskset-1]: process started with pid [8900]
+1796659724.3530216 [INFO] [joy_node-2]: process started with pid [8902]
+1796659724.3531761 [INFO] [TrackNode.py-3]: process started with pid [8904]
+1796659724.3532820 [INFO] [taskset-4]: process started with pid [8906]
+1796659724.3534210 [INFO] [cardisplaynode-5]: process started with pid [8908]
+1796659724.3535645 [INFO] [cardisplaynode-6]: process started with pid [8910]
+1796659724.3537107 [INFO] [cardisplaynode-7]: process started with pid [8912]
+1796659724.3538094 [INFO] [cardisplaynode-8]: process started with pid [8916]
+1796659724.3539066 [INFO] [taskset-9]: process started with pid [8918]
+1796659724.3539982 [INFO] [taskset-10]: process started with pid [8920]
+1796659724.3540874 [INFO] [taskset-11]: process started with pid [8922]
+1796659724.3541708 [INFO] [taskset-12]: process started with pid [8928]
+1796659724.3542573 [INFO] [MgmtServer.py-13]: process started with pid [8931]

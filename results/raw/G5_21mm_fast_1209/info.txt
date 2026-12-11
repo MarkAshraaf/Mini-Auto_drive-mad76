@@ -1,0 +1,1 @@
+frames 479 of max 900, shape 1088x1456, encoding ('nv21', 1456, 1088, 1472)

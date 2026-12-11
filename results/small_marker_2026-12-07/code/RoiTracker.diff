@@ -1,0 +1,99 @@
+--- /home/maaziz/src/mad-thesis/config/code_backups/RoiTracker_madp02cam_before_roiscale_2026-12-07.hpp	2026-12-07 16:30:03.452202648 +0100
++++ /home/maaziz/src/mad2/mad_ws/src/mbmadvisionaruco/src/RoiTracker.hpp	2026-12-07 17:05:15.721672655 +0100
+@@ -49,13 +49,33 @@
+         int expectedCars = 0; // number of cars on the track, 0 = unknown (tile search in every frame)
+         int tileEveryN = 10; // tile search every N-th frame while all expected cars are tracked
+         int confirmFrames = 2; // a new track is published after this many detections
++        float roiScale = 1.0f; // car ROIs are enlarged by this factor before detection (1 = off, 2 = small markers)
++        bool roiSmallThresh = false; // car ROIs use small adaptive threshold windows 3/15/4 (false = off)
++        bool roiCarDict = false; // car ROIs use a dictionary of the car markers only with 1-bit error correction (false = off)
+     };
+ 
+     RoiTracker(const cv::Ptr<cv::aruco::Dictionary>& dictionary,
+                const cv::Ptr<cv::aruco::DetectorParameters>& detectorParams,
+                const int carMaxId, const Params& params)
+-        : dictionary(dictionary), detectorParams(detectorParams), carMaxId(carMaxId), params(params)
++        : dictionary(dictionary), roiDictionary(dictionary), detectorParams(detectorParams), roiDetectorParams(detectorParams),
++          carMaxId(carMaxId), params(params)
+     {
++        // own parameter copy for the car ROIs, so tiles and frame markers keep the original parameters
++        if (params.roiSmallThresh || params.roiCarDict) {
++            roiDetectorParams = cv::makePtr<cv::aruco::DetectorParameters>(*detectorParams);
++        }
++        if (params.roiSmallThresh) {
++            roiDetectorParams->adaptiveThreshWinSizeMin = 3;
++            roiDetectorParams->adaptiveThreshWinSizeMax = 15;
++            roiDetectorParams->adaptiveThreshWinSizeStep = 4;
++        }
++        if (params.roiCarDict) {
++            // the full dictionary (cars + frame markers) has Hamming distance 2 -> no error correction possible;
++            // the car markers 0..carMaxId alone have distance >= 3 -> 1 wrong bit can be corrected safely
++            roiDictionary = cv::makePtr<cv::aruco::Dictionary>(dictionary->bytesList.rowRange(0, carMaxId + 1).clone(),
++                                                               dictionary->markerSize, 1);
++            roiDetectorParams->errorCorrectionRate = 1.0; // corrected bits = maxCorrectionBits x rate = 1
++        }
+     }
+ 
+     ~RoiTracker() = default;
+@@ -85,7 +105,7 @@
+                                           cv::Point(cvRound(pred.x + half), cvRound(pred.y + half))) & imgRect;
+             if (roi.area() > 0) {
+                 rois.push_back(roi);
+-                detectIn(img, roi);
++                detectIn(img, roi, params.roiScale, roiDictionary, roiDetectorParams);
+             }
+         }
+ 
+@@ -97,7 +117,7 @@
+             const int tileCount = params.tileGrid * params.tileGrid;
+             tileIdx = static_cast<int>(tileCtr++ % static_cast<uint64_t>(tileCount));
+             tile = tileRect(imgRect, tileIdx);
+-            detectIn(img, tile);
++            detectIn(img, tile, 1.0f, dictionary, detectorParams);
+         }
+ 
+         // assign candidates to tracks: for each tracked car the candidate closest to its prediction
+@@ -203,7 +223,9 @@
+     };
+ 
+     cv::Ptr<cv::aruco::Dictionary> dictionary;
++    cv::Ptr<cv::aruco::Dictionary> roiDictionary; // = dictionary unless roiCarDict
+     cv::Ptr<cv::aruco::DetectorParameters> detectorParams;
++    cv::Ptr<cv::aruco::DetectorParameters> roiDetectorParams; // = detectorParams unless roiSmallThresh
+     const int carMaxId;
+     const Params params;
+     std::map<int, Track> tracks;
+@@ -221,17 +243,31 @@
+     std::vector<int> roiIds;
+     std::vector<std::vector<cv::Point2f>> roiCorners;
+     std::vector<std::vector<cv::Point2f>> roiRejected;
++    cv::Mat roiScaled;
+ 
+-    void detectIn(const cv::Mat& img, const cv::Rect& roi)
++    void detectIn(const cv::Mat& img, const cv::Rect& roi, const float scale, const cv::Ptr<cv::aruco::Dictionary>& dict,
++                  const cv::Ptr<cv::aruco::DetectorParameters>& detParams)
+     {
+         roiIds.clear();
+         roiCorners.clear();
+         roiRejected.clear();
+-        cv::aruco::detectMarkers(img(roi), dictionary, roiCorners, roiIds, detectorParams, roiRejected);
++        const bool scaled = scale > 1.0f;
++        if (scaled) {
++            // enlarge the ROI so that the small marker cells get more pixels
++            cv::resize(img(roi), roiScaled, cv::Size(), scale, scale, cv::INTER_LINEAR);
++            cv::aruco::detectMarkers(roiScaled, dict, roiCorners, roiIds, detParams, roiRejected);
++        } else {
++            cv::aruco::detectMarkers(img(roi), dict, roiCorners, roiIds, detParams, roiRejected);
++        }
+         const cv::Point2f offset(static_cast<float>(roi.x), static_cast<float>(roi.y));
++        // cv::resize pixel centres: x_src = (x_dst + 0.5) / scale - 0.5
++        const float shift = scaled ? 0.5f / scale - 0.5f : 0.0f;
+         for (std::size_t i = 0; i < roiIds.size(); ++i) {
+             if (roiIds[i] <= carMaxId) {
+                 for (cv::Point2f& corner : roiCorners[i]) {
++                    if (scaled) {
++                        corner = corner / scale + cv::Point2f(shift, shift);
++                    }
+                     corner += offset;
+                 }
+                 candIds.push_back(roiIds[i]);

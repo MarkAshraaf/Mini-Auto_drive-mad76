@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/home/maaziz/src/mad-thesis/notes/scripts/record_full.py", line 22, in <module>
+    while time.time()-t0<T: rclpy.spin_once(n,timeout_sec=.02)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/labor/src/ros2_jazzy/install/rclpy/lib/python3.11/site-packages/rclpy/__init__.py", line 224, in spin_once
+    executor.spin_once(timeout_sec=timeout_sec)
+  File "/home/labor/src/ros2_jazzy/install/rclpy/lib/python3.11/site-packages/rclpy/executors.py", line 839, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/home/labor/src/ros2_jazzy/install/rclpy/lib/python3.11/site-packages/rclpy/executors.py", line 823, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/labor/src/ros2_jazzy/install/rclpy/lib/python3.11/site-packages/rclpy/executors.py", line 793, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/labor/src/ros2_jazzy/install/rclpy/lib/python3.11/site-packages/rclpy/executors.py", line 701, in _wait_for_ready_callbacks
+    raise ExternalShutdownException()
+rclpy.executors.ExternalShutdownException

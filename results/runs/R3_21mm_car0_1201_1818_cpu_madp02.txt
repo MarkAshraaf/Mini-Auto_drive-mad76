@@ -1,0 +1,314 @@
+=== sample 1 18:18:04
+top - 18:18:07 up  2:23,  3 users,  load average: 0.90, 0.45, 0.22
+Tasks: 261 total,   2 running, 259 sleeping,   0 stopped,   0 zombie
+%Cpu0  :  9.4 us,  6.6 sy,  0.0 ni, 84.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  : 27.6 us, 13.6 sy,  0.0 ni, 58.9 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  : 33.6 us,  9.2 sy,  0.0 ni, 57.1 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  : 30.0 us, 11.5 sy,  0.0 ni, 58.1 id,  0.0 wa,  0.0 hi,  0.5 si,  0.0 st 
+MiB Mem :   8048.2 total,   3605.2 free,   2366.7 used,   2278.5 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   5681.5 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   8867 maaziz    20   0  881648  67072  32256 S  37.3   0.8   0:00.75 python3
+   2887 maaziz    20   0 6192944 444064 129536 S   3.5   5.4   2:29.33 claude
+   8491 maaziz    20   0 1188016  91648  39424 S   3.5   1.1   0:07.39 python3
+   8459 maaziz   -91   0  959120 169472  40960 S   2.0   2.1   0:03.01 rcnode
+   8465 maaziz   -91   0 1032768 177152  40448 S   2.0   2.1   0:03.31 locatenode
+   8467 maaziz    20   0  897472  38912  25600 S   2.0   0.5   0:03.43 cardisplaynode
+   8471 maaziz    20   0  897616  38912  26112 S   2.0   0.5   0:02.89 cardisplaynode
+   8475 maaziz   -91   0 1027792 172032  42496 S   2.0   2.1   0:03.26 carctrlnode
+   8469 maaziz    20   0  897472  38912  26112 R   1.5   0.5   0:02.97 cardisplaynode
+   8473 maaziz    20   0  897472  39424  26624 S   1.5   0.5   0:02.92 cardisplaynode
+   8479 maaziz   -91   0 1025776 171008  41984 S   1.5   2.1   0:01.97 carctrlnode
+   8481 maaziz   -91   0 1025840 170496  41984 S   1.5   2.1   0:02.13 carctrlnode
+   2537 maaziz    20   0  399072 110896  59392 S   1.0   1.3   0:35.92 Xtigervnc
+   8461 maaziz    20   0  966496  35840  25088 S   1.0   0.4   0:01.78 joy_node
+   8486 maaziz   -91   0 1025840 171008  41984 S   1.0   2.1   0:01.91 carctrlnode
+   3328 maaziz    20   0  390176  39424  28160 S   0.5   0.5   0:09.88 lxterminal
+   8456 maaziz    20   0 1218768  56832  23552 S   0.5   0.7   0:01.70 ros2
+   8463 maaziz    20   0 1550592 229072 121344 S   0.5   2.8   0:03.16 python3
+   8843 maaziz    20   0    2848   1024   1024 S   0.5   0.0   0:00.01 timeout
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.67 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+=== sample 2 18:18:10
+top - 18:18:12 up  2:23,  3 users,  load average: 0.83, 0.44, 0.22
+Tasks: 261 total,   2 running, 259 sleeping,   0 stopped,   0 zombie
+%Cpu0  :  8.3 us,  1.9 sy,  0.0 ni, 89.4 id,  0.0 wa,  0.0 hi,  0.5 si,  0.0 st   %Cpu1  : 11.4 us,  1.0 sy,  0.0 ni, 87.6 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  :  9.4 us,  0.9 sy,  0.0 ni, 89.6 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  :  7.4 us,  1.9 sy,  0.0 ni, 90.7 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8048.2 total,   3597.0 free,   2374.9 used,   2278.6 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   5673.4 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   8867 maaziz    20   0 1159552  78336  36864 R  13.9   1.0   0:01.38 python3
+   2887 maaziz    20   0 6192944 446144 129536 S   9.5   5.4   2:29.85 claude
+   8491 maaziz    20   0 1188688  91648  39424 S   4.0   1.1   0:07.59 python3
+   2537 maaziz    20   0  399072 110896  59392 S   2.0   1.3   0:36.01 Xtigervnc
+   8465 maaziz   -91   0 1033376 178176  41472 S   2.0   2.2   0:03.44 locatenode
+   8467 maaziz    20   0  898144  39424  26112 S   2.0   0.5   0:03.55 cardisplaynode
+   8471 maaziz    20   0  898288  38912  26112 S   2.0   0.5   0:02.99 cardisplaynode
+   8459 maaziz   -91   0  959792 170496  41984 S   1.5   2.1   0:03.13 rcnode
+   8469 maaziz    20   0  898144  38912  26112 S   1.5   0.5   0:03.07 cardisplaynode
+   8473 maaziz    20   0  898144  39424  26624 S   1.5   0.5   0:03.02 cardisplaynode
+   8475 maaziz   -91   0 1028336 173056  43520 S   1.5   2.1   0:03.38 carctrlnode
+   2432 maaziz    20   0   20272   7232   4608 S   0.5   0.1   0:00.62 sshd
+   3036 maaziz    20   0   20432   6720   4608 S   0.5   0.1   0:07.12 sshd
+   3328 maaziz    20   0  390176  39424  28160 S   0.5   0.5   0:09.90 lxterminal
+   8456 maaziz    20   0 1218768  56832  23552 S   0.5   0.7   0:01.71 ros2
+   8461 maaziz    20   0  967168  35840  25088 S   0.5   0.4   0:01.84 joy_node
+   8463 maaziz    20   0 1551136 229072 121344 S   0.5   2.8   0:03.20 python3
+   8479 maaziz   -91   0 1026384 172032  43008 S   0.5   2.1   0:02.04 carctrlnode
+   8481 maaziz   -91   0 1026384 172032  43008 S   0.5   2.1   0:02.20 carctrlnode
+   8486 maaziz   -91   0 1026384 172032  43008 S   0.5   2.1   0:01.99 carctrlnode
+   8887 maaziz    20   0    9472   5120   2560 R   0.5   0.1   0:00.02 top
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.67 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+=== sample 3 18:18:15
+top - 18:18:17 up  2:23,  3 users,  load average: 0.84, 0.45, 0.22
+Tasks: 261 total,   1 running, 260 sleeping,   0 stopped,   0 zombie
+%Cpu0  :  5.7 us,  0.9 sy,  0.0 ni, 93.4 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  : 11.0 us,  0.5 sy,  0.0 ni, 88.5 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  :  5.2 us,  0.5 sy,  0.0 ni, 94.3 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  :  5.7 us,  1.4 sy,  0.0 ni, 92.9 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8048.2 total,   3598.7 free,   2373.2 used,   2278.6 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   5675.1 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   8867 maaziz    20   0 1159552  78848  36864 S  13.4   1.0   0:02.09 python3
+   2887 maaziz    20   0 6192944 446144 129536 S   4.0   5.4   2:30.06 claude
+   8491 maaziz    20   0 1188688  91648  39424 S   3.5   1.1   0:07.76 python3
+   8467 maaziz    20   0  898144  39424  26112 S   2.5   0.5   0:03.66 cardisplaynode
+   8459 maaziz   -91   0  959792 170496  41984 S   2.0   2.1   0:03.22 rcnode
+   8465 maaziz   -91   0 1033376 178176  41472 S   2.0   2.2   0:03.53 locatenode
+   8471 maaziz    20   0  898288  38912  26112 S   2.0   0.5   0:03.07 cardisplaynode
+   8473 maaziz    20   0  898144  39424  26624 S   2.0   0.5   0:03.11 cardisplaynode
+   8475 maaziz   -91   0 1028336 173056  43520 S   2.0   2.1   0:03.48 carctrlnode
+   8469 maaziz    20   0  898144  38912  26112 S   1.5   0.5   0:03.16 cardisplaynode
+   8481 maaziz   -91   0 1026384 172032  43008 S   1.0   2.1   0:02.26 carctrlnode
+   8486 maaziz   -91   0 1026384 172032  43008 S   1.0   2.1   0:02.04 carctrlnode
+   2537 maaziz    20   0  399072 110896  59392 S   0.5   1.3   0:36.03 Xtigervnc
+   8461 maaziz    20   0  967168  35840  25088 S   0.5   0.4   0:01.89 joy_node
+   8479 maaziz   -91   0 1026384 172032  43008 S   0.5   2.1   0:02.09 carctrlnode
+   8892 maaziz    20   0    9472   5120   2560 R   0.5   0.1   0:00.02 top
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.67 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+=== sample 4 18:18:20
+top - 18:18:22 up  2:23,  3 users,  load average: 0.78, 0.44, 0.22
+Tasks: 261 total,   1 running, 260 sleeping,   0 stopped,   0 zombie
+%Cpu0  :  5.7 us,  1.9 sy,  0.0 ni, 91.4 id,  0.5 wa,  0.0 hi,  0.5 si,  0.0 st   %Cpu1  :  9.8 us,  0.9 sy,  0.0 ni, 89.3 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  :  7.5 us,  0.9 sy,  0.0 ni, 91.5 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  : 11.3 us,  0.9 sy,  0.0 ni, 87.8 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8048.2 total,   3595.9 free,   2375.9 used,   2278.6 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   5672.4 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   8867 maaziz    20   0 1160576  78848  36864 S  13.4   1.0   0:02.79 python3
+   2887 maaziz    20   0 6192944 446656 129536 S   6.0   5.4   2:30.36 claude
+   8491 maaziz    20   0 1188688  91648  39424 S   4.0   1.1   0:07.95 python3
+   2537 maaziz    20   0  399072 110896  59392 S   2.5   1.3   0:36.13 Xtigervnc
+   8465 maaziz   -91   0 1033376 178176  41472 S   2.0   2.2   0:03.62 locatenode
+   8467 maaziz    20   0  898144  39424  26112 S   2.0   0.5   0:03.76 cardisplaynode
+   8459 maaziz   -91   0  959792 170496  41984 S   1.5   2.1   0:03.30 rcnode
+   8469 maaziz    20   0  898144  38912  26112 S   1.5   0.5   0:03.24 cardisplaynode
+   8471 maaziz    20   0  898288  38912  26112 S   1.5   0.5   0:03.15 cardisplaynode
+   8473 maaziz    20   0  898144  39424  26624 S   1.5   0.5   0:03.19 cardisplaynode
+   8475 maaziz   -91   0 1028336 173056  43520 S   1.5   2.1   0:03.57 carctrlnode
+   8481 maaziz   -91   0 1026384 172032  43008 S   1.5   2.1   0:02.32 carctrlnode
+   3036 maaziz    20   0   20432   6720   4608 S   1.0   0.1   0:07.16 sshd
+   8461 maaziz    20   0  967168  35840  25088 S   1.0   0.4   0:01.93 joy_node
+   8479 maaziz   -91   0 1026384 172032  43008 S   1.0   2.1   0:02.15 carctrlnode
+   8486 maaziz   -91   0 1026384 172032  43008 S   1.0   2.1   0:02.09 carctrlnode
+   3328 maaziz    20   0  390176  39424  28160 S   0.5   0.5   0:09.92 lxterminal
+   8456 maaziz    20   0 1218768  56832  23552 S   0.5   0.7   0:01.74 ros2
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.67 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+=== sample 5 18:18:25
+top - 18:18:27 up  2:23,  3 users,  load average: 0.71, 0.44, 0.22
+Tasks: 261 total,   1 running, 260 sleeping,   0 stopped,   0 zombie
+%Cpu0  :  6.4 us,  2.7 sy,  0.0 ni, 90.4 id,  0.0 wa,  0.0 hi,  0.5 si,  0.0 st   %Cpu1  :  7.8 us,  0.5 sy,  0.0 ni, 91.8 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  :  8.6 us,  1.4 sy,  0.0 ni, 90.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  : 15.1 us,  0.4 sy,  0.0 ni, 84.4 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8048.2 total,   3596.7 free,   2375.1 used,   2278.6 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   5673.1 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   8867 maaziz    20   0 1160576  79360  36864 S  10.0   1.0   0:03.32 python3
+   2887 maaziz    20   0 6192944 447440 129536 S   5.0   5.4   2:30.68 claude
+   8491 maaziz    20   0 1188688  91648  39424 S   3.5   1.1   0:08.11 python3
+   2537 maaziz    20   0  399072 110896  59392 S   1.5   1.3   0:36.21 Xtigervnc
+   8465 maaziz   -91   0 1033376 178176  41472 S   1.5   2.2   0:03.71 locatenode
+   8467 maaziz    20   0  898144  39424  26112 S   1.5   0.5   0:03.85 cardisplaynode
+   8469 maaziz    20   0  898144  38912  26112 S   1.5   0.5   0:03.32 cardisplaynode
+   8475 maaziz   -91   0 1028336 173056  43520 S   1.5   2.1   0:03.65 carctrlnode
+   8459 maaziz   -91   0  959792 170496  41984 S   1.0   2.1   0:03.37 rcnode
+   8471 maaziz    20   0  898288  38912  26112 S   1.0   0.5   0:03.22 cardisplaynode
+   8473 maaziz    20   0  898144  39424  26624 S   1.0   0.5   0:03.26 cardisplaynode
+   8481 maaziz   -91   0 1026384 172032  43008 S   1.0   2.1   0:02.36 carctrlnode
+    718 message+  20   0   10192   4096   2560 S   0.5   0.0   0:00.94 dbus-daemon
+   3036 maaziz    20   0   20432   6720   4608 S   0.5   0.1   0:07.17 sshd
+   3328 maaziz    20   0  390176  39424  28160 S   0.5   0.5   0:09.94 lxterminal
+   8456 maaziz    20   0 1218768  56832  23552 S   0.5   0.7   0:01.76 ros2
+   8461 maaziz    20   0  967168  35840  25088 S   0.5   0.4   0:01.96 joy_node
+   8479 maaziz   -91   0 1026384 172032  43008 S   0.5   2.1   0:02.19 carctrlnode
+   8486 maaziz   -91   0 1026384 172032  43008 S   0.5   2.1   0:02.13 carctrlnode
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.67 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+=== sample 6 18:18:30
+top - 18:18:33 up  2:23,  3 users,  load average: 0.66, 0.43, 0.22
+Tasks: 261 total,   1 running, 260 sleeping,   0 stopped,   0 zombie
+%Cpu0  :  7.5 us,  1.4 sy,  0.0 ni, 91.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  :  9.4 us,  1.9 sy,  0.0 ni, 88.7 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  :  8.9 us,  1.4 sy,  0.0 ni, 89.7 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  :  5.6 us,  2.3 sy,  0.0 ni, 92.1 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8048.2 total,   3592.4 free,   2379.4 used,   2278.6 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   5668.9 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   8867 maaziz    20   0 1160576  79360  36864 S  13.4   1.0   0:04.03 python3
+   2887 maaziz    20   0 6192944 446864 129536 S   6.5   5.4   2:31.01 claude
+   8491 maaziz    20   0 1188688  91648  39424 S   3.0   1.1   0:08.27 python3
+   8459 maaziz   -91   0  959792 170496  41984 S   1.5   2.1   0:03.46 rcnode
+   8465 maaziz   -91   0 1033376 178176  41472 S   1.5   2.2   0:03.79 locatenode
+   8467 maaziz    20   0  898144  39424  26112 S   1.5   0.5   0:03.95 cardisplaynode
+   8469 maaziz    20   0  898144  38912  26112 S   1.5   0.5   0:03.40 cardisplaynode
+   8471 maaziz    20   0  898288  38912  26112 S   1.5   0.5   0:03.31 cardisplaynode
+   8473 maaziz    20   0  898144  39424  26624 S   1.5   0.5   0:03.35 cardisplaynode
+   8475 maaziz   -91   0 1028336 173056  43520 S   1.5   2.1   0:03.75 carctrlnode
+   2537 maaziz    20   0  399072 110896  59392 S   1.0   1.3   0:36.28 Xtigervnc
+   8461 maaziz    20   0  967168  35840  25088 S   1.0   0.4   0:02.01 joy_node
+   8479 maaziz   -91   0 1026384 172032  43008 S   1.0   2.1   0:02.24 carctrlnode
+   8481 maaziz   -91   0 1026384 172032  43008 S   1.0   2.1   0:02.42 carctrlnode
+   3036 maaziz    20   0   20432   6720   4608 S   0.5   0.1   0:07.19 sshd
+   8456 maaziz    20   0 1218768  56832  23552 S   0.5   0.7   0:01.78 ros2
+   8463 maaziz    20   0 1551136 229072 121344 S   0.5   2.8   0:03.25 python3
+   8486 maaziz   -91   0 1026384 172032  43008 S   0.5   2.1   0:02.18 carctrlnode
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.67 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+=== sample 7 18:18:36
+top - 18:18:38 up  2:23,  3 users,  load average: 0.92, 0.49, 0.24
+Tasks: 261 total,   1 running, 260 sleeping,   0 stopped,   0 zombie
+%Cpu0  :  5.1 us,  4.6 sy,  0.0 ni, 90.3 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  :  7.3 us,  1.4 sy,  0.0 ni, 91.4 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  :  6.3 us,  1.3 sy,  0.0 ni, 92.4 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  : 13.1 us,  0.9 sy,  0.0 ni, 86.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8048.2 total,   3592.8 free,   2378.9 used,   2278.7 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   5669.3 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   8867 maaziz    20   0 1160576  79360  36864 S   9.5   1.0   0:04.61 python3
+   2887 maaziz    20   0 6192944 447744 129536 S   5.5   5.4   2:31.36 claude
+   8491 maaziz    20   0 1188688  91648  39424 S   2.5   1.1   0:08.43 python3
+   8459 maaziz   -91   0  959792 170496  41984 S   1.5   2.1   0:03.54 rcnode
+   8465 maaziz   -91   0 1033376 178176  41472 S   1.5   2.2   0:03.88 locatenode
+   8467 maaziz    20   0  898144  39424  26112 S   1.5   0.5   0:04.05 cardisplaynode
+   8469 maaziz    20   0  898144  38912  26112 S   1.5   0.5   0:03.48 cardisplaynode
+   8471 maaziz    20   0  898288  38912  26112 S   1.5   0.5   0:03.39 cardisplaynode
+   8475 maaziz   -91   0 1028336 173056  43520 S   1.5   2.1   0:03.83 carctrlnode
+   8461 maaziz    20   0  967168  35840  25088 S   1.0   0.4   0:02.05 joy_node
+   8473 maaziz    20   0  898144  39424  26624 S   1.0   0.5   0:03.42 cardisplaynode
+   8479 maaziz   -91   0 1026384 172032  43008 S   1.0   2.1   0:02.28 carctrlnode
+   8481 maaziz   -91   0 1026384 172032  43008 S   1.0   2.1   0:02.47 carctrlnode
+   8486 maaziz   -91   0 1026384 172032  43008 S   1.0   2.1   0:02.23 carctrlnode
+   2537 maaziz    20   0  399072 110896  59392 S   0.5   1.3   0:36.31 Xtigervnc
+   8463 maaziz    20   0 1551136 229072 121344 S   0.5   2.8   0:03.26 python3
+   8915 maaziz    20   0    9472   4608   2560 R   0.5   0.1   0:00.02 top
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.67 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+=== sample 8 18:18:41
+top - 18:18:43 up  2:23,  3 users,  load average: 1.09, 0.53, 0.26
+Tasks: 261 total,   5 running, 256 sleeping,   0 stopped,   0 zombie
+%Cpu0  : 10.8 us,  1.8 sy,  0.0 ni, 87.0 id,  0.0 wa,  0.0 hi,  0.4 si,  0.0 st   %Cpu1  : 11.6 us,  0.9 sy,  0.0 ni, 87.5 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  : 10.0 us,  0.9 sy,  0.0 ni, 89.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  :  9.4 us,  1.3 sy,  0.0 ni, 89.3 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8048.2 total,   3600.6 free,   2371.1 used,   2278.7 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   5677.1 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   8867 maaziz    20   0 1161600  79872  36864 R  10.5   1.0   0:05.19 python3
+   2887 maaziz    20   0 6192944 440272 129536 S   7.5   5.3   2:32.03 claude
+   8491 maaziz    20   0 1188688  91648  39424 S   3.0   1.1   0:08.59 python3
+   8475 maaziz   -91   0 1028336 173056  43520 S   2.0   2.1   0:03.92 carctrlnode
+   8467 maaziz    20   0  898144  39424  26112 S   1.5   0.5   0:04.13 cardisplaynode
+   8469 maaziz    20   0  898144  38912  26112 R   1.5   0.5   0:03.56 cardisplaynode
+   8471 maaziz    20   0  898288  38912  26112 R   1.5   0.5   0:03.46 cardisplaynode
+   8459 maaziz   -91   0  959792 170496  41984 S   1.0   2.1   0:03.60 rcnode
+   8465 maaziz   -91   0 1033376 178176  41472 S   1.0   2.2   0:03.96 locatenode
+   8473 maaziz    20   0  898144  39424  26624 R   1.0   0.5   0:03.49 cardisplaynode
+   8479 maaziz   -91   0 1026384 172032  43008 S   1.0   2.1   0:02.33 carctrlnode
+   8486 maaziz   -91   0 1026384 172032  43008 S   1.0   2.1   0:02.27 carctrlnode
+     17 root      20   0       0      0      0 I   0.5   0.0   0:00.81 rcu_preempt
+   2432 maaziz    20   0   20272   7232   4608 S   0.5   0.1   0:00.64 sshd
+   2537 maaziz    20   0  399072 110896  59392 S   0.5   1.3   0:36.35 Xtigervnc
+   3328 maaziz    20   0  390176  39424  28160 S   0.5   0.5   0:09.98 lxterminal
+   7611 root      20   0       0      0      0 I   0.5   0.0   0:01.96 kworker/0:3-pm
+   8461 maaziz    20   0  967168  35840  25088 S   0.5   0.4   0:02.08 joy_node
+   8481 maaziz   -91   0 1026384 172032  43008 S   0.5   2.1   0:02.51 carctrlnode
+   8921 maaziz    20   0    9472   5120   2560 R   0.5   0.1   0:00.02 top
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.67 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+=== sample 9 18:18:46
+top - 18:18:48 up  2:23,  3 users,  load average: 1.00, 0.52, 0.25
+Tasks: 261 total,   2 running, 259 sleeping,   0 stopped,   0 zombie
+%Cpu0  :  8.8 us,  1.8 sy,  0.0 ni, 89.4 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  : 11.5 us,  0.9 sy,  0.0 ni, 87.2 id,  0.0 wa,  0.0 hi,  0.5 si,  0.0 st 
+%Cpu2  :  9.6 us,  0.9 sy,  0.0 ni, 89.4 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  :  8.4 us,  1.9 sy,  0.0 ni, 89.8 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8048.2 total,   3603.4 free,   2368.3 used,   2278.8 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   5679.9 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   8867 maaziz    20   0 1161600  80896  36864 S  13.4   1.0   0:05.84 python3
+   2887 maaziz    20   0 6192944 440192 129536 S   7.0   5.3   2:32.35 claude
+   8491 maaziz    20   0 1188688  91648  39424 S   4.0   1.1   0:08.76 python3
+   8459 maaziz   -91   0  959792 170496  41984 S   2.0   2.1   0:03.69 rcnode
+   8467 maaziz    20   0  898144  39424  26112 S   2.0   0.5   0:04.23 cardisplaynode
+   8473 maaziz    20   0  898144  39424  26624 S   2.0   0.5   0:03.57 cardisplaynode
+   8465 maaziz   -91   0 1033376 178176  41472 S   1.5   2.2   0:04.05 locatenode
+   8469 maaziz    20   0  898144  38912  26112 R   1.5   0.5   0:03.64 cardisplaynode
+   8471 maaziz    20   0  898288  38912  26112 S   1.5   0.5   0:03.53 cardisplaynode
+   8475 maaziz   -91   0 1028336 173056  43520 S   1.5   2.1   0:04.00 carctrlnode
+   2537 maaziz    20   0  399072 110896  59392 S   1.0   1.3   0:36.41 Xtigervnc
+   8481 maaziz   -91   0 1026384 172032  43008 S   1.0   2.1   0:02.57 carctrlnode
+   2432 maaziz    20   0   20272   7232   4608 S   0.5   0.1   0:00.65 sshd
+   3328 maaziz    20   0  390176  39424  28160 S   0.5   0.5   0:09.99 lxterminal
+   7488 root      20   0       0      0      0 I   0.5   0.0   0:00.07 kworker/2:2-events
+   8456 maaziz    20   0 1218768  56832  23552 S   0.5   0.7   0:01.81 ros2
+   8461 maaziz    20   0  967168  35840  25088 S   0.5   0.4   0:02.11 joy_node
+   8479 maaziz   -91   0 1026384 172032  43008 S   0.5   2.1   0:02.37 carctrlnode
+   8486 maaziz   -91   0 1026384 172032  43008 S   0.5   2.1   0:02.31 carctrlnode
+   8926 maaziz    20   0    9472   5120   2560 R   0.5   0.1   0:00.02 top
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.67 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+=== sample 10 18:18:51
+top - 18:18:53 up  2:23,  3 users,  load average: 0.92, 0.51, 0.25
+Tasks: 261 total,   1 running, 260 sleeping,   0 stopped,   0 zombie
+%Cpu0  :  6.9 us,  2.3 sy,  0.0 ni, 90.8 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu1  :  7.3 us,  1.4 sy,  0.0 ni, 91.3 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+%Cpu2  :  6.5 us,  0.9 sy,  0.0 ni, 92.6 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st   %Cpu3  : 10.7 us,  0.5 sy,  0.0 ni, 88.8 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8048.2 total,   3605.3 free,   2366.4 used,   2278.8 buff/cache       MiB Swap:    200.0 total,    200.0 free,      0.0 used.   5681.9 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   8867 maaziz    20   0 1161600  80896  36864 S   9.5   1.0   0:06.43 python3
+   2887 maaziz    20   0 6192944 439024 129536 S   5.0   5.3   2:32.85 claude
+   8491 maaziz    20   0 1188688  91648  39424 S   2.5   1.1   0:08.91 python3
+   7611 root      20   0       0      0      0 I   2.0   0.0   0:02.00 kworker/0:3-pm
+   8467 maaziz    20   0  898144  39424  26112 S   2.0   0.5   0:04.32 cardisplaynode
+   8465 maaziz   -91   0 1033376 178176  41472 S   1.5   2.2   0:04.13 locatenode
+   8469 maaziz    20   0  898144  38912  26112 S   1.5   0.5   0:03.71 cardisplaynode
+   8471 maaziz    20   0  898288  38912  26112 S   1.5   0.5   0:03.61 cardisplaynode
+   8475 maaziz   -91   0 1028336 173056  43520 S   1.5   2.1   0:04.09 carctrlnode
+   2537 maaziz    20   0  399072 110896  59392 S   1.0   1.3   0:36.46 Xtigervnc
+   8459 maaziz   -91   0  959792 170496  41984 S   1.0   2.1   0:03.76 rcnode
+   8473 maaziz    20   0  898144  39424  26624 S   1.0   0.5   0:03.64 cardisplaynode
+   8479 maaziz   -91   0 1026384 172032  43008 S   1.0   2.1   0:02.42 carctrlnode
+   8481 maaziz   -91   0 1026384 172032  43008 S   1.0   2.1   0:02.62 carctrlnode
+   8461 maaziz    20   0  967168  35840  25088 S   0.5   0.4   0:02.15 joy_node
+   8486 maaziz   -91   0 1026384 172032  43008 S   0.5   2.1   0:02.35 carctrlnode
+   8931 maaziz    20   0    9472   5120   2560 R   0.5   0.1   0:00.01 top
+      1 root      20   0  169344  11680   8192 S   0.0   0.1   0:00.67 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+=== end
+temp=49.9'C
+throttled=0x0
+Mem:            8048        2362        3609          68        2278        5685

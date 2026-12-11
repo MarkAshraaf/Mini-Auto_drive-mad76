@@ -1,0 +1,3 @@
+[INFO] [1796648696.850928682] [mad.vision.vision]: Initializing VisionNode
+[INFO] [1796648696.851747379] [mad.vision.vision]: ROI tracking on
+[INFO] [1796650142.977623753] [rclcpp]: signal_handler(signum=2)

@@ -1,0 +1,81 @@
+<!-- ros2 run camera_ros camera_node -ros-args -p FrameDurationLimits:="[20000,20000]" -p role:="viewfinder" -p width:=800 -p height:=600 -p format:="XBGR8888"  -p ExposureTime:=2000 -p AnalogueGain:=1.0 -->
+
+<launch>
+    <!-- CEILING SETUP, dynamic track/height values (Mark Aziz, 2026-12-01). All lengths in metres,
+         always with a decimal point (2.0, not 2).
+         sN_min/sN_max = centres of the frame markers 4 (min,min), 7 (max,min), 5 (max,max), 6 (min,max).
+         camera_s1/camera_s2 = point of the mat below the camera, default = centre of the frame markers.
+         Small MAD76 mat = defaults. Track E/F (floor 2.10 x 1.55 m):
+         ros2 launch mbmad madpicam.launch s1_min:=0.04 s1_max:=2.06 s2_min:=0.04 s2_max:=1.51 -->
+    <arg name="s1_min" default="0.0"/>
+    <arg name="s1_max" default="0.80"/>
+    <arg name="s2_min" default="0.0"/>
+    <arg name="s2_max" default="0.45"/>
+    <arg name="camera_height" default="2.545"/>
+    <arg name="marker_height" default="0.0165"/>
+    <!-- small car markers (2026-12-07): roi_scale 1.0 + roi_small_thresh false = behaviour before;
+         option D of the offline test = roi_scale:=2.0 roi_small_thresh:=true -->
+    <arg name="roi_scale" default="1.0"/>
+    <arg name="roi_small_thresh" default="false"/>
+    <!-- roi_car_dict:=true: car ROIs read only car markers 0-3 with 1-bit error correction (2026-12-07) -->
+    <arg name="roi_car_dict" default="false"/>
+    <!-- roi_paper_read:=true: if a car is missed in its ROI, read its marker through the white paper square (2026-12-11) -->
+    <arg name="roi_paper_read" default="false"/>
+    <!-- display only: boxes around the 4 frame markers in the live window (U. Ingelfinger, 2026-12-07) -->
+    <arg name="frame_marker_boxes" default="true"/>
+    <!-- live check of the frame markers in the boxes (seen / NOT SEEN), display only, default on (Mark, 2026-12-07) -->
+    <arg name="frame_marker_live" default="true"/>
+    <!-- display_image:=false: no live window (test of skipped frames, 2026-12-09); default true = as before -->
+    <arg name="display_image" default="true"/>
+    <arg name="camera_s1" default="$(eval '($(var s1_min) + $(var s1_max)) / 2.0')"/>
+    <arg name="camera_s2" default="$(eval '($(var s2_min) + $(var s2_max)) / 2.0')"/>
+    <!-- height compensation at an edge = (edge - camera) * marker_height / camera_height -->
+    <let name="hc_bottom" value="$(eval 'round(($(var s2_min) - ($(var camera_s2))) * $(var marker_height) / $(var camera_height), 4)')"/>
+    <let name="hc_top" value="$(eval 'round(($(var s2_max) - ($(var camera_s2))) * $(var marker_height) / $(var camera_height), 4)')"/>
+    <let name="hc_left" value="$(eval 'round(($(var s1_min) - ($(var camera_s1))) * $(var marker_height) / $(var camera_height), 4)')"/>
+    <let name="hc_right" value="$(eval 'round(($(var s1_max) - ($(var camera_s1))) * $(var marker_height) / $(var camera_height), 4)')"/>
+    <node pkg="camera_ros" exec="camera_node" name="camera" namespace="/mad" output="screen" launch-prefix="taskset -c 0">
+        <param name="FrameDurationLimits" value="[25000,25000]" />
+        <param name="role" value="viewfinder" />
+        <param name="width" value="1456" />
+        <param name="height" value="1088" />
+        <!--
+        <param name="width" value="1456" />
+        <param name="height" value="1088" /> 
+        <param name="width" value="1024" />
+        <param name="height" value="768" />
+        -->
+        <param name="format" value="NV21" />
+        <param name="ExposureTimeMode" value="1" />
+        <!-- <param name="AeEnable" value="false" /> -->
+        <param name="ExposureTime" value="3500" />  <!-- was 2000, changed 2026-12-02 (runs R5-R12) -->
+        <param name="AnalogueGainMode" value="1" />
+        <param name="AnalogueGain" value="6.0" />
+    </node>
+    <node pkg="mbmadvisionaruco" exec="setexposuretime.sh" name="workaround" output="screen">
+    </node>
+    <node pkg="mbmadvisionaruco" exec="visionnode" name="vision" output="screen" launch-prefix="taskset -c 1,2">
+        <param name="Undistort" value="false"/>
+        <param name="RoiTracking" value="true"/>
+        <param name="RoiSizeFactor" value="3.0"/>
+        <param name="RoiVMax" value="0.68"/>
+        <param name="RoiMaxHalfSize" value="300.0"/>
+        <param name="RoiMaxLostTime" value="0.5"/>
+        <param name="RoiExpectedCars" value="4"/>
+        <param name="RoiTileEveryN" value="10"/>
+        <param name="ArucoMarginPerCell" value="0.3"/>
+        <param name="RoiScale" value="$(var roi_scale)"/>
+        <param name="RoiSmallThresh" value="$(var roi_small_thresh)"/>
+        <param name="RoiCarDict" value="$(var roi_car_dict)"/>
+        <param name="RoiPaperRead" value="$(var roi_paper_read)"/>
+        <param name="FrameMarkerBoxes" value="$(var frame_marker_boxes)"/>
+        <param name="FrameMarkerLive" value="$(var frame_marker_live)"/>
+        <param name="DisplayImage" value="$(var display_image)"/>
+        <!-- order: bottom (s2_min), top (s2_max), left (s1_min), right (s1_max) -->
+        <param name="HeightCompensation" value="[$(var hc_bottom), $(var hc_top), $(var hc_left), $(var hc_right)]"/>
+        <param name="FrameMarkersId" value="[4, 7, 5, 6]"/>
+        <param name="FrameMarkersS1" value="[$(var s1_min), $(var s1_max), $(var s1_max), $(var s1_min)]"/>
+        <param name="FrameMarkersS2" value="[$(var s2_min), $(var s2_min), $(var s2_max), $(var s2_max)]"/>
+        <remap from="/diagnostics" to="diagnostics"/>
+    </node>
+</launch>

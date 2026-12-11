@@ -1,0 +1,23 @@
+vis: 1174 msgs = 39.1 /s
+loc: 1175 msgs = 39.2 /s
+inp: 1226 msgs = 40.9 /s
+ref: 1226 msgs = 40.9 /s
+cam: 1200 msgs = 40.0 /s
+camera frame interval (camera stamps) ms: avg 25.0 median 25.0 p95 27.6 max 33.1 -> 39.92 fps while running; intervals > 37 ms: 0, > 60 ms: 0
+camera stamp -> vision publish ms: avg 8.3 median 6.7 p95 13.5 max 38.1
+   checkpoint 1 after camera stamp ms: avg 0.0 median 0.0 p95 0.0 max 0.0
+   checkpoint 2 after camera stamp ms: avg 0.0 median 0.0 p95 0.0 max 0.0
+   checkpoint 3 after camera stamp ms: avg 5.2 median 4.4 p95 10.0 max 35.3
+   checkpoint 4 after camera stamp ms: avg 8.3 median 6.7 p95 13.5 max 38.1
+camera stamp -> received on madp02 ms (incl. clock offset): avg 6.5 median 5.0 p95 11.7 max 36.5
+time between vision messages ms: avg 25.6 median 24.9 p95 32.3 max 80.4 pauses>100 ms: 0
+vision frames not received here (seq gaps): 0
+camera stamps between processed frames > 37 ms (dropped before vision): 26 of 1173
+car 0: found 95.0 %, longest gap 3 frames, first (0.43,0.25) last (0.19,1.09), path 8.43 m, duplicates 0
+car 1: found 100.0 %, longest gap 0 frames, first (1.88,0.44) last (1.88,0.44), path 0.03 m, duplicates 0
+car 2: found 100.0 %, longest gap 0 frames, first (1.62,1.22) last (1.62,1.22), path 0.02 m, duplicates 0
+car 3: found 100.0 %, longest gap 0 frames, first (-0.02,0.15) last (-0.02,0.15), path 0.08 m, duplicates 0
+locate prob: mean 0.97, share=1: 84 %, share=0: 0 %; v median 0.29 max 0.65
+inputs: pedals min 0.00 mean 0.06 max 0.10; steering min -0.93 mean -0.12 max 0.62; cmds [1.0]
+maneuver publishers car0: 1
+DIAG vision: CheckpointSequence (b'\x00', 'health is ok', {'MBSAFE main system': 'True', 'MBSAFE main system status': 'ok', 'MBSAFE main system error': 'none', 'MBSAFE main system errorCount': '0', 'CpJitterMon 0': 'True', 'CpJitterMon 0 status': 'dt=0.024695 min=0.015100 max=0.100031 avg=0.026310', 'CpJitterMon 0 error': '0.050528 is not in range [0.012500,0.037500]', 'CpJitterMon 0 errorCount': '1221', 'CpJitterMon 3': 'True', 'CpJitterMon 3 status': 'dt=0.025326 min=0.003403 max=0.106454 avg=0.026148', 'CpJitterMon 3 error': '0.056106 is not in range [0.012500,0.037500]', 'CpJitterMon 3 errorCount': '1707', 'CpDeadlineMon 2->3': 'True', 'CpDeadlineMon 2->3 status': 'dt=0.004608 min=0.003890 max=0.040263 avg=0.005228', 'CpDeadlineMon 2->3 error': 'none', 'CpDeadlineMon 2->3 errorCount': '0', 'CpDeadlineMon 3->4': 'True', 'CpDeadlineMon 3->4 status': 'dt=0.002855 min=0.001984 max=0.020851 avg=0.002979', 'CpDeadlineMon 3->4 error': 'none', 'CpDeadlineMon 3->4 errorCount': '0', 'measureCount': '79076', 'errorCount': '2928'})

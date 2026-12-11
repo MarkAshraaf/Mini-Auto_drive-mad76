@@ -1,0 +1,8 @@
+- [GitHub backup pending](github-backup-pending.md) — thesis repo pushed; full mad2 backup postponed, plan ready
+- [Open question: cars 1-3 controller](open-question-cars1-3-controller.md) — retrain SAC network or use mbmadcar for all cars; Mark runs the full project
+- [Mark runs tests himself](mark-runs-tests-himself.md) — he starts the launches; Claude runs the tests after his "ready"
+- [Track position check](track-position-check.md) — middle / left edge / right edge of the start line, read after each, before any car drives
+- [Keep old files](keep-old-files.md) — never remove/overwrite; add new files beside them
+- [Frame-marker boxes](prof-wants-frame-marker-rectangle.md) — Uwe wants boxes around the 4 frame markers in the live window; built as FrameMarkerBoxes 2026-12-07
+- [Small marker fix 2026-12-07](small-marker-fix-2026-12-07.md) — thesis key result; data folder, launch args only (no default change)
+- [Two GitHub targets](two-github-repos.md) — mad2 highres = code only; MarkAshraaf/Mini-Auto_drive-mad76 = all thesis data; don't mix

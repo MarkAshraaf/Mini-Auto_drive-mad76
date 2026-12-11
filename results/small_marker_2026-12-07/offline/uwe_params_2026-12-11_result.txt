@@ -1,0 +1,10 @@
+558 ROI crops (car 0, track G, 21 mm, recorded 2026-12-07)
+LIVE NOW: zoom x2, car dict, rate 1.0    found  95.9 %  square found 100.0 %  wrong IDs   8  2.35 ms/ROI
+zoom x2, car dict, rate 0.8              found  90.7 %  square found 100.0 %  wrong IDs   1  2.34 ms/ROI
+zoom x2 + minMarkerPerimeterRate 0.01    found  95.9 %  square found 100.0 %  wrong IDs   8  2.49 ms/ROI
+zoom x2 + minDistanceToBorder 0          found  95.9 %  square found 100.0 %  wrong IDs   8  2.34 ms/ROI
+zoom x2 + CORNER_REFINE_SUBPIX           found  95.9 %  square found 100.0 %  wrong IDs   8  2.41 ms/ROI
+zoom OFF, car dict, rate 1.0             found  95.3 %  square found 100.0 %  wrong IDs  25  0.86 ms/ROI
+zoom OFF + minMarkerPerimeterRate 0.01   found  95.3 %  square found 100.0 %  wrong IDs  25  1.00 ms/ROI
+zoom OFF + minPerimRate 0.005            found  95.3 %  square found 100.0 %  wrong IDs  25  1.00 ms/ROI
+zoom OFF + minDistanceToBorder 0         found  95.3 %  square found 100.0 %  wrong IDs  25  0.85 ms/ROI

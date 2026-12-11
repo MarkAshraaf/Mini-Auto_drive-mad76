@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Desk and ceiling camera: results compared</title><style>
+@page{size:A4;margin:14mm 14mm 13mm}*{box-sizing:border-box}body{font-family:"DejaVu Sans",sans-serif;font-size:9.2pt;line-height:1.42;color:#191919;margin:0}
+h1{font-size:18pt;margin:0 0 1mm;color:#14213d}h2{font-size:11.5pt;margin:5mm 0 1.5mm;color:#14213d}p{margin:0 0 2mm}.sub{color:#666;font-size:8.6pt;margin-bottom:3mm}
+table{border-collapse:collapse;width:100%;font-size:8.1pt;font-variant-numeric:tabular-nums}th{background:#14213d;color:#fff;text-align:right;padding:1.3mm 1.6mm;font-weight:bold;vertical-align:bottom}td{border:.25mm solid #cfcfcf;padding:1.2mm 1.6mm;text-align:right}th:first-child,td:first-child,th.l,td.l{text-align:left}
+tr.c24 td{background:#e3f6f1}tr.c21 td{background:#fdebe0}tr.sec td{background:#f0f0f0;font-weight:bold;text-align:left}.box{border:.3mm solid #14213d;padding:2.5mm 3.5mm;margin:2mm 0 3mm}.box ul{margin:0;padding-left:5mm}li{margin-bottom:.8mm}
+.txt td,.txt th{text-align:left}.note{font-size:7.9pt;color:#555;margin-top:1.2mm}img{max-width:100%}.keep{break-inside:avoid}.pb{break-before:page}.two{display:grid;grid-template-columns:88mm 1fr;gap:5mm;align-items:center}
+</style></head><body>
+<h1>Desk and ceiling camera: results compared</h1>
+<div class="sub">MAD76 bachelor thesis, Mark Aziz, Hochschule Heilbronn. Runs of 22 Oct 2026 (desk) and 1 Dec 2026 (ceiling). All values measured unless marked (calc).</div>
+<div class="box"><b>Result</b><ul>
+<li>The <b>image pipeline keeps its performance</b> on the ceiling with two Raspberry Pis: 40.0 fps camera, 38.8&ndash;39.0 messages/s, delay 5.7&ndash;6.1 ms, no deadline errors, no wrong IDs.</li>
+<li>The <b>21 mm marker is too weak at this height</b>: car 0 is found in <b>76.5 %</b> of the frames (desk: 100 %) and drives stop-and-go.</li>
+<li>With a <b>24 mm marker</b> it is found in <b>93.8 %</b> and drives at 0.28 m/s, like on the desk. Lost frames still took it off the track once.</li>
+<li>One run per marker size. The gas trim changed between them, so the exact difference needs repeat runs.</li></ul></div>
+<h2>1. Setup</h2>
+<table class="txt"><tr><th>&nbsp;</th><th>Desk, runs A&ndash;E</th><th>Ceiling, runs R3 and R4</th></tr>
+<tr><td>Camera height above the mat</td><td>about 1.06&ndash;1.11 m</td><td>2.545 m (calc)</td></tr>
+<tr><td>21 mm marker in the image, 1456x1088</td><td>32 px</td><td>about 13 px</td></tr>
+<tr><td>24 mm marker in the image</td><td>not used</td><td>about 16 px (calc)</td></tr>
+<tr><td>Computers</td><td>one RPi 5</td><td>two RPi 5: camera + vision on the ceiling, control on the desk</td></tr>
+<tr><td>Vision software</td><td>full search (A&ndash;C), ROI v1 (D, E)</td><td>ROI v2 (time-based prediction, adaptive tile search)</td></tr>
+<tr><td>Common</td><td colspan="2">Fujinon 6 mm at f/4 in all runs, 40 fps, exposure 2 ms, gain 6.0, car 0, vmax 0.3 m/s</td></tr></table>
+<h2>2. All runs in one table</h2>
+<table><tr><th>Run</th><th class="l">Setting</th><th>Msg/s</th><th>Detected</th><th>Vision time</th><th>Deadline errors</th><th>Delay</th><th>Wrong IDs</th></tr>
+<tr class="sec"><td colspan="8">Desk</td></tr>
+<tr><td>A</td><td class="l">800 x 600 colour, undistortion on</td><td>38.0</td><td>97.9 %</td><td>17.4 ms</td><td>6</td><td>8.9 ms</td><td>4</td></tr>
+<tr><td>B</td><td class="l">800 x 600 colour, undistortion off</td><td>40.0</td><td>97.5 %</td><td>14.0 ms</td><td>1</td><td>5.4 ms</td><td>10</td></tr>
+<tr><td>C</td><td class="l">1456 x 1088 colour, full search</td><td>14.2</td><td>100 %*</td><td>41.1 ms</td><td>2249</td><td>71.6 ms</td><td>4</td></tr>
+<tr><td>D</td><td class="l">1456 x 1088 colour + ROI</td><td>22.8</td><td>99.7 %</td><td>13.9 ms</td><td>1</td><td>62.5 ms</td><td>0</td></tr>
+<tr><td>E</td><td class="l">1456 x 1088 gray NV21 + ROI</td><td>37.7</td><td>100 %</td><td>13.0 ms</td><td>0</td><td>5.7 ms</td><td>0</td></tr>
+<tr class="sec"><td colspan="8">Ceiling, 1456 x 1088 gray NV21 + ROI v2, two RPis</td></tr>
+<tr class="c24"><td>R4</td><td class="l">24 mm marker (12&ndash;52 s)</td><td>38.8</td><td><b>93.8 %</b></td><td>6.0 ms</td><td>0</td><td>5.7 ms</td><td>0</td></tr>
+<tr class="c21"><td>R3</td><td class="l">21 mm marker, fresh print (60 s)</td><td>38.8</td><td><b>76.5 %</b></td><td>5.8 ms</td><td>0</td><td>6.1 ms</td><td>0</td></tr></table>
+<p class="note">* of the few frames that were processed. Detected = frames with car 0. Vision time = vision start to publish; delay = camera to vision start; both, and the deadline errors (limit 25 ms, vision time only), are averages or counts since the node started, as in runs A&ndash;E. R4 is cut to 12&ndash;52 s because the car stood against the edge before and after; its whole 60 s give 92.5 %.</p>
+<div class="keep"><h2>3. Detection</h2><img src="fig_2026-12-01/detection.svg"></div>
+<h2>4. What the car does with it</h2>
+<table><tr><th>Car 0</th><th>Desk B</th><th>Desk E</th><th>Ceiling R4, 24 mm</th><th>Ceiling R3, 21 mm</th></tr>
+<tr><td>Speed, median</td><td>0.30 m/s</td><td>0.28 m/s</td><td>0.28 m/s</td><td>0.13 m/s</td></tr>
+<tr><td>Distance to the ideal line, median</td><td>0.7 cm</td><td>0.6 cm</td><td>0.9 cm</td><td>1.1 cm</td></tr>
+<tr><td>Distance to the ideal line, 95 %</td><td>1.4 cm</td><td>1.1 cm</td><td>2.1 cm</td><td>4.4 cm</td></tr>
+<tr><td>Longest detection gap</td><td>2 frames</td><td>0 frames</td><td>5 frames</td><td>9 frames</td></tr>
+<tr><td>Position certain (prob = 1)</td><td>not recorded</td><td>not recorded</td><td>81 %</td><td>32 %</td></tr>
+<tr><td>Safety halt (prob = 0)</td><td>not recorded</td><td>not recorded</td><td>0 %</td><td>6 %</td></tr></table>
+<div class="keep"><h2>Paths</h2><img src="fig_2026-12-01/paths.svg"><p class="note">Gray area = track, gray line = ideal line, dots = measured positions of car 0.</p></div>
+<div class="keep two" style="margin-top:3mm"><img src="fig_2026-12-01/gaps.svg"><div><h2 style="margin-top:0">Why lost frames stop the car</h2>
+<p>Every lost frame lowers the certainty of the position (prob) by 0.1, every found frame raises it by 0.1. At 0 the controller goes into a safety halt (read in the code).</p>
+<p>In R4 at 53.6 s a few frames were lost just before a curve: prob fell to 0.4, the target point froze, the steering stayed left, and the car left the track.</p></div></div>
+<h2>5. What is comparable and what is not</h2>
+<ul><li><b>Vision time:</b> 13.0 ms (E) to about 6 ms is the new ROI v2, not the ceiling. On the desk, ROI v2 already needed 6.1 ms with four cars (run E3, 11 Nov).</li>
+<li><b>Delay:</b> only camera to vision start. The network delay between the Pis could not be measured, because the clocks differ by more than the delay.</li>
+<li><b>Delay errors in run E:</b> vision time had 0 errors, but the camera-to-vision delay exceeded its 50 ms limit 14 times. On the ceiling: 0 times.</li>
+<li><b>21 mm against 24 mm:</b> both fresh prints, same camera setting. Different: gas trim, battery, one run each, and 60 s against 40 s.</li>
+<li><b>Other 21 mm ceiling runs:</b> 74.8 % (26 Nov) and 75.3 % (1 Dec). Marker print not noted, other gas settings, car partly off the track in the second one.</li>
+<li><b>The remote window (VNC)</b> used 54&ndash;57 % of a core on the camera Pi during R3 and R4.</li></ul>
+<h2>6. Open points</h2>
+<ul><li>Repeat both sizes at least twice with identical gas and battery.</li><li>Refocus the lens for the new height, then repeat the 21 mm run.</li><li>Decide with the supervisors: keep 21 mm (27 Oct decision), use 24 mm, or another camera.</li><li>Locate did not start on two starts (timeout for the track service): report to the professor.</li></ul>
+<p class="note">Data: results/runs/R3_21mm_car0_1201_1818_*, R4_24mm_gas_car0_1201_1743_*, A&ndash;E. Table of all ceiling runs: results/ceiling_markers_2026-12-01/README.md.</p>
+</body></html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MTX-400 Measurement Sheet</title>
+<style>
+  @page { size: A4; margin: 12mm 12mm 12mm 12mm; }
+  :root { --ink:#1f2328; --muted:#5f6670; --rule:#9aa1a9; --head:#eef4fc; --warn:#c2410c; --fill:#fffbe6; }
+  * { box-sizing: border-box; }
+  body { font-family: "DejaVu Sans", Helvetica, Arial, sans-serif; color: var(--ink); background:#fff; font-size: 9.4pt; line-height: 1.35; margin: 0; }
+  h1 { font-size: 15pt; margin: 0 0 1mm 0; }
+  h2 { font-size: 11pt; margin: 4mm 0 1.5mm 0; }
+  .sub { color: var(--muted); font-size: 8.6pt; margin-bottom: 3mm; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid var(--rule); padding: 1.6mm 1.8mm; text-align: left; vertical-align: middle; }
+  th { background: var(--head); font-size: 8.6pt; }
+  td.n { font-weight: bold; text-align: center; width: 9mm; }
+  td.pt { text-align: center; width: 15mm; font-weight: bold; }
+  td.exp { color: var(--muted); font-size: 8.4pt; width: 24mm; }
+  td.val { width: 26mm; background: var(--fill); }
+  td.note { width: 34mm; background: var(--fill); }
+  tr.sec td { background: #f2f3f5; font-weight: bold; }
+  .info td { height: 8mm; }
+  .info td.l { width: 38mm; background: var(--head); font-weight: bold; }
+  .rules { border-left: 3px solid var(--warn); background: #fff4ec; padding: 2mm 3mm; margin: 2mm 0 3mm 0; font-size: 8.8pt; }
+  .rules b { color: var(--warn); }
+  .pb { break-before: page; }
+  img { max-width: 100%; }
+  .imgs { display: flex; gap: 4mm; align-items: flex-start; }
+  .imgs img.pts { width: 118mm; }
+  .imgs img.mm { width: 66mm; }
+  .box { border: 1px solid var(--rule); height: 28mm; margin-top: 1mm; }
+  .yn { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<h1>HPI MTX-400 remote: measurement sheet</h1>
+<div class="sub">MAD76 thesis, phase 4 (new car). Goal: find the sensor supply voltage and the signal range of steering and throttle,
+so the Pi can drive the remote later. Point numbers: see the photo on page 2.</div>
+
+<table class="info">
+  <tr><td class="l">Date / time</td><td></td><td class="l">Measured by</td><td></td></tr>
+  <tr><td class="l">Batteries</td><td>4 × AA, type: ____________</td><td class="l">Multimeter</td><td>Fluke 111, DC V</td></tr>
+</table>
+
+<div class="rules">
+  Multimeter on <b>V with a straight line (DC)</b>. <b>Black probe on point 1 (BAT −) for every test.</b> Only the red probe moves.
+  Remote <b>ON</b>. One point at a time, keep the probe straight (points are about 2 mm apart).
+  <b>If test 2 or 9 is not 0 V: stop</b> (the pin order is different).
+</div>
+
+<table>
+  <tr><th>#</th><th>Red probe</th><th>What you do</th><th>Expected</th><th>Reading [V]</th><th>Notes</th></tr>
+  <tr><td class="n">1</td><td class="pt">2</td><td>BAT +: nothing</td><td class="exp">about 6 V</td><td class="val"></td><td class="note"></td></tr>
+  <tr class="sec"><td colspan="6">CH1 (points 3 = white / signal, 4 = red / supply, 5 = black / ground)</td></tr>
+  <tr><td class="n">2</td><td class="pt">5</td><td>nothing (ground check)</td><td class="exp">0 V</td><td class="val"></td><td class="note"></td></tr>
+  <tr><td class="n">3</td><td class="pt">4</td><td>nothing (sensor supply) <b>most important</b></td><td class="exp">3.3 V? 5 V?</td><td class="val"></td><td class="note"></td></tr>
+  <tr><td class="n">4</td><td class="pt">3</td><td>wheel middle, trigger released</td><td class="exp">neutral</td><td class="val"></td><td class="note"></td></tr>
+  <tr><td class="n">5</td><td class="pt">3</td><td>wheel full LEFT</td><td class="exp"></td><td class="val"></td><td class="note"></td></tr>
+  <tr><td class="n">6</td><td class="pt">3</td><td>wheel full RIGHT</td><td class="exp"></td><td class="val"></td><td class="note"></td></tr>
+  <tr><td class="n">7</td><td class="pt">3</td><td>wheel middle, trigger PULLED fully</td><td class="exp"></td><td class="val"></td><td class="note"></td></tr>
+  <tr><td class="n">8</td><td class="pt">3</td><td>trigger PUSHED fully (brake)</td><td class="exp"></td><td class="val"></td><td class="note"></td></tr>
+  <tr class="sec"><td colspan="6">CH2 (points 6 = white / signal, 7 = red / supply, 8 = black / ground)</td></tr>
+  <tr><td class="n">9</td><td class="pt">8</td><td>nothing (ground check)</td><td class="exp">0 V</td><td class="val"></td><td class="note"></td></tr>
+  <tr><td class="n">10</td><td class="pt">7</td><td>nothing (sensor supply)</td><td class="exp">same as 3?</td><td class="val"></td><td class="note"></td></tr>
+  <tr><td class="n">11</td><td class="pt">6</td><td>wheel middle, trigger released</td><td class="exp">neutral</td><td class="val"></td><td class="note"></td></tr>
+  <tr><td class="n">12</td><td class="pt">6</td><td>wheel full LEFT</td><td class="exp"></td><td class="val"></td><td class="note"></td></tr>
+  <tr><td class="n">13</td><td class="pt">6</td><td>wheel full RIGHT</td><td class="exp"></td><td class="val"></td><td class="note"></td></tr>
+  <tr><td class="n">14</td><td class="pt">6</td><td>trigger PULLED fully</td><td class="exp"></td><td class="val"></td><td class="note"></td></tr>
+  <tr><td class="n">15</td><td class="pt">6</td><td>trigger PUSHED fully (brake)</td><td class="exp"></td><td class="val"></td><td class="note"></td></tr>
+  <tr class="sec"><td colspan="6">Trims (afterwards put the trims back where they were)</td></tr>
+  <tr><td class="n">16</td><td class="pt">3 or 6</td><td>the WHEEL channel: wheel middle, press the steering trim a few times</td><td class="exp">changes?</td><td class="val yn">yes / no &nbsp; ____ V</td><td class="note"></td></tr>
+  <tr><td class="n">17</td><td class="pt">3 or 6</td><td>the TRIGGER channel: released, press the throttle trim a few times</td><td class="exp">changes?</td><td class="val yn">yes / no &nbsp; ____ V</td><td class="note"></td></tr>
+</table>
+
+<h2>Result</h2>
+<table class="info">
+  <tr><td class="l">Steering is on</td><td>CH1 / CH2</td><td class="l">Throttle is on</td><td>CH1 / CH2</td></tr>
+  <tr><td class="l">Sensor supply</td><td>______ V</td><td class="l">Signal inside 0–3.3 V?</td><td>yes / no</td></tr>
+</table>
+
+<div class="pb"></div>
+<h2>Where to measure</h2>
+<div class="imgs">
+  <img class="pts" src="mtx400_measure_points.png" alt="Measurement points 1 to 8 on the MTX-400 board">
+  <img class="mm" src="multimeter_setting.png" alt="Multimeter set to DC volts">
+</div>
+<h2>Other observations (sensor type, chips on the other side, slide switch S11, ...)</h2>
+<div class="box"></div>
+</body>
+</html>

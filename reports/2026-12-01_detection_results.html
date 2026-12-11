@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Detection: desk and ceiling</title><style>
+@page{size:A4;margin:14mm 14mm 13mm}*{box-sizing:border-box}body{font-family:"DejaVu Sans",sans-serif;font-size:9.2pt;line-height:1.42;color:#191919;margin:0}
+h1{font-size:18pt;margin:0 0 1mm;color:#14213d}h2{font-size:11.5pt;margin:5mm 0 1.5mm;color:#14213d}p{margin:0 0 2mm}.sub{color:#666;font-size:8.6pt;margin-bottom:3mm}
+table{border-collapse:collapse;width:100%;font-size:8.1pt;font-variant-numeric:tabular-nums}th{background:#14213d;color:#fff;text-align:right;padding:1.3mm 1.6mm;font-weight:bold;vertical-align:bottom}td{border:.25mm solid #cfcfcf;padding:1.2mm 1.6mm;text-align:right}th:first-child,td:first-child,th.l,td.l{text-align:left}
+tr.c24 td{background:#e3f6f1}tr.c21 td{background:#fdebe0}tr.sec td{background:#f0f0f0;font-weight:bold;text-align:left}.box{border:.3mm solid #14213d;padding:2.5mm 3.5mm;margin:2mm 0 3mm}.box ul{margin:0;padding-left:5mm}li{margin-bottom:.8mm}
+.txt td,.txt th{text-align:left}.note{font-size:7.9pt;color:#555;margin-top:1.2mm}img{max-width:100%}.keep{break-inside:avoid}.pb{break-before:page}.two{display:grid;grid-template-columns:88mm 1fr;gap:5mm;align-items:center}
+td{padding-block:.9mm}h2{margin-top:3.5mm}.box{margin-bottom:2mm}</style></head><body>
+<h1>Detection results: desk and ceiling</h1>
+<div class="sub">Mark Aziz, MAD76 bachelor thesis. Car 0, vmax 0.3 m/s. Desk: 22 Oct 2026, ceiling: 1 Dec 2026. All values measured unless marked (calc).</div>
+<div class="box"><b>On the ceiling the 21 mm marker is found in 76.5 % of the frames, the 24 mm marker in 93.8 %. On the desk it was 100 % (run E, 21 mm).</b> Message rate and delay are as good as on the desk.</div>
+<h2>Results of all runs</h2><table><tr><th>Run</th><th class="l">Setting</th><th>Msg/s</th><th>Detected</th><th>Vision time</th><th>Deadline errors</th><th>Delay</th><th>Wrong IDs</th></tr>
+<tr class="sec"><td colspan="8">Desk</td></tr>
+<tr><td>A</td><td class="l">800 x 600 colour, undistortion on</td><td>38.0</td><td>97.9 %</td><td>17.4 ms</td><td>6</td><td>8.9 ms</td><td>4</td></tr>
+<tr><td>B</td><td class="l">800 x 600 colour, undistortion off</td><td>40.0</td><td>97.5 %</td><td>14.0 ms</td><td>1</td><td>5.4 ms</td><td>10</td></tr>
+<tr><td>C</td><td class="l">1456 x 1088 colour, full search</td><td>14.2</td><td>100 %*</td><td>41.1 ms</td><td>2249</td><td>71.6 ms</td><td>4</td></tr>
+<tr><td>D</td><td class="l">1456 x 1088 colour + ROI</td><td>22.8</td><td>99.7 %</td><td>13.9 ms</td><td>1</td><td>62.5 ms</td><td>0</td></tr>
+<tr><td>E</td><td class="l">1456 x 1088 gray NV21 + ROI</td><td>37.7</td><td>100 %</td><td>13.0 ms</td><td>0</td><td>5.7 ms</td><td>0</td></tr>
+<tr class="sec"><td colspan="8">Ceiling, 1456 x 1088 gray NV21 + ROI v2, two RPis</td></tr>
+<tr class="c24"><td>R4</td><td class="l">24 mm marker (12&ndash;52 s)</td><td>38.8</td><td><b>93.8 %</b></td><td>6.0 ms</td><td>0</td><td>5.7 ms</td><td>0</td></tr>
+<tr class="c21"><td>R3</td><td class="l">21 mm marker, fresh print (60 s)</td><td>38.8</td><td><b>76.5 %</b></td><td>5.8 ms</td><td>0</td><td>6.1 ms</td><td>0</td></tr></table>
+<p class="note">* of the few frames that were processed. R4: 12&ndash;52 s, because the car stood against the edge before and after (whole 60 s: 92.5 %). Deadline errors: vision time above 25 ms. Delay: camera to vision start. The lower vision time on the ceiling comes from the newer ROI v2 (desk, 11 Nov: 6.1 ms with four cars).</p>
+<div class="keep"><h2>Detection</h2><img style="width:82%;display:block;margin:0 auto" src="fig_2026-12-01/detection.svg"></div>
+<div class="keep"><h2>Detection in detail</h2>
+<table><tr><th>&nbsp;</th><th>Desk E, 21 mm</th><th>Ceiling R4, 24 mm</th><th>Ceiling R3, 21 mm</th></tr>
+<tr><td>Marker size in the image</td><td>32 px</td><td>about 16 px (calc)</td><td>about 13 px</td></tr>
+<tr><td><b>Frames with car 0 found</b></td><td><b>100 %</b></td><td><b>93.8 %</b></td><td><b>76.5 %</b></td></tr>
+<tr><td>Longest gap</td><td>0 frames</td><td>5 frames</td><td>9 frames</td></tr>
+<tr><td>Gaps of 1 frame, per minute</td><td>0</td><td>100</td><td>243</td></tr>
+<tr><td>Gaps of 2 frames, per minute</td><td>0</td><td>9</td><td>65</td></tr>
+<tr><td>Gaps of 3 or more frames, per minute</td><td>0</td><td>8</td><td>39</td></tr>
+<tr><td>Wrong IDs</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>Speed of the car, median</td><td>0.28 m/s</td><td>0.28 m/s</td><td>0.13 m/s</td></tr></table>
+<p class="note">One run per setting. Between R4 and R3 the gas trim and the battery state also changed; both markers are fresh prints.</p></div>
+</body></html>

@@ -1,0 +1,9 @@
+1796659035.1542733 [INFO] [launch]: All log files can be found below /home/maaziz/.ros/log/2026-12-07-16-57-15-153037-madp02cam-4390
+1796659035.1544309 [INFO] [launch]: Default logging verbosity is set to INFO
+1796659035.3605518 [INFO] [taskset-1]: process started with pid [4393]
+1796659035.3608463 [INFO] [setexposuretime.sh-2]: process started with pid [4395]
+1796659035.3609912 [INFO] [taskset-3]: process started with pid [4397]
+1796659039.3046041 [INFO] [setexposuretime.sh-2]: process has finished cleanly [pid 4395]
+1796659267.5891140 [WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+1796659267.7304363 [INFO] [taskset-1]: process has finished cleanly [pid 4393]
+1796659267.7757299 [INFO] [taskset-3]: process has finished cleanly [pid 4397]

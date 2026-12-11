@@ -1,0 +1,26 @@
+== sweep.py
+D (live now)                     found  90.7 %  wrong IDs   3  2.69 ms/ROI
+D + pixPerCell 8                 found  85.5 %  wrong IDs   2  2.71 ms/ROI
+D + pixPerCell 10, margin .35    found  84.8 %  wrong IDs   2  2.72 ms/ROI
+D + margin 0.2                   found  82.6 %  wrong IDs   2  2.64 ms/ROI
+D + margin 0.4                   found  90.7 %  wrong IDs   3  2.64 ms/ROI
+D + errCorr 1.0                  found  90.7 %  wrong IDs   3  2.64 ms/ROI
+D + thrConst 3                   found  91.2 %  wrong IDs  11  4.19 ms/ROI
+D cubic                          found  90.7 %  wrong IDs   0  2.96 ms/ROI
+D x3                             found  88.4 %  wrong IDs   1  5.90 ms/ROI
+D x3 cubic + ppc 8               found  84.4 %  wrong IDs   2  6.24 ms/ROI
+D + ppc8 + errCorr1              found  85.5 %  wrong IDs   2  2.86 ms/ROI
+== sweep2.py
+D (live now)                     found  90.7 %  wrong IDs   3  2.69 ms/ROI
+D + borderErr 0.6                found  90.7 %  wrong IDs   7  2.67 ms/ROI
+D + borderErr 0.6 + errCorr 1    found  90.7 %  wrong IDs   7  2.67 ms/ROI
+D + borderErr 1.0 + errCorr 1    found  90.7 %  wrong IDs  18  2.67 ms/ROI
+D + borderErr 0.6 + Otsu 2       found  90.7 %  wrong IDs   7  2.67 ms/ROI
+D cubic + borderErr 0.6          found  90.7 %  wrong IDs   8  2.94 ms/ROI
+== stage.py
+misses 52 | square found but bits not read: 52 | no square found: 0
+== carDict.py
+D (live now)                         found  90.7 %  wrong IDs   3 {2: 1, 5: 1, 6: 1}  2.40 ms/ROI
+D + car dict, 1-bit corr             found  95.9 %  wrong IDs   8 {2: 7, 3: 1}  2.39 ms/ROI
+D + car dict, 1-bit, borderErr .5    found  95.9 %  wrong IDs  17 {2: 12, 3: 3, 1: 2}  2.38 ms/ROI
+D + car dict, NO corr (check)        found  90.7 %  wrong IDs   1 {2: 1}  2.38 ms/ROI

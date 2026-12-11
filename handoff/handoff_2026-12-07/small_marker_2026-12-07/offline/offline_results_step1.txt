@@ -1,0 +1,6 @@
+558 frames, ROI crop +-96 px around car 0 (OpenCV 4.6.0, 1 thread of this Pi)
+A default (live)         found  74.7 %  wrong IDs  27  time per ROI avg  0.82 ms  p95  1.00 ms
+B upscale x2             found  92.3 %  wrong IDs  15  time per ROI avg  2.16 ms  p95  2.36 ms
+C small thresh windows   found  80.8 %  wrong IDs  25  time per ROI avg  0.92 ms  p95  1.12 ms
+D x2 + small windows     found  90.7 %  wrong IDs   3  time per ROI avg  2.63 ms  p95  2.84 ms
+E upscale x3             found  92.5 %  wrong IDs   2  time per ROI avg  4.44 ms  p95  4.70 ms

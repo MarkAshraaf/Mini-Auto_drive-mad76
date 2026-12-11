@@ -1,0 +1,8 @@
+vis: 0 msgs = 0.0 /s
+loc: 0 msgs = 0.0 /s
+inp: 1403 msgs = 35.1 /s
+ref: 1403 msgs = 35.1 /s
+cam: 1600 msgs = 40.0 /s
+camera frame interval (camera stamps) ms: avg 25.0 median 25.2 p95 25.7 max 27.3 -> 39.62 fps while running; intervals > 37 ms: 0, > 60 ms: 0
+inputs: pedals min 0.18 mean 0.20 max 0.20; steering min 0.09 mean 0.09 max 0.09; cmds [1.0]
+maneuver publishers car0: 0

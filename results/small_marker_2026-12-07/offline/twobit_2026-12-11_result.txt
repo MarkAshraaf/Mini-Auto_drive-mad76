@@ -1,0 +1,8 @@
+1-bit correction: 160 of 512 random bit patterns accepted as a car (31 %)
+2-bit correction: 421 of 512 random bit patterns accepted as a car (82 %)
+frame marker 4: min distance to cars 0-3 = 3
+frame marker 5: min distance to cars 0-3 = 3
+frame marker 6: min distance to cars 0-3 = 2
+frame marker 7: min distance to cars 0-3 = 2
+car dict, 1 bit (live)   car 0 found  95.9 %  wrong IDs 8
+car dict, 2 bits         car 0 found  96.6 %  wrong IDs 22

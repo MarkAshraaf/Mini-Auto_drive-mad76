@@ -1,0 +1,20 @@
+vis: 1601 msgs = 40.0 /s
+loc: 1601 msgs = 40.0 /s
+inp: 1601 msgs = 40.0 /s
+ref: 1601 msgs = 40.0 /s
+cam: 1601 msgs = 40.0 /s
+camera frame interval (camera stamps) ms: avg 25.0 median 25.0 p95 25.6 max 27.3 -> 40.02 fps while running; intervals > 37 ms: 0, > 60 ms: 0
+camera stamp -> vision publish ms: avg 10.9 median 11.1 p95 12.0 max 14.1
+   checkpoint 1 after camera stamp ms: avg 0.0 median 0.0 p95 0.0 max 0.0
+   checkpoint 2 after camera stamp ms: avg 0.0 median 0.0 p95 0.0 max 0.0
+   checkpoint 3 after camera stamp ms: avg 4.5 median 4.5 p95 4.6 max 7.7
+   checkpoint 4 after camera stamp ms: avg 10.9 median 11.1 p95 12.0 max 14.1
+camera stamp -> received on madp02 ms (incl. clock offset): avg 12.6 median 12.7 p95 13.9 max 15.6
+time between vision messages ms: avg 25.0 median 24.9 p95 26.0 max 30.2 pauses>100 ms: 0
+vision frames not received here (seq gaps): 0
+camera stamps between processed frames > 37 ms (dropped before vision): 0 of 1600
+car 0: found 89.5 %, longest gap 5 frames, first (0.17,0.88) last (1.88,1.19), path 16.86 m, duplicates 0
+locate prob: mean 0.89, share=1: 68 %, share=0: 1 %; v median 0.44 max 0.74
+inputs: pedals min 0.00 mean 0.18 max 0.20; steering min -0.93 mean -0.10 max 0.93; cmds [1.0]
+maneuver publishers car0: 1
+DIAG vision: CheckpointSequence (b'\x00', 'health is ok', {'MBSAFE main system': 'True', 'MBSAFE main system status': 'ok', 'MBSAFE main system error': 'none', 'MBSAFE main system errorCount': '0', 'CpJitterMon 0': 'True', 'CpJitterMon 0 status': 'dt=0.024540 min=0.019075 max=0.031243 avg=0.024992', 'CpJitterMon 0 error': 'none', 'CpJitterMon 0 errorCount': '0', 'CpJitterMon 3': 'True', 'CpJitterMon 3 status': 'dt=0.024544 min=0.017064 max=0.032915 avg=0.024992', 'CpJitterMon 3 error': 'none', 'CpJitterMon 3 errorCount': '0', 'CpDeadlineMon 2->3': 'True', 'CpDeadlineMon 2->3 status': 'dt=0.004593 min=0.004079 max=0.010149 avg=0.004473', 'CpDeadlineMon 2->3 error': 'none', 'CpDeadlineMon 2->3 errorCount': '0', 'CpDeadlineMon 3->4': 'True', 'CpDeadlineMon 3->4 status': 'dt=0.007493 min=0.004887 max=0.015464 avg=0.006406', 'CpDeadlineMon 3->4 error': 'none', 'CpDeadlineMon 3->4 errorCount': '0', 'measureCount': '41270', 'errorCount': '0'})

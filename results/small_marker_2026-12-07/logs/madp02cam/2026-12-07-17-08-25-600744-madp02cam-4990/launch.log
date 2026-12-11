@@ -1,0 +1,6 @@
+1796659705.6019869 [INFO] [launch]: All log files can be found below /home/maaziz/.ros/log/2026-12-07-17-08-25-600744-madp02cam-4990
+1796659705.6021466 [INFO] [launch]: Default logging verbosity is set to INFO
+1796659705.8333464 [INFO] [taskset-1]: process started with pid [4993]
+1796659705.8336973 [INFO] [setexposuretime.sh-2]: process started with pid [4995]
+1796659705.8338625 [INFO] [taskset-3]: process started with pid [4997]
+1796659709.8577011 [INFO] [setexposuretime.sh-2]: process has finished cleanly [pid 4995]

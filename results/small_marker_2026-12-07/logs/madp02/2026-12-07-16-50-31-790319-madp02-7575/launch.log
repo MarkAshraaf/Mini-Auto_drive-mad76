@@ -1,0 +1,29 @@
+1796658631.7916825 [INFO] [launch]: All log files can be found below /home/maaziz/.ros/log/2026-12-07-16-50-31-790319-madp02-7575
+1796658631.7918837 [INFO] [launch]: Default logging verbosity is set to INFO
+1796658632.1747491 [INFO] [taskset-1]: process started with pid [7578]
+1796658632.1751103 [INFO] [joy_node-2]: process started with pid [7580]
+1796658632.1752999 [INFO] [TrackNode.py-3]: process started with pid [7582]
+1796658632.1754661 [INFO] [taskset-4]: process started with pid [7584]
+1796658632.1755745 [INFO] [cardisplaynode-5]: process started with pid [7586]
+1796658632.1757045 [INFO] [cardisplaynode-6]: process started with pid [7588]
+1796658632.1856146 [INFO] [cardisplaynode-7]: process started with pid [7590]
+1796658632.1860960 [INFO] [cardisplaynode-8]: process started with pid [7592]
+1796658632.1863158 [INFO] [taskset-9]: process started with pid [7596]
+1796658632.1865370 [INFO] [taskset-10]: process started with pid [7598]
+1796658632.1866965 [INFO] [taskset-11]: process started with pid [7600]
+1796658632.1868637 [INFO] [taskset-12]: process started with pid [7604]
+1796658632.1869812 [INFO] [MgmtServer.py-13]: process started with pid [7607]
+1796658665.7865956 [INFO] [taskset-4]: process has finished cleanly [pid 7584]
+1796659014.2193851 [WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+1796659014.2889504 [ERROR] [taskset-12]: process has died [pid 7604, exit code -7, cmd 'taskset -c 3 /home/maaziz/src/mad2/mad_ws/install/mbmadctrl/lib/mbmadctrl/carctrlnode --ros-args -r __node:=carctrl -r __ns:=/mad/car3 -r /diagnostics:=diagnostics'].
+1796659014.2899771 [ERROR] [taskset-10]: process has died [pid 7598, exit code -11, cmd 'taskset -c 3 /home/maaziz/src/mad2/mad_ws/install/mbmadctrl/lib/mbmadctrl/carctrlnode --ros-args -r __node:=carctrl -r __ns:=/mad/car1 -r /diagnostics:=diagnostics'].
+1796659014.2910759 [ERROR] [taskset-11]: process has died [pid 7600, exit code -7, cmd 'taskset -c 3 /home/maaziz/src/mad2/mad_ws/install/mbmadctrl/lib/mbmadctrl/carctrlnode --ros-args -r __node:=carctrl -r __ns:=/mad/car2 -r /diagnostics:=diagnostics'].
+1796659014.2934144 [ERROR] [taskset-9]: process has died [pid 7596, exit code -11, cmd 'taskset -c 0 /home/maaziz/src/mad2/mad_ws/install/mbmadcar/lib/mbmadcar/carctrlnode --ros-args -r __node:=carctrl -r __ns:=/mad/car0 -r /diagnostics:=diagnostics'].
+1796659014.3818002 [INFO] [taskset-1]: process has finished cleanly [pid 7578]
+1796659014.4259317 [INFO] [cardisplaynode-8]: process has finished cleanly [pid 7592]
+1796659014.4263427 [INFO] [cardisplaynode-7]: process has finished cleanly [pid 7590]
+1796659014.4290769 [INFO] [cardisplaynode-6]: process has finished cleanly [pid 7588]
+1796659014.4518988 [INFO] [cardisplaynode-5]: process has finished cleanly [pid 7586]
+1796659014.4526038 [INFO] [joy_node-2]: process has finished cleanly [pid 7580]
+1796659014.6169496 [ERROR] [TrackNode.py-3]: process has died [pid 7582, exit code -2, cmd '/home/maaziz/src/mad2/mad_ws/install/mbmadvisionaruco/lib/mbmadvisionaruco/TrackNode.py --ros-args -r __node:=track --params-file /home/maaziz/src/mad-thesis/notes/projector_G/trackparams_G.yaml'].
+1796659014.6384614 [ERROR] [MgmtServer.py-13]: process has died [pid 7607, exit code 1, cmd '/home/maaziz/src/mad2/mad_ws/install/mbmadmgmt/lib/mbmadmgmt/MgmtServer.py --ros-args -r __node:=mgmtserver'].

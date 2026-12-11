@@ -1,0 +1,19 @@
+--- /home/maaziz/src/mad-thesis/config/launch_backups/madpicam_madp02cam_before_framelive_2026-12-07.launch	2026-12-07 17:23:46.887482922 +0100
++++ /home/maaziz/src/mad2/mad_ws/src/mbmad/launch/madpicam.launch	2026-12-07 17:24:06.523303814 +0100
+@@ -21,6 +21,8 @@
+     <arg name="roi_car_dict" default="false"/>
+     <!-- display only: boxes around the 4 frame markers in the live window (U. Ingelfinger, 2026-12-07) -->
+     <arg name="frame_marker_boxes" default="true"/>
++    <!-- live check of the frame markers in the boxes (seen / NOT SEEN), display only, default on (Mark, 2026-12-07) -->
++    <arg name="frame_marker_live" default="true"/>
+     <arg name="camera_s1" default="$(eval '($(var s1_min) + $(var s1_max)) / 2.0')"/>
+     <arg name="camera_s2" default="$(eval '($(var s2_min) + $(var s2_max)) / 2.0')"/>
+     <!-- height compensation at an edge = (edge - camera) * marker_height / camera_height -->
+@@ -62,6 +64,7 @@
+         <param name="RoiSmallThresh" value="$(var roi_small_thresh)"/>
+         <param name="RoiCarDict" value="$(var roi_car_dict)"/>
+         <param name="FrameMarkerBoxes" value="$(var frame_marker_boxes)"/>
++        <param name="FrameMarkerLive" value="$(var frame_marker_live)"/>
+         <param name="DisplayImage" value="true"/>
+         <!-- order: bottom (s2_min), top (s2_max), left (s1_min), right (s1_max) -->
+         <param name="HeightCompensation" value="[$(var hc_bottom), $(var hc_top), $(var hc_left), $(var hc_right)]"/>

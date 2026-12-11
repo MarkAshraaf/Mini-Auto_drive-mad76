@@ -1,0 +1,96 @@
+--- /home/maaziz/src/mad-thesis/config/code_backups/VisionNode_madp02cam_before_roiscale_2026-12-07.cpp	2026-12-07 16:30:03.452202648 +0100
++++ /home/maaziz/src/mad2/mad_ws/src/mbmadvisionaruco/src/VisionNode.cpp	2026-12-07 17:05:15.721672655 +0100
+@@ -22,6 +22,8 @@
+ #include <sensor_msgs/msg/compressed_image.hpp>
+ #include <sensor_msgs/msg/image.hpp>
+ #include <cv_bridge/cv_bridge.hpp>
++#include <algorithm>
++#include <map>
+ #include <vector>
+ #include "mbmadmsgs/msg/car_outputs_list.hpp"
+ #include "mbmadmsgs/srv/vision_transform_points.hpp"
+@@ -144,6 +146,17 @@
+     roiParams.expectedCars = declare_parameter<int>("RoiExpectedCars", roiParams.expectedCars);
+     roiParams.tileEveryN = declare_parameter<int>("RoiTileEveryN", roiParams.tileEveryN);
+     roiParams.confirmFrames = declare_parameter<int>("RoiConfirmFrames", roiParams.confirmFrames);
++    // small car markers (2026-12-07): enlarge car ROIs (RoiScale 1 = off) and small threshold windows
++    roiParams.roiScale = static_cast<float>(declare_parameter<double>("RoiScale", roiParams.roiScale));
++    roiParams.roiSmallThresh = declare_parameter<bool>("RoiSmallThresh", roiParams.roiSmallThresh);
++    roiParams.roiCarDict = declare_parameter<bool>("RoiCarDict", roiParams.roiCarDict);
++    if (roiParams.roiScale < 1.0f) {
++      RCLCPP_ERROR(get_logger(), "Invalid ROI configuration: RoiScale must be >= 1.");
++      return false;
++    }
++    // display only: boxes around the frame markers in the live window (2026-12-07)
++    frameMarkerBoxes = declare_parameter<bool>("FrameMarkerBoxes", frameMarkerBoxes);
++    frameMarkerIds.assign(frameMarkersId.begin(), frameMarkersId.end());
+     roiParams.markerLength = markerLength;
+     roiParams.frameTime = static_cast<float>(mbmad::CarParameters::p()->Tva);
+     if (roiParams.tileGrid < 1) {
+@@ -151,7 +164,9 @@
+       return false;
+     }
+     roiTracker = std::make_shared<mbmad::RoiTracker>(dictionary, detectorParams, carMaxId, roiParams);
+-    RCLCPP_INFO(get_logger(), "ROI tracking %s", roiTracking ? "on" : "off");
++    RCLCPP_INFO(get_logger(), "ROI tracking %s, RoiScale %.1f, RoiSmallThresh %s, RoiCarDict %s", roiTracking ? "on" : "off",
++                static_cast<double>(roiParams.roiScale), roiParams.roiSmallThresh ? "on" : "off",
++                roiParams.roiCarDict ? "on" : "off");
+ 
+     // ROS2 params for testing only: drop TestDropCount frames every TestDropEvery seconds (0 = off)
+     testDropEvery = declare_parameter<double>("TestDropEvery", testDropEvery);
+@@ -193,6 +208,9 @@
+   bool displayImage = false;
+   bool undistort = true;
+   bool roiTracking = false;
++  bool frameMarkerBoxes = true;
++  std::vector<int> frameMarkerIds;
++  std::map<int, std::vector<cv::Point2f>> frameMarkerCorners; // last seen corners per frame marker id
+   double testDropEvery = 0.0;
+   int testDropCount = 10;
+   double testDropLast = -1.0;
+@@ -331,6 +349,9 @@
+         if (roiTracking && boardCalibDone) {
+           roiTracker->draw(cvImg.image);
+         }
++        if (frameMarkerBoxes) {
++          drawFrameMarkerBoxes(cvImg.image);
++        }
+         cv::imshow("VisionNode", cvImg.image);
+         cv::waitKey(1);
+       }
+@@ -385,6 +406,12 @@
+     std::vector< std::vector< cv::Point2f > > corners, rejected;
+          
+     cv::aruco::detectMarkers(img, dictionary, corners, ids, detectorParams, rejected);
++    // remember the frame marker corners for the display boxes
++    for (std::size_t i = 0; i < ids.size(); ++i) {
++      if (std::find(frameMarkerIds.begin(), frameMarkerIds.end(), ids[i]) != frameMarkerIds.end()) {
++        frameMarkerCorners[ids[i]] = corners[i];
++      }
++    }
+     boardCalibDone = frame->computeFrame(ids, corners);
+     if (boardCalibDone) {
+       if (srvTransform == nullptr) {
+@@ -394,6 +421,22 @@
+     }
+   }
+ 
++  /**
++   * @brief Draw a box around each frame marker (display only, no effect on detection)
++   * The corners are taken while the frame is computed at start, so restart the vision after a camera move.
++   */
++  void drawFrameMarkerBoxes(cv::Mat& img) const
++  {
++    const cv::Scalar color = img.channels() == 1 ? cv::Scalar(255) : cv::Scalar(0, 255, 255);
++    for (const auto& [id, c] : frameMarkerCorners) {
++      const cv::Rect marker = cv::boundingRect(c);
++      const int margin = std::max(6, marker.width / 2);
++      const cv::Rect box(marker.x - margin, marker.y - margin, marker.width + 2 * margin, marker.height + 2 * margin);
++      cv::rectangle(img, box, color, 3);
++      cv::putText(img, "F" + std::to_string(id), box.tl() + cv::Point(0, -8), cv::FONT_HERSHEY_SIMPLEX, 0.8, color, 2);
++    }
++  }
++
+   void detectMarkers(const cv::Mat& img)
+   {
+     ids.clear();

@@ -1,0 +1,1 @@
+for i in $(seq 1 10); do echo "=== sample $i $(date +%T)"; top -b -1 -n 2 -d 2 -o %CPU -w 200 | awk '/^top -/{c++} c==2' | head -30; sleep 3; done; echo "=== end"; vcgencmd measure_temp; vcgencmd get_throttled; free -m | sed -n 2p
