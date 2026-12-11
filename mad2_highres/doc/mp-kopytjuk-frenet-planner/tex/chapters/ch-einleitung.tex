@@ -1,0 +1,40 @@
+\chapter{Einleitung}
+
+\section{Kurzfassung}
+
+Diese Arbeit befasst sich mit der Integration des lokalen Frenet-Trajektorienplanners aus \cite{Werling.2010} in das Mini-Auto-Drive (MAD) Projekt. Der Planner soll in der Lage sein anhand der aktuellen Fahrzeugpose, einer vorher definierten globalen Route (aus der Navigation) und einem Occupancy-Grid eine lokale Trajektorie bzw. Pfad vorzugeben. Dieser Pfad wird dann dem Fahrdynamikregler übergeben.
+
+Der Trajektorien-Planer ist bereits in MATLAB/Simulink in \lstinline[language=matlab]!trajectoryOptimalFrenet! implementiert. Der Algorithmus wird zunächst in eine bestehende Simulink Simulationsumgebung integriert und parametriert (model-in-the-loop) bevor er mit \emph{Embedded Coder} als C++ Code exportiert wird. Anschließend wird der generierte Quellcode über ein ROS2-Node in bestehende ROS2-Umgebung eingebunden, getestet (software-in-the-loop) und bewertet.
+
+\section{Aufgabenstellung}
+\label{sec:aufgaben}
+
+Konkret leiten sich für diese Arbeit folgende Meilensteine ab:
+
+\begin{description}[font=\normalfont\bf]
+\item[Definition der Schnittstellen] Für den Planner-Block sind die Schnittstellen zu den beteiligten Nodes wie der Navigations-Node oder dem Fahrdynamikregler festzulegen.
+\item[Simulink Integration] Der Algorithmus soll in Simulink in die bestehende Simulationsumgebung unter Beachtung vorhandener Schnittstellen integriert werden.
+\item[Parametrierung des Planners] Der Planer soll entsprechend den physikalischen Eigenschaften des MAD Modellfahrzeugs parametriert werden. Bei nicht realisierbarer Planung (z.B. kein Ausweich-Trajektorie möglich) soll eine alternative Handlung (z.B. Bremsmanöver) implementiert werden.
+\item[C++ Code Generierung] Die Planer-Komponente soll als C/C++ Code für ROS2 exportiert werden.
+\item[Integration in ROS2] Die exportierte Logik soll in einem ROS2-Node integriert werden. Dabei muss das Node bereits bestehende Subscriber/Publisher Topics als Schnittstellen berücksichtigen.
+\item[Evaluation] Software-In-The-Loop Test des Gesamtsystems in ROS2. Die Laufzeit und die Güte sollen bewertet werden und ggfs. Lösungsvorschläge für eine Verbesserung erarbeitet werden.
+\end{description}
+
+
+\section{Kapitelübericht}
+
+Kapitel \ref{chap:grundlagen} dient als ein Einstieg in das Thema Bahnplanung für autonome Fahrzeuge. Als erstes wird im Abschnitt \ref{sec:ad-motivation} die Motivation zur Entwicklung einer automatisierten Fahrfunktion beschrieben. Im Abschnitt \ref{sec:ad-overview} wird daraufhin die Architektur eines autonomen Fahrzeugs grob skizziert und eine Einordnung des Themas \emph{lokale Planung} in den Gesamtkontext gegeben. Dabei werden die Begriffe \textit{Trajektorie} und \textit{Pfad} vorgestellt und voneinander differenziert betrachtet.
+
+Im Abschnitt \ref{sec:mad} wird das Projekt Mini-Auto-Drive und dessen Komponenten vorgestellt. Es wird speziell auf die Software-Architektur in ROS2 und Datenfluss zwischen den einzelnen Blöcken eingegangen, da dieser für die Integration des Planners eine wichtige Rolle spielt.
+
+Das Konzept des \emph{Frenet-Koordinationsystems} ist für diese Arbeit essentiell. Zunächst wird in Abschnitt \ref{sec:math-trajectory} erläutert, wie man Bahnpfade mathematisch beschreibt. Auf dieser Basis wird dann schließlich der Frenet-Raum festgelegt (Abschnitt \ref{sec:frenet-math}).
+
+Der in dieser Arbeit verwendete Planner wählt zur Laufzeit die optimale Trajektorie aus einer Schar von Kandidat-Trajektorien. Jede Trajektorie wird mathematisch mit zwei \emph{quintischen} Polynomen beschrieben, dessen Bestimmung im Abschnitt \ref{sec:quint-polynom} vorgestellt wird. Der, zur Auswahl dazugehörige, Kostenterm einer Kandidat-Trajektorie wird in Abschnitt \ref{sec:traj-costs} erläutert.
+
+Im Abschnitt \ref{sec:traj-generation} wird schließlich die Methodik der Auswahl nach der optimalen Trajektorie erläutert. Darin finden alle bis zu der Stelle vorgestellten theoretischen Überlegungen ihre Anwendung. Alle Schritte, die in der Veröffentlichung \cite{Werling.2010} zum Frenet-Planner zu finden sind, werden in die Nomenklatur und Notation dieser Arbeit übersetzt.
+
+Im Kapitel \ref{ch:hautpteil} werden dann die einzelnen Meilensteine aus \ref{sec:aufgaben} bearbeitet. Der Hauptbeitrag dieser Studienarbeit liegt in der Simulink/ROS2 Integration und deren anschließender Bewertung (Abs. \ref{ssec:bewertung-simulnk} und \ref{ssec:ros2-bewertung}).
+
+Der Ausblick auf potentielle Optimierungen findet in Kapitel \ref{chap:ausblick} statt. Im letzten Kapitel \ref{chap:zusammenfassung} wird schließlich die Inhalte der Studienarbeit zusammengefasst und die Erfüllung angestrebten Meilensteine diskutiert.
+
+%Im Anhang (TODO) finden sich zusätzliche Grafiken, Code-Listings und Tabellen für den interessierten Leser.

@@ -1,0 +1,110 @@
+\chapter{Laufzeitmessung von \code{carctrlrustnode}}
+\label{sec6:Laufzeitmessung}
+
+Als letzter Punkt der Projektaufgabe erfolgt die Laufzeitmessung des Geschwindigkeitsreglers implementiert in \code{carctrl\_rust\_node.rs}.
+
+%############################
+%        Neues Kapitel
+%############################
+
+\section{Implementierung Tracepoints}
+\label{sec6:Implementierung}
+
+Entsprechend dem vorgestellten Git-Repository aus Kapitel \ref{subsecsdt:LTTNG} mit Anpassung der bindgen Version wurde der Import von \code{tracepoints.rs} und der zugehörige Funktionsaufruf \code{tracepoints::my\_first\_rust\_provider::my\_first\_tracepoint()} in \code{carctrl\_rust\_node.rs} implementiert, vgl. Abb. \ref{fig:lttng_impl}. Ein Kompilieren des Rust-Codes ist nun nicht mehr möglich, da es in der autogenerierten Funktion \code{my\_first\_tracepoint()} zu einem Datentypenfehler kommt. Die autogenerierte Funktion kann Abb. \ref{fig:lttng_autogen} entnommen werden.
+
+\begin{figure}[H] 
+\centering	
+\begin{lstlisting}
+pub(in super) mod my_first_rust_provider {
+   pub(in super::super) fn my_first_tracepoint<>(a0: i32, a1: &str) {
+      unsafe {
+         super::detail::my_first_rust_provider_my_first_class_my_first_tracepoint_tp(a0, ::std::mem::transmute(a1.as_bytes().as_ptr()), a1.len())
+      }
+   }
+}\end{lstlisting}
+\caption{Auszug des autogenerierten \code{tracepoints.rs}}
+\label{fig:lttng_autogen}
+\end{figure}
+
+Der Datentypfehler des Compilers tritt in Zeile 4, bei der Ermittlung der Länge der Variable a1 mit der Methode \code{a1.len()}, auf. Die Dokumentation der Rust-Standard-Bibliothek definiert den Rückgabewert der Funktion \code{len()} als primitiven Typ \code{usize}, vgl. \cite{MISC:RUSTSTD}. Die Größe von \code{usize} ist Abhängig von der verwendeten Hardware und definiert sich als notwendige Anzahl von Bytes um den gesamten Speicherbereich adressieren zu können. Um den geforderten Datentyp \code{u64} bereitstellen zu können muss \code{a1.len()} erweitert werden um eine Datentypkonvertierung zu \code{u64} mit der Implementierung \code{a1.len() as u64}. Mit dieser Änderung kann der Compiler \code{carctrl\_rust\_node.rs} wieder kompilieren. Hierbei muss nun beachtet werden, dass die Implementierung mit \code{as u64} dafür sorgen würde, dass überschüssige Bytes gekappt werden ohne ein Fehler beim Kompilieren. Die Datentypumwandlung ist zulässig, da aktuelle Hardware-Systeme auf der 64 Bit Architektur basieren. Bei der Verwendung von Architekturen mit 32 Bit würde es zu keinem Fehler kommen, da der Datentyp \code{u32} in den Datentyp \code{u64} passt.
+
+Die Implementierung der Tracepoints erfolgt vor und nach dem Aufruf des Geschwindigkeitsreglers, vgl. Abb. \ref{fig:lttng_impl_controller}.
+\begin{figure}[H] 
+\centering	
+\begin{lstlisting}
+...
+tracepoints::my_first_rust_provider::my_first_tracepoint(42, "Pre-Controller" );
+msg_pub.pedals = speedcontroller.step(*vref, msg_sub.v);
+tracepoints::my_first_rust_provider::my_first_tracepoint(42, "Post-Controller" );
+...
+\end{lstlisting}
+\caption{Implementierung der Tracepoints vor und nach dem Aufruf des Geschwindigkeitsreglers}
+\label{fig:lttng_impl_controller}
+\end{figure}
+
+Wird \code{carctrl\_rust\_node} ausgeführt kann mit den Kommandozeilenbefehlen \code{lttng-sessiond --daemonize}, \code{lttng create my\_trace\_seassion} und \code{lttng list --userspace} eine Liste der aktiven Sessions, Domains, Channels und Events angezeigt werden. Der implementierte Tracepoint wird hierbei erkannt und entsprechend gelistet, vgl. Abb. \ref{fig:lttng_list}.
+
+\begin{figure}[H] 
+	\centering
+	\begin{lstlisting}[language=bash]
+PID: 1529433 - Name: /home/labor/mad2/mad_ws/install/mbmadcar_rust/lib/mbmadcar_rust/carctrl_rust_node
+...	
+my_first_rust_provider:my_first_tracepoint (loglevel: TRACE_DEBUG_LINE (13)) (type: tracepoint)\end{lstlisting}
+	\caption{Ausgabe Kommandofenster bei der Abfrage nach \code{lttng list --userspace}}
+	\label{fig:lttng_list}
+\end{figure}	
+
+\section{Laufzeitmessung und Auswertung}
+\label{sec6:Messung_und_Auswertung}
+
+Für die Vorbereitung und Start der Laufzeitmessung sowie zum Beenden und Speichern müssen im Weiteren folgende Kommandozeilenbefehle ausgeführt werden, vgl. Abb. \ref{fig:lttng_measure}.
+
+\begin{figure}[H] 
+	\centering
+	\begin{lstlisting}[language=bash]
+# Tracepoint einem Channel zuweisen
+lttng enable-event --userspace my_first_rust_provider:my_first_tracepoint
+# Laufzeitmessung starten
+lttng start
+# Laufzeitmessung stoppen
+lttng stop
+# Speichern
+lttng save
+\end{lstlisting}
+	\caption{Start der Laufzeitmessung}
+	\label{fig:lttng_measure}
+\end{figure}	
+
+Das Ergebnis der Laufzeitmessung kann mit dem Kommandozeilenbefehl \code{lttng view} betrachtet werden, wie in Abb. \ref{fig:lttng_measure_list} dargestellt.
+\begin{figure}[H] 
+	\centering
+	\begin{lstlisting}[language=bash]
+    Absolutzeit       Zeit zum letzten      Tracepoint
+                         Messpunkt
+         ...                ...                 ...
+[18:18:59.668640144]   (+0.022712473)   {"Pre-Controller"}
+[18:18:59.668666427]   (+0.000026283)   {"Post-Controller"}
+[18:18:59.690914519]   (+0.022248092)   {"Pre-Controller"}
+[18:18:59.690961448]   (+0.000046929)   {"Post-Controller"}
+[18:18:59.714835801]   (+0.023874353)   {"Pre-Controller"}
+[18:18:59.714836736]   (+0.000000935)   {"Post-Controller"}
+[18:18:59.736985437]   (+0.022148701)   {"Pre-Controller"}
+[18:18:59.736986647]   (+0.000001210)   {"Post-Controller"}
+[18:18:59.759740525]   (+0.022753878)   {"Pre-Controller"}
+[18:18:59.759741521]   (+0.000000996)   {"Post-Controller"}
+[18:18:59.784095746]   (+0.024354225)   {"Pre-Controller"}
+[18:18:59.784098191]   (+0.000002445)   {"Post-Controller"}
+[18:18:59.806269144]   (+0.022170953)   {"Pre-Controller"}
+[18:18:59.806271113]   (+0.000001969)   {"Post-Controller"}
+[18:18:59.829610789]   (+0.023339676)   {"Pre-Controller"}
+[18:18:59.829611608]   (+0.000000819)   {"Post-Controller"}
+[18:18:59.852005174]   (+0.022393566)   {"Pre-Controller"}
+[18:18:59.852005680]   (+0.000000506)   {"Post-Controller"}
+[18:18:59.875358987]   (+0.023353307)   {"Pre-Controller"}
+[18:18:59.875360799]   (+0.000001812)   {"Post-Controller"}\end{lstlisting}
+	\caption{Laufzeitmessung}
+	\label{fig:lttng_measure_list}
+\end{figure}
+
+Die Messung zeigt, in den Zeilen mit dem Eintrag 	\glqq Pre-Controller \grqq{} in der mittleren Spalte die Vergangene Zeit zum letzten Messpunkt. Dieser liegt hierbei immer nach dem Aufruf des Geschwindigkeitsreglers. Die Differenz zum letzten Messpunkt ist hierbei stets größer 22 ms, was der Pausenzeit des Main-Thread in der Funktion \code{thread::sleep()} entspricht. Für die Ausführung des Geschwindigkeitsreglers ergeben sich Berechnungszeiten unterhalb von 1 ms. Im Rahmen dieser Arbeit erfolgt kein Analyse des gesamten Traces auf Basis eines Histogramms, dies wird jedoch für die weitere Anwendung von \code{carctrlrustnode} empfohlen.
+\newpage

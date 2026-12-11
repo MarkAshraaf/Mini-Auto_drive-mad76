@@ -1,0 +1,691 @@
+%%Dokumentenklasse (12pt als Vorgabe aus Praktikantenamt)
+\documentclass[a4paper, 12pt]{scrreprt}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{pdfpages}
+\usepackage{amsfonts}
+\usepackage[hyphens]{url}
+\usepackage[printonlyused]{acronym}
+\usepackage{threeparttable}
+\usepackage[onehalfspacing]{setspace}
+\usepackage{geometry} 
+%\geometry{headsep=3mm} 
+\usepackage{graphicx} 
+\usepackage{tabularx}
+\usepackage{tocloft}
+\usepackage{tikz}
+\usepackage{float}
+\usepackage{listings}
+\usetikzlibrary{calc}
+
+%%Konfiguration Kopf und Fußzeile
+\usepackage[footsepline]{scrlayer-scrpage}
+\pagestyle{scrheadings}
+\setkomafont{pageheadfoot}{\small}
+\setkomafont{pagenumber}{\normalfont\bfseries}
+
+%%Kopfzeile
+%\lohead{\textbf{Hochschule Heilbronn\\ Automotive Systems Engineering\\ }}
+%\cohead{\textbf{Mini-Auto-Drive\\ }}
+
+
+%%Fußzeile
+\lofoot{Teofil Wetzel}
+\cofoot{\pagemark}
+\rofoot{Bachelorarbeit\\ SS2020}
+
+% Überschriften als Links im Inhaltsverzeichnis 
+% [pdfborder={0 0 0}] blendet die roten Rahmen aus  
+\usepackage[pdfborder={0 0 0}]{hyperref}
+
+%Zitationsstil
+\usepackage{natbib}
+%\bibliographystyle{plaindin}
+\bibliographystyle{apalike}
+%%Hier beginnt das zu sehende Dokument
+\setlength{\parindent}{0pt}
+
+\begin{document}
+	
+	%% Seitenzahl römisch
+	\pagenumbering{Roman}
+	
+	%%Deckblatt einbinden
+	\includepdf{Deckblatt}
+	
+	%%Inhaltsverzeichnis
+		\setcounter{page}{1}
+	\tableofcontents
+	\thispagestyle{plain}
+	%%Falls erst ab Inhaltsverzeichnis die Seiten gezählt werden sollen --> bringt Probleme beim Seitensuchen bei PDF-Files
+
+	\lstset{language=Python} 
+	\newpage
+	%%Abkürzungsverzeichnis
+	\setcounter{page}{3}
+	\chapter*{Abkürzungsverzeichnis}
+	\addcontentsline{toc}{chapter}{Abkürzungsverzeichnis}	
+	\begin{acronym}[]
+		%Einleitung
+		\acro{MAD}{Mini-Auto-Drive}
+		\acro{ROS}{Robot Operating System }
+		\acro{USB}{Universal Serial Bus}
+		\acro{MMAL}{Multi-Media Abstraction Layer}
+		\acro{GUI}{Graphical User Interface}	
+	
+	\end{acronym}
+	\newpage
+	%%Abbildungsverzeichnis
+	\addcontentsline{toc}{chapter}{Abbildungsverzeichnis}
+	\listoffigures
+	
+	\newpage
+	%%Tabellenverzeichnis
+	\addcontentsline{toc}{chapter}{Tabellenverzeichnis}
+	\listoftables
+	
+	
+
+	\input{Einleitung.tex}
+	\thispagestyle{scrheadings}
+	\input{Stand_der_Technik.tex}
+	\pagebreak
+	
+	
+	
+	\chapter{ROS2-Komponente zur Erfassung von Kameradaten}
+	\label{chap:cameranode}
+	Dieses Kapitel befasst sich mit der Entwicklung eines ROS2-Treibers für die Pi-Cam. Im ersten Abschnitt werden die Anforderungen spezifiziert. Der zweite Abschnitt befasst sich mit dem Entwurf der Latenzmessung und des ROS2-Treibers. Im letzten Abschnitt wird das Testen des Entwickelten vorgestellt. Die hier entwickelte Komponente stellt den ersten Teil der Aufgabenstellung dar. 
+	In Abbildung \ref{fig:schaubilderlatex1} sind die Systemgrenzen durch ein rotes Rechteck beschrieben. 
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=1.1\linewidth]{00_bilder/01_Schaubilder/Schaubilder_Latex_1}
+		\caption{Eingrenzung Kapitel 3}
+		\label{fig:schaubilderlatex1}
+	\end{figure}
+	\section{Anforderungen}
+	\label{sec:spec1}
+	Die Anforderungen leiten sich hauptsächlich von der aktuellen Kamera im MAD ab:
+	\begin{description}
+		\item[Req001] Die Latenz der Raspberry Pi Cam darf 50ms nicht überschreiten.
+		\item[Req002] Die Erfassung von Bildddaten der Pi-Cam erfolgt über MMAL.
+		\item[Req003] Einer Message vom Typ \verb|mbmadmsg::msg::image| muss auf dem Topic \verb|/mad/camera/image| gepublished werden.
+		\item[Req004] Die Message enthält ein RGB-Bild mit der Pixelauflösung 1280 x 1024.
+		\item[Req005] Die Ausführungszeit muss kleiner als die Abtastzeit sein.
+		\item[Req006] Es existiert eine Schnittstelle zur Veränderung von Kameraparametern während der Laufzeit.
+		\item[Req007] Die Pi-Cam ist über die CSI-Schnittstelle des Raspberry-Pi verbunden
+		\item[Req008] Der Raspberry-Pi sendet die Message mit FastRTPS über UDP an den MAD1-Rechner
+		\item[Req009] Das Objektiv der Kamera hat eine Brennweite von 35mm
+		\item[Req010] Der horizontale Öffnungswinkel beträgt 62,2°.
+		\item[Req011] Der vertikale  Öffnungswinkel beträgt 48,8°.
+		\item[Req012] Der Abstand der Kamera zu Fahrbahn beträgt 172cm.
+		\item[Req013] Ein Pixel entspricht 0,87mm auf der Fahrbahn.
+		\item[Req014] Das erfasste Rechteck hat eine Höhe von 890,8mm und eine Breite von 1113,6mm.	
+	\end{description}
+	
+	\section{Entwurf}
+	\label{sec:entwurf}
+	In diesem Abschnitt wird der Entwurf der Latenzmessung und des ROS2-Kameratreibers vorgestellt. 
+	\subsection{Entwurf der Latenzmessung}
+	Um das \textbf{Req001} zu gewährleisten, wird die Latenz der Kamera vor Entwicklung der Node gemessen. 
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=1\linewidth]{00_bilder/01_Schaubilder/Versuchsaufbau_Latenzmessung}
+		\caption{Versuchsaufbau Latenzmessung}
+		\label{fig:versuchsaufbaulatenzmessung}
+	\end{figure}
+	
+	In Abbildung \ref{fig:versuchsaufbaulatenzmessung} ist der Versuchsaufbau dargestellt. Es wird ein Python-Script ausgeführt, welches über ein \acs{GUI} eine Uhr darstellt. Diese Uhr zeigt neben Minuten und Sekunden auch Millisekunden an. Nun wird die von der Raspberry Pi Foundation zur Verfügung gestellte Anwendung zur Bedienung der Pi Cam gestartet\citep{PiF}. Der folgende Befehl wird dazu verwendet:  
+   
+   \begin{lstlisting} % Start your code-block
+   
+   raspivid -t 0 -w 1280 -h 1024 -p 900,300,400,400 -fps 50
+   \end{lstlisting}
+   
+   
+    Mit \verb|-t 0| wird die Ausführungszeit des Programms auf Unendlich gestellt. Die Parameter \verb|-w 1280 -h 1024| konfigurieren die richtige Auflösung der Aufnahme. Nun wird für die Darstellung der Kamerabilder, mit \verb|-p 900,300,400,400|, ein Vorschaufenster eingeblendet. Die zwei ersten Argumente nach  \verb|-p| (prewiev)   konfigurieren die X- und Y-Position des Fensters, die zwei letzten geben die Anzeigeauflösung an. Letztlich stellt der Befehl \verb|-fps 50| die benötigte Framerate ein. Im nächsten Schritt wird die Pi Cam auf die angezeigte Uhr ausgerichtet. Das Vorschaufenster der Kamera und die Uhr werden von einer Hochgeschwindigkeitskamera aufgenommen. In Abbildung \ref{fig:bildlatenz} ist der aufgenommene Bildausschnitt zu sehen. Das erhaltene Videomaterial wird mit einem Videoschnittprogramm  analysiert \citep{DR}. 
+    \begin{figure}[H]
+    	\centering
+    	\includegraphics[width=0.9\linewidth]{00_bilder/01_Schaubilder/Bild_Latenz}
+    	\caption{Bildausschnitt Latenzmessung}
+    	\label{fig:bildlatenz}
+    \end{figure}
+    Die jeweilige Differenz der Zeiten werden für jedes Bild einzeln berechnet und in Tabelle \ref{tab:latenzmessung} dargestellt. 
+	\pagebreak
+	\subsection{Entwurf des ROS2-Treibers}
+	Im Abbildung \ref{fig:raspicamnode-page-1}  ist das Klassendiagramm des Klasse \verb|CameraNode| dargestellt.
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.6\linewidth]{00_bilder/01_Schaubilder/Raspicamnode-Page-1}
+		\caption{Klassendiagramm CameraNode}
+		\label{fig:raspicamnode-page-1}
+	\end{figure}
+	
+	Im Folgenden werden das Datenmodell und die Methoden der Klasse erläutert:
+	
+
+\begin{center}
+	\begin{tabular}{ | m{8em} | m{9em}| m{12em} | } 
+		\hline
+  		\textbf{Variable} & \textbf{Datentyp}  & \textbf{Bedeutung}  \\
+		\hline
+ 		 \verb|state_srv| &  \verb|RASPIVID_STATE| & \verb|state_srv| ist ein Objekt des Datentyps  \verb|RASPIVID_STATE|. Es beinhaltet die wichtigsten Parameter wie Höhe, Breite, FPS und Bildqualität. Zudem enthält es Zeiger auf die Kamera, den Videoport und den Header-Buffer-Pool.	 \\ 
+		\hline
+
+	
+	\end{tabular}
+\end{center}
+
+
+
+\begin{table}
+	\begin{center}
+	\begin{tabular}{ | m{8em} | m{9em}| m{12em} | } 
+		\hline
+		\verb|pubImage| & \texttt{rclcpp::Publisher} \texttt {<mbmadmsgs::msg::} \texttt{Image>::SharedPtr}   &  Über diesen ROS2-Publisher wird die \texttt {imageMsg} auf dem Topic  \verb|/mad/camera/image|  gepublisht . \\
+		\hline
+		\verb|imageMsg| & \texttt{mbmadmsgs::msg} \texttt {::Image}  &  Diese Message wird zum Übertragen der Bilddaten genutzt. \\
+		\hline
+			\verb|exposureTimeMin| & \texttt{double}   &  In dieser Variable wird die minimal zulässige Belichtungsszeit konfiguriert. \\
+		\hline
+			\verb|exposureTimeMax| & \texttt{double}   & In dieser Variable wird die maximal zulässige Belichtungsszeit konfiguriert. \\
+		\hline
+			\verb|exposureTime| & \texttt{double}  &  Der angeforderte Sollwert der Belichtungszeit wird in dieser Variable abgespeichert. \\
+		\hline
+	
+	\end{tabular}
+	\caption{Variablen Cameranode.cpp}
+\label{tab:Datenmodell Cameranode.cpp}
+\end{center}
+\end{table}
+	
+	\begin{itemize}
+		\item \verb|init(RASPIVID_STATE): int| \\
+		In dieser Funktion wird die Kamerakomponente erstellt, die ROS-Message wird initialisiert und der Port wird aktiviert. In Abbildung \ref{fig:raspicamnode-pap-init} ist die Funktion in einem Aktivitätsdiagramm dargestellt.
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.5\linewidth]{"00_bilder/01_Schaubilder/Raspicamnode-AD init()"}
+			\caption{Aktivitätsdiagramm init()}
+			\label{fig:raspicamnode-pap-init}
+		\end{figure}
+		
+        \pagebreak
+		\item \verb|start_capture(RASPIVID_STATE): int|\\
+		Diese Funktion startet nach Aufruf der \verb|init()| das Akquirieren der Buffer.
+		Dazu wird zuerst der Port mit \verb|mmal_port_parameter_set_boolean()| freigeschaltet, um darauffolgend in einer Schleife alle Buffer aus dem Pool zum Videoport zu schicken.
+		Die Anzahl der Buffer in der Warteschlange wird mit \verb| mmal_queue_length()| in der Variable \verb|num| gespeichert. In einer For-Schleife werden, mit der Startbedingung q=0 und der Laufbedingung q < num, die Buffer zum Videoport geschickt. 
+		Das erfolgt mit der Funktion \verb|mmal_queue_get()|. Diese bekommt als Argument einen Zeiger auf die Warteschlange und gibt einen Zeiger auf den nächsten Buffer Header zurück. Dieser wird zwischengespeichert und mit der Funktion \verb|mmal_port_send| \verb|_buffer()| an den Videoport geschickt. Der Ablauf ist in dem Aktivitätsdiagramm in Abbildung  \ref{fig:raspicamnode-ad-startcapture} dargestellt.
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.3\linewidth]{"00_bilder/01_Schaubilder/Raspicamnode-AD start_capture()"}
+			\caption{Aktivitätsdiagramm start\_capture()}
+			\label{fig:raspicamnode-ad-startcapture}
+		\end{figure}
+		
+		\pagebreak
+		\item \verb|close((RASPIVID_STATE): int| \\
+ 		Um die Anwendung zu beenden, werden in dieser Funktion der Videoport und die Kamerakomponente deaktiviert. Dazu wird in der Funktion \texttt{check\_disab\\le\_port()} überprüft ob der Port aktiv ist. Sie bekommt als Argument einen Zeiger auf einen MMAL-Port (\verb|MMAL_PORT_T* port|). Wenn der Port aktiv ist wird er deaktiviert. Dasselbe erfolgt in der Funktion \texttt{check\_disable\_compon\\ent()} mit der Kamerakomponente. Sie bekommt als Argument einen Zeiger auf eine MMAL-Komponente (\verb|MMAL_COMPONENT_T* camera|).
+ 		Anschließend wird der Pool mit \verb|mmal_pool_destroy()| zerstört. Somit wird auch der reservierte Speicher freigegeben. Die Funktion \verb|check_destroy_component()| löscht letztlich die deaktivierte Kamerakomponente. 
+ 		\begin{figure}[H]
+ 			\centering
+ 			\includegraphics[width=0.25\linewidth]{"00_bilder/01_Schaubilder/Raspicamnode-AD close()"}
+ 			\caption{Aktivitätsdiagramm close()}
+ 			\label{fig:raspicamnode-ad-close}
+ 		\end{figure}
+ 	    \pagebreak
+ 		\item \verb|camera_buffer_callback(MMAL_PORT_T,MMAL_BUFFER_HEADER_T)| \\
+ 		Jedes Mal, wenn ein Buffer-Header am Videoport ankommt, wird diese Funktion ausgeführt.
+ 		Um einen Zugriff auf den Speicherort der Daten während dem Auslesen zu verhindern, wird er mit \verb|mmal_buffer_header_mem_lock()| gesperrt.
+ 		Durch ein \verb|memcpy()| werden die Bilddaten aus dem Buffer-Header in die \verb|imageMsg| kopiert.
+ 		Mit \verb|mmal_buffer_header_mem_unlock()| wird der Speicher wieder freigegeben.
+ 		Anschließend wird die Nachricht gepublished. Der alte Buffer-Header wird in den Pool zurückgegeben und ein neuer wird zum Videoport geschickt. Der Ablauf ist in Abbildung \ref{fig:raspicamnode-ad-camerabuffercallback} dargestellt.
+ 		\begin{figure}[H]
+ 			\centering
+ 			\includegraphics[width=0.3\linewidth]{"00_bilder/01_Schaubilder/Raspicamnode-AD camera_buffer_callback()"}
+ 			\caption{Aktivitätsdiagramm camera\_buffer\_callback()}
+ 			\label{fig:raspicamnode-ad-camerabuffercallback}
+ 		\end{figure}
+ 		
+		\pagebreak
+		\item \verb|create_camera_component(RASPIVID_STATE): MMAL_COMPONENT_T*| \\
+		Diese Funktion erstellt und konfiguriert die Kamerakomponente. Die Erstellung erfolgt mit \texttt{mmal\_component\_create()}. Der Komponente wird der 
+		\texttt{video\_port} zugewiesen.  Anschließend wird das Objekt \texttt{cam\_config} des Typs \texttt{MMAL\_PARAMETER\_CAMERA\_CONFIG\_T} deklariert. Die Objektvariablen werden auf die gewünschten Parameter konfiguriert. Mit \texttt{mmal\_port\_parameter\_\\set()} wird dieses Objekt an den Port übergeben.
+	    Danach wird das Format des Ports konfiguriert. Das beinhaltet unter anderem die Einstellung des Encodings, der Framerate, der Höhe und der Breite für die Bilddaten. Abschließend wird die Komponente aktiviert und ein Pool mit Buffer-Header wird erstellt.
+		
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.3\linewidth]{"00_bilder/01_Schaubilder/Raspicamnode-AD create_camera_component()"}
+			\caption{Aktivitätsdiagramm create\_camera\_component()}
+			\label{fig:raspicamnode-ad-createcameracomponent}
+		\end{figure}
+		
+	\pagebreak
+		\item \verb|callbackParamChange (std::vector<rclcpp::Parameter>&):| \\
+		 \verb|rcl_interfaces::msg::SetParametersResult| \\
+		 Diese Funktion bietet eine Schnittstelle zur Veränderung von Kameraparametern während der Laufzeit. 
+		 Die Parameter werden als eine Vektor vom Typen \verb|rclcpp::Parameter>&| übergeben.
+		 In der aktuellen Version ist nur die Änderung der Verschlusszeit implementiert, sie kann jedoch um beliebige Parameter erweitert werden. Als private Variablen innerhalb der Klasse sind eine Minimal- und eine Maximalverschlusszeit definiert.
+		 Wenn der übergebene Parameter innerhalb dieser Grenzen liegt, wird er über die Funktion  \verb|raspicamcontrol_set_shutter_speed()| an die Kamera übergeben. 
+	
+		
+		\item \verb|helper_start_capture()| \\
+		Diese Funktion ist eine Hilfsfunktion, um die Funktion \verb|start_capture()| aus der \verb|main| aufzurufen.
+		\item \verb|helper_close()|\\
+		Diese Funktion ist eine Hilfsfunktion, um die Funktion \verb|close()| aus der \verb|main| aufzurufen.
+	\end{itemize}
+	\pagebreak
+	\section{Implementierung}
+	\label{sec:implem}
+	In Abbildung \ref{fig:implementierungmbmadraspicam} ist der Aufbau der ROS2-Package \verb|mbmadraspicam| mit allen zugehörigen Komponenten  beschrieben.
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.5\linewidth]{00_bilder/01_Schaubilder/Implementierung_mbmadraspicam}
+		\caption{ROS2-Package mbmadraspicam}
+		\label{fig:implementierungmbmadraspicam}
+	\end{figure}
+	Die Klasse \texttt{CameraNode} ist in der \texttt{CameraNode.cpp} implementiert. Zur Konfiguration der Kamera werden Funktionen aus der \texttt{RaspiCamControl.c} benutzt. Diese wird von Broadcom auf Github zur Verfügung gestellt \citep{userland}.
+	Folgende Funktionen werden daraus in der Cameranode.cpp verwendet:
+	\begin{itemize}
+		\item In \texttt{callbackParamChange()}
+		\begin{itemize}
+				\item  \texttt{raspicamcontrol\_set\_shutter\_speed()}
+		\end{itemize}   
+		\item In \texttt{create\_camera\_component()}
+		\begin{itemize}
+				\item \texttt{raspicamcontrol\_set\_all\_parameters()}
+		\end{itemize}   
+		\item In \texttt{get\_status()}
+		\begin{itemize}
+				\item \texttt{raspicamcontrol\_set\_defaults()}
+		\end{itemize}   
+	\end{itemize}   
+	
+	In der \texttt{init()} wird die Funktion \texttt{bcm\_host\_init()} aus \texttt{bcm\_host.h} verwendet. Diese ist eine C-Bibliothek für den RPI und ist in der Firmware enthalten. 
+	
+	In der Anwendung werden viele Funktionen der MMAL-Library genutzt. Im Folgenden werden die genutzten MMAL-Funktionen den eigenen Methoden und Funktionen zugeordnet:
+	\begin{itemize}
+		\item \texttt{init()}
+			\begin{itemize}
+			\item  \texttt{mmal\_port\_enable()}
+			\end{itemize}  
+		\item \texttt{start\_capture()}
+			\begin{itemize}
+			\item  \texttt{mmal\_port\_parameter\_set\_boolean()}
+			\item  \texttt{mmal\_queue\_length()}
+			\item  \texttt{mmal\_queue\_get()}
+			\item  \texttt{mmal\_port\_send\_buffer()}
+			\end{itemize} 
+		\item \texttt{close()}
+			\begin{itemize}
+			\item  \texttt{mmal\_port\_pool\_destroy()}
+			\end{itemize} 
+		\item \texttt{camera\_buffer\_callback()}
+			\begin{itemize}
+			\item  \texttt{mmal\_buffer\_header\_mem\_lock()}
+			\item  \texttt{mmal\_buffer\_header\_mem\_unlock()}
+			\item  \texttt{mmal\_buffer\_header\_release()}
+			\item  \texttt{mmal\_queue\_get()}
+			\item  \texttt{mmal\_port\_send\_buffer()}
+			\end{itemize} 
+		
+		
+		\item \texttt{check\_disable\_port()}
+			\begin{itemize}
+			\item  \texttt{mmal\_port\_disable()}
+			\end{itemize} 
+		\item \texttt{check\_disable\_component()}
+			\begin{itemize}
+			\item  \texttt{mmal\_component\_disable()}
+			\end{itemize} 
+		\item \texttt{check\_destroy\_component()}
+			\begin{itemize}
+			\item  \texttt{mmal\_component\_destroy()}
+			\end{itemize} 
+		\item \texttt{create\_camera\_component()}
+			\begin{itemize}
+				\item  \texttt{mmal\_component\_create()}
+				\item  \texttt{mmal\_port\_parameter\_set()}
+				\item  \texttt{mmal\_port\_format\_commit()}
+				\item  \texttt{mmal\_component\_enable()}
+				\item  \texttt{mmal\_pool\_create()}
+			\end{itemize}
+	\end{itemize}
+	\pagebreak	
+	\section{Testen}
+	\label{sec:test}
+	Um die Anforderungen zu überprüfen, werden die Laufzeiten der Node unter Last mit LTTng gemessen.
+	Der Einsatz von MBSAFE ist aufgrund der statischen Implementierung des Callbacks nicht möglich.
+	Stattdessen wird das Tracing direkt mit Tracepoints im Code umgesetzt. In Abbildung \ref{fig:teststruktur} sind die Testfälle beschrieben.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\linewidth]{00_bilder/01_Schaubilder/Teststruktur}
+	\caption{Testfälle mit Testablauf}
+	\label{fig:teststruktur}
+\end{figure}
+	Es wird untersucht, ob unterschiedliche Konfigurationen des QoS (Quality of Service) an dem ROS2-Publisher Einfluss auf die Laufzeit des Callbacks haben. Dazu wird für den ersten Testfall der QoS auf \texttt{reliable} konfiguriert. Im zweiten Testfall ist dieser auf \texttt{best\_effort} gestellt. Wenn der Publisher auf \texttt{reliable} konfiguriert ist, wird sichergestellt, dass alle Nachrichten gesendet werden. Das wird unter anderem durch ein wiederholtes Senden bei einer Fehlübertragung umgesetzt. Bei der \texttt{best\_effort}-Konfiguration existiert nur ein Übertragungsversuch pro Nachricht. Wenn das Netzwerk nicht stabil genug ist, können Nachrichten verloren gehen. Dadurch ist die \texttt{best\_effort}-Konfiguration schneller, weswegen im zweiten Testfall eine schnellere Laufzeit erwartet wird.  
+	Für die Messung werden vier Checkpoints im Code gesetzt:
+	\begin{itemize}
+		\item CP0 am Anfang des Callbacks, vor dem \verb|memcpy()|
+		\item CP1 nach dem \verb|memcpy()|, vor dem \verb|publish()|
+		\item CP2 nach dem \verb|publish()|, vor dem \verb|buffer_header_release()|
+		\item CP3 am Ende des Callbacks, nach dem \verb|buffer_header_release()|
+	\end{itemize}
+	
+	\section{Aufgetretene Probleme}
+	\label{sec:problem}
+	Die Ergebnisse der Laufzeitmessungen zeigen, dass der aktuelle Code die Anforderung Req 005 nicht erfüllt. Die Abtastzeit wird nicht eingehalten. Als Ursache wird, durch Vermessen der einzelnen Funktionen im Callback, die \texttt{memcpy()} Funktion und der publish() gefunden. Folgende Lösungsstrategien wird entwickelt:
+	\begin{itemize}
+		\item Die Speichergeschwindikeit wird ermittlet, um einen Referenzwert zu bekommen. Ein Benchmark des RAMs wird erst ohne Last durchgeführt. Dafür wird das Tool Sysbench verwendet \citep{Sys}. Folgender Befehl wird eingegeben: \\
+		\verb|sysbench --num-threads=1 --test=memory --memory-block-size=4M | \\ \verb|--memory-total-size=4G run| \\
+		Mit dieser Konfiguration werden über einem Thread  4 Gigabyte an Daten in 4 Megabyte großen Paketen in den Speicher geschrieben und die Zeiten gemessen.\verb| --memory-block-size=4M | konfiguriert die Größe der Pakete, die in den Speicher geschrieben werden auf 4MB. Das kommt den 3,9MB großen Bilddateien, die vom \texttt{memcpy()} geschrieben werden, sehr nahe. Mit \verb|--memory-total-size=4G run| wird die Gesamtmenge der Pakete auf 4GB eingestellt. Ein wichtiger Unterschied ist, das beim Benchmark nur in den Speicher geschrieben wird, wohingegen der \texttt{memcpy()} den Speicher zusätzlich noch ausließt. Anschließend wird die Node gestartet und der gleiche Benchmark wird erneut durchgeführt. Die Ergebnisse sind in Kapitel \ref{sec:ergsys} zu finden.
+		\item Während der Ausführung wird dem Prozess mit dem Terminalbefehl \verb|renice| die höchste Priorität (-20) zugewiesen. \\
+		\verb|renice -20  -p <PID>| \\
+		Damit soll verhindert werden, dass Prozesse mit höherer Priorität mehr Systemressourcen bekommen. Die Framerate ist dadurch nicht angestiegen. 
+	\end{itemize}
+	 
+	 Bei dem Versuch über das Netzwerk mit einer VM zu kommunizieren konnten die Messages nicht empfangen werden. ROS2 ermöglicht es Nodes auf unterschiedlichen Geräten miteinander über Netzwerk zu kommunizieren. Dazu muss folgender Befehl an beiden Geräten im Terminal eingegeben werden:\\
+	 \verb|export ROS_DOMAIN_ID=220| \\ 
+	 Zusätzlich ist es wichtig, dass der Publisher einen Subscriber auf dem eigenen Gerät besitzt. Ist dies nicht der Fall, wird die Message nicht gepublished. Im Fall der \texttt{CameraNode} auf dem Raspberry-Pi kann das beispielsweise durch den \texttt{hz}-Befehl erfolgen:\\
+	 \texttt{ros2 topic hz /mad/camera/image} \\
+	Nur zur Ausführungszeit von diesem Befehl sind die Messages im Netzwerk für andere Teilnehmer sichtbar. 
+	
+	\chapter{ROS2-Komponente zur Lokalisierung von Fahrzeugen}
+	\label{chap:visionnode}
+	Dieses Kapitel behandelt die Entwicklung einer bildverarbeitenden ROS2-Kompon-ente. Im ersten Abschnitt werden die Anforderungen beschrieben. Der zweite Abschnitt beschreibt den Entwurf des Algorithmus mithilfe von Datenmodellen und einem Aktivitätsdiagramm. Im letzten Abschnitt wird das Testen der Komponente behandelt. Die in diesem Kapitel entworfene Komponente entspricht dem zweiten Teil der Aufgabenstellung. In Abbildung \ref{fig:schaubilderlatex2} sind die Systemgrenzen für die \texttt{visionnodecolor} dargestellt.
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=1\linewidth]{00_bilder/01_Schaubilder/Schaubilder_Latex_2}
+		\caption{Eingrenzung Kapitel 5}
+		\label{fig:schaubilderlatex2}
+	\end{figure}
+	
+	\section{Anforderungen}
+		\label{{sec:spec2}}
+	\begin{description}
+		\item[Req001] Die Node muss auf das Topic  \verb|/mad/camera/image| subscriben.
+		\item[Req002] Eine  Message vom Typ  \verb|mbmadmsg::msg::image| muss empfangen werden.
+		\item[Req004] Einer Message vom Typ \verb|sensor_msgs::msg::image|  muss auf dem Topic  \verb|/mad/vision/rosimage| gepublished werden.
+		\item[Req005] Die Bildverarbeitung muss im HSV-Farbraum erfolgen.
+		\item[Req006] Die Koordinaten $\vec{s} = (s_1, s_2)^T$ für den Mittelpunkt eines Fahrzeug müssen ermittelt werden.
+		\item[Req007] Der Gierwinkel $\psi$ für ein Fahrzeug muss ermittelt werden.
+		\item[Req008] Eine Message vom Typ \verb|mbmadmsgs::msg::CarOutputsList| muss auf dem Topic  \verb|/mad/vision/caroutputslist| mit dem ermittelten Mittelpunkt und dem Gierwinkel des Fahrzeugs gepublished werden.
+				
+	\end{description}
+	\section{Entwurf}
+	\label{sec:entwurf1}
+	
+	
+	Der Fokus in der Entwicklung liegt auf der Methode \texttt{imageCallback()}, da der gesamte Algorithmus in ihr implementiert ist. Sie ist Bestandteil der Klasse \texttt{VisionNodeColor}
+	 und wird ausgeführt, sobald eine Message vom Subscriber  \verb|subImage| empfangen wird. Die genaue Implementierung ist in Abschnitt \ref{sec:implem} beschrieben.
+	Tabelle \ref{tab:Datenmodell } beinhaltet die Variablen, welche in der \verb|imageCallback|-Methode verwendet werden.
+		
+	\begin{table}[H]
+		
+		\begin{center}
+			\begin{tabular}{ | m{7em} | m{10em}| m{12em} | } 
+				\hline
+				\textbf{Variable} & \textbf{Datentyp}  & \textbf{Bedeutung}  \\
+				\hline
+				\verb|cvImage| & \verb|cv_bridge::CvImage|   &  In dieses Bildobjekt, dem ein \verb|cv::Mat| zugrunde liegt, werden die Daten der \verb|imageMsg| zur Weiterverarbeitung hineinkopiert   \\
+				\hline
+				\verb|cvImageRos| & \verb|cv_bridge::CvImage|  & Wird benutzt um das Binärbild nach der Bildverarbeitung auf dem Topic  \verb|/mad/vision/rosimage| zu publishen.  \\
+				\hline
+				\verb|erodeElement| & \verb|cv::Mat|  & Dieses Array mit der Größe 8 x 8 wird in der  Funktion \verb|cv::erode()| verwendet.  \\
+				\hline
+			\end{tabular}
+		\end{center}
+	\end{table}
+
+	\begin{table}[H]
+		\begin{center}
+			\begin{tabular}{ | m{7em} | m{10em}| m{12em} | } 
+				\hline
+				\verb|dilateElement| & \verb|cv::Mat|  & Dieses Array mit der Größe 25 x 25 wird in der  Funktion \verb|cv::dilate()| verwendet.  \\
+				\hline
+				\verb|colorLow| & \verb| cv::Scalar|   & Dieser Vektor speichert die unteren Grenzwerte für das Schwellenwertverfahren. Das erste Element ist der Farbwert (H), das zweite der Sättigungswert (S) und das letzte der Hellwert (V)  \\
+				\hline
+				\verb|colorHigh| & \verb|cv::Scalar|  & Dieser Vektor speichert die oberen Grenzwerte für das Schwellwertverfahren (s.o.). \\
+				\hline
+				\verb|contours| & \verb|std::vector<std::| \verb|vector<Point>>|  & In diesem Objekt werden die gefundenen Konturen der Funktion \verb|cv::findContours()| als Punkte gespeichert.   \\
+				\hline
+				\verb|hierarchy| & \verb|std::vector <Vec4i>|  & In diesem Objekt werden Informationen über die Hierarchie der gefundenen Konturen gespeichert. \\
+				\hline
+				\verb|carLost| & \verb|bool|  &  Dient zur Fallunterscheidung, falls das Auto verloren wurde. \\
+				\hline
+				\verb|areaMax| & \verb|float|  & Die maximale Fläche, die ein Auto haben darf.  \\
+				\hline
+				\verb|areaMin| & \verb|float|  &  Die minimale Fläche, die ein Auto haben darf. \\
+				\hline
+				\verb|msgOutputsList| & \verb|mbmadmsgs::msg::Car| \verb|OutputsList|  & Liste zum Publishen der Informationen über das Fahrzeug. \\
+				\hline
+				\verb|angledouble| & \verb|double|  & Variable zum Zwischenspeichern des Winkels.  \\
+				\hline
+		\end{tabular}
+\end{center}
+\end{table}
+
+\begin{table}[H]
+	
+	\begin{center}
+		\begin{tabular}{ | m{7em} | m{10em}| m{12em} | } 
+		\hline
+		\verb|car| & \verb|Car|  &  Instanz der Klasse \verb|Car| zum Transport der Daten \\
+		\hline
+		\end{tabular}
+	\end{center}
+	\caption{Variablen imageCallback()}
+\label{tab:Datenmodell }
+\end{table}
+
+
+
+
+
+
+\nopagebreak
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.5\linewidth]{"00_bilder/01_Schaubilder/Raspicamnode-AD Visionnodecolor"}
+		\caption{Aktivitätsdiagramm imageCallback()}
+		\label{fig:raspicamnode-ad-visionnodecolor}
+	\end{figure}
+
+In Abbildung \ref{fig:raspicamnode-ad-visionnodecolor} ist das Aktivitätsdiagramm der Callback-Funktion dargestellt. Sie wird ausgeführt, sobald eine Message auf dem Topic \texttt{/mad/camera/image} empfangen wird. Als Argument bekommt sie einen Pointer des Datentyps 
+\texttt{const mbmadmsgs::msg::Image::SharedPtr} welcher auf die Message zeigt.
+In der folgenden Auflistung wird der Ablauf der Funktion erklärt:
+\begin{enumerate}
+	\item Am Start der Funktion wird die \texttt{cvImage} initialisiert. Danach werden die Daten aus der empfangenen Message mit \texttt{memcpy()} in \texttt{cvImage.image} kopiert. 
+	\item Nun erfolgt die Umwandlung des Bildes vom RGB-Farbbereich in den HSV-Farbbereich mithilfe von \texttt{cv:cvtColor()}. In Abbildung \ref{fig:screenshot-2020-11-27-223445} ist links das RGB-Bild und rechts das HSV-Bild in Falschfarben zu sehen.
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.7\linewidth]{"00_bilder/02_Bildverarbeitung/rgb-hsv"}
+		\caption{Umwandlung RGB-HSV}
+		\label{fig:screenshot-2020-11-27-223445}
+	\end{figure}
+	
+	
+	
+	
+	\item Auf das HSV-Bild wird ein Schwellenwertverfahren ausgeführt. Dabei wird die Funktion \texttt{cv::inRange()} verwendet, welche vier Argumente bekommt. Das erste und letzte Argument ist die Bilddatei \texttt{cvImage.image}, die als Eingang und als Ausgang dient. Die Funktion nimmt das Bild als Quelle, führt die Operationen darauf aus und speichert das Ergebnis wieder in der gleichen Datenstruktur. Das zweite Argument ist die untere Grenze (\texttt{colorLow}), das dritte die obere Grenze (\texttt{colorHigh}) für das Schwellenwertverfahren. Nach diesem Schritt liegt ein Binärbild vor. In Abbildung \ref{fig:binarbild} ist links das HSV-Bild und rechts das Binärbild zu erkennen.
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.7\linewidth]{00_bilder/02_Bildverarbeitung/binärbild}
+		\caption{Anwendung des Schwellenwertverfahrens}
+		\label{fig:binarbild}
+	\end{figure}
+	\item Um Bildrauschen zu entfernen, werden morphologische Operationen auf das Bild ausgeführt. Sie dienen der Rauschreduzierung und der Zusammenfügung von Flächen, die möglicherweise zu dem Zeitpunkt nicht vereint sind:
+	 \begin{enumerate}
+	 	\item Die erste morphologische Operation wird durch \texttt{cv::erode()} durchgeführt. Sie entfernt kleine Flächen und beseitigt somit einen Großteil des Bildrauschens. In Abbildung \ref{fig:erode} ist rechts das Bild nach der Anwendung von \texttt{cv::erode()} abgebildet.
+	 	\begin{figure}[H]
+	 		\centering
+	 		\includegraphics[width=0.7\linewidth]{00_bilder/02_Bildverarbeitung/erode}
+	 		\caption{Anwendung von erode()}
+	 		\label{fig:erode}
+	 	\end{figure}
+	 	
+	 	
+	 	
+	 	
+	 	\item Die zweite morphologische Operation wird durch \texttt{cv::dilate()} durchgeführt. Sie verhindert, dass beispielsweise im Bereich der Außenspiegel des Modellautos Lücken auftreten. Dies hätte zur Folge, dass das Fahrzeug in mehrere Flächen aufgeteilt wird und somit  würden die nachfolgenden Schritte behindert. In Abbildung \ref{fig:morph} ist rechts das Bild nach der Anwendung von \texttt{cv::dilate()} abgebildet.   
+	\end{enumerate}
+	 \begin{figure}[H]
+	 	\centering
+	 	\includegraphics[width=0.7\linewidth]{00_bilder/02_Bildverarbeitung/dilate}
+	 	\caption{Anwendung von dilate()}
+	 	\label{fig:morph}
+	 \end{figure}
+	 \item  In diesem Schritt wird \texttt{cvImageRos} über den Publisher \texttt{pubRosImage} gepublished. Dies dient vor allem dazu, die Konfiguration der Parameter bei Inbetriebnahme des Algorithmus im Labor zu erleichtern.  
+	 \item Die Methode \texttt{cv::findContours()} sucht das optimierte Binärbild nach Konturen ab.  Er speichert die Konturen im Vektor \texttt{contours} ab. Zusätzlich dazu werden in dem Vektor \texttt{hierarchy} Metadaten zu den einzelnen Konturen gespeichert. Diese sind:
+	 \begin{itemize}
+	 	\item Nächste Kontur
+	 	\item Vorherige Kontur
+	 	\item Elternteil (Parent)
+	 	\item Kind (Child)
+	 \end{itemize}
+	  Durch den \texttt{RETR\_CCOMP}-Modus werden die Konturen dabei in zwei Hierarchien unterteilt.
+	  Äußere Konturen landen in Hierarchie 1 und innere in Hierarchie 2. So ergibt sich die Möglichkeit zwischen äußeren und inneren Konturen zu unterscheiden. Um die Laufzeit des Algorithmus gering zu halten, wird die Approximationsmethode \texttt{CHAIN\_APPROX} \texttt{\_SIMPLE} verwendet. Sie speichert die vier äußeren Eckpunkte einer Kontur ab. 
+	\item Nun wird eine erste Fallunterscheidung durchgeführt. Wenn der Hierarchie Vektor nicht größer als null ist, wurde keine Kontur gefunden. Somit ist das Fahrzeug auch nicht zu erkennen und die Variable \texttt{carLost} wird auf \texttt{true} gesetzt. Ist die Vektor jedoch größer, bedeutet es, dass Konturen gefunden wurden und der nächste Schritt erfolgt.
+	\item Nun werden in einer Schleife alle äußeren Konturen durchlaufen. Am Anfang des Durchlaufs wird auf die aktuelle Kontur die Funktion \texttt{cv::moments} angewendet. Diese berechnet die Momente der Kontur. Das Moment $m_{00}$ entspricht dem Flächeninhalt der Kontur. Nun kann über eine If-Bedingung nach diesem gefiltert werden. Ist der berechnete Flächeninhalt zu groß oder zu klein, wird die Variable \texttt{carLost} auf \texttt{true} gesetzt. Anschließend wird die Position und der Winkel des Fahrzeugs unter Einbezug der Momente berechnet. Die mathematische Formulierung ist in Kap. \ref{sec:moments} zu finden. 
+	\item Zum Ende der Funktion wird anhand der Variablen \texttt{carLost} überprüft, ob das Fahrzeug verloren wurde. Ist dies der Fall, wird eine Null in das Feld \texttt{msgOutputs.carid} eingetragen. Wurde das Fahrzeug gefunden, wird eine 1 in das Feld \texttt{msgOutputs.carid} geschrieben und die anderen Parameter werden der Message angehängt.	Letztlich wird die Message über  \texttt{push\_back} in die \texttt{msgOutputsList} geschoben und über \texttt{pubOutputs} gepublished.
+	    
+\end{enumerate}
+\pagebreak
+ \section{Implementierung}
+ \label{sec:implem1}
+ In Abbildung \ref{fig:implementierungmbmadvisioncolor} ist der Aufbau der ROS2-Package \verb|mbmadvisioncolor| mit allen zugehörigen Komponenten beschrieben.
+ \begin{figure}[H]
+ 	\centering
+ 	\includegraphics[width=0.7\linewidth]{00_bilder/01_Schaubilder/Implementierung_mbmadvisioncolor}
+ 	\caption{ROS2-Package mbmadvisioncolor}
+ 	\label{fig:implementierungmbmadvisioncolor}
+ \end{figure}
+
+In Abbildung \ref{fig:raspicamnode-visionnodecolor} ist das Klassendiagramm der \texttt{VisionNodeColor} dargestellt wie es in der \texttt{VisionNodeColor.cpp} implementiert ist.
+ \begin{figure}[H]
+ 	\centering
+ 	\includegraphics[width=0.6\linewidth]{00_bilder/01_Schaubilder/Raspicamnode-VisionNodeColor}
+ 	\caption{Klassendiagramm \texttt{VisionNodeColor}}
+ 	\label{fig:raspicamnode-visionnodecolor}
+ \end{figure}
+ 
+ Der vorgestellte Algorithmus aus Abschnitt \ref{sec:entwurf1} ist im \texttt{imageCallback()} implementiert. Dieser nutzt folgende OpenCV-Funktionen:
+ \begin{itemize}
+ 	\item \texttt{cvtColor()}
+ 	\item \texttt{inRange()}
+ 	\item \texttt{erode()}
+ 	\item \texttt{dilate()}
+ 	\item \texttt{findContours()}
+ 	\item \texttt{moments()}
+ \end{itemize}
+Um die ermittelten Koordinaten der Mittelpungkte und die Gierwinkel zu speichern, wird eine Instanz der Klasse \texttt{Car} verwendet. Sie ist in der \texttt{Car.hpp} implementiert und besitzt vier Membervariablen. Diese sind:
+\begin{itemize}
+	\item \texttt{float s1 /**< s1-Koordinate in [ px ] */} 
+	\item \texttt{float s2 /**< s2-Koordinate in [ px ] */} 
+	\item \texttt{float psi /**< Gierwinkel psi in [ rad ] */} 
+	\item \texttt{int id /**< ID des Fahrzeugs */} 
+\end{itemize}
+\pagebreak	
+\section{Testen der Bildverarbeitung}
+\label{sec:test1}
+	Um die Grenzen der Bildverarbeitung zu ermitteln, werden verschiedene Testfälle durchgeführt.
+	Der Raspberry Pi mit der Kamera sind auf einem Stativ fest verbaut. Das Fahrzeug befindet sich unbeweglich auf dem Boden. Unmittelbar neben dem Fahrzeug ist ein Lichtmessgerät. In Abbildung \ref{fig:versuchsaufbau-test-visionnode} ist der Testaufbau beschrieben. 
+	
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.7\linewidth]{"00_bilder/01_Schaubilder/Versuchsaufbau Test Visionnode"}
+		\caption{Versuchsaufbau Test}
+		\label{fig:versuchsaufbau-test-visionnode}
+	\end{figure}
+	In der folgenden Aufzählung sind die Testparameter und deren Ermittlung dokumentiert:
+	\begin{itemize}
+		\item \textbf{Abstand zur Fahrbahn:} 172cm, gemessen mit Meterstab.
+		\item \textbf{Öffnungswinkel der Kamera:} horizontaler Öffnungswinkel = 62,2°, vertikaler  Öffnungswinkel = 48,8°, aus Datenblatt entnommen \citep{PiCam}.
+		\item \textbf{Verhältniss von Millimeter zu Pixel:} 0.87 $\frac{mm}{Pixel}$, experimentell ermittelt nach fogendem Verfahren:
+		\begin{enumerate}
+			\item Ein einzelnes Bild mit Meterstab im Aufnahmebereich wird aufgenommen.
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.7\linewidth]{"00_bilder/Screenshot 2020-12-17 212329"}
+		\caption{Vergrößerter Bereich aus Aufnahme mit Hilfslinien}
+		\label{fig:screenshot-2020-12-17-212329}
+	\end{figure}
+	\item Das Bild wird in einem Bildmanipulationsprogramm \citep{Gimp} geöffnet und mit roten Hilfslinien an den Messpunkten versehen (Abbildung \ref{fig:screenshot-2020-12-17-212329}). $s_l$ wird als Variable eingeführt und beschreibt eine Strecke auf der Fahrbahnfläche in Millimetern. In diesem speziellen Fall befindet sich links die 50cm-Markierung und rechts die 60cm-Markierung. Somit beträgt $s_l = 100mm$.
+	\item Die Variable $s_p $ wird eingeführt. Sie beschreibt eine Strecke auf der Fahrbahnfläche in Pixel. Die Strecke $s_p $ zwischen den Markierungen wird gemessen. In diesem Fall beträgt $s_p = 114 $ .
+	\item Berechnen von $\frac{s_l}{s_p}$. Für diesen Fall ergibt $ \frac{100}{114}\cdot\frac{mm}{Pixel} = 0,87 \frac{mm}{Pixel}$.
+		\end{enumerate}
+	\item \textbf{Abmessungen des erfassten Rechtecks auf der Fahrbahn:} 1113,6mm x 890,8mm, rechnerisch ermittlet durch Multiplizieren der Pixelanzahl mit dem ermittelten Quotient:\begin{itemize}
+		\item Breite: $1280 Pixel \cdot 0,87\frac{mm}{Pixel}  = 1113,6mm$.
+		\item Höhe: $1024 Pixel \cdot 0,87\frac{mm}{Pixel}  = 890,8mm$.
+	\end{itemize} 
+	\end{itemize} 
+	
+	Nun wird die \texttt{raspicamnode} unter verschiedenen Lichtverhältnissen gestartet und mithilfe von \texttt{rosbag} aufgenommen.
+	Die Testfälle sind in Tabelle \ref*{tab:Testbeschreibung } beschrieben:
+		\begin{table}[H]
+		\begin{center}
+			\begin{tabular}{ |m{2em}| m{7em} | c| m{12em} | } 
+				\hline
+				\textbf{Nr.} &\textbf{Name} & \textbf{Beleuchtung in [lx]}  & \textbf{Beschreibung}  \\
+				\hline
+			1 &	Abgedunkelt &  4  &  Fenster sind abgedeckt, künstliche Lichtquelle ausgeschaltet \\
+				\hline
+			2 &	Schlecht ausgeleuchtet & 20  & Fenster sind nicht abgedeckt, künstliche Lichtquelle ausgeschaltet \\ 
+				\hline
+			3 &	Mittelmäßig ausgeleuchtet& 51  &  Künstliche Lichtquelle auf niedrigster Stufe\\
+				\hline
+			4 &	Gut ausgeleuchtet & 87  & Künstliche Lichtquelle auf mittlerer Stufe \\ 
+				\hline
+			5 &	Überbelichtet & 114  & Künstliche Lichtquelle auf höchster Stufe, Anstrahlen des Fahrzeuges mit LED-Lampe \\ 
+				\hline
+					
+			\end{tabular}
+			\caption{Testfälle}
+			\label{tab:Testbeschreibung }
+		\end{center}
+	\end{table}
+		
+	Die aufgenommenen ROS-Bags werden abgespielt und das Verhalten der Vision wird ausgewertet.
+	Der Datenfluss für die Auswertung der ROS-Bags ist in Abbildung \ref{fig:rosgraphdebug} dargestellt. 
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=1.1\linewidth]{00_bilder/01_Schaubilder/rosgraph_debug}
+		\caption{Datenfluss Auswertung ROS-Bag}
+		\label{fig:rosgraphdebug}
+	\end{figure}
+
+	
+
+	
+
+	\input{Ergebnisse.tex}
+	\chapter{Zusammenfassung und Ausblick}
+	\label{chap:ausblick}
+	%\chapter{Zusammenfassung} 
+	Im Rahmen dieser Bachelor Thesis wurde eine redundante Bilderfassung und -verarbeitung für das MAD entwickelt. 
+	Ein Kameratreiber für die Akquirierung von Bildern wurde als ROS2-Knoten implementiert.
+	Die Laufzeiten der Callback-Funktion, die im Treiber implementiert ist, werden gemessen und analysiert. Diese sind zu hoch, sodass die benötigte Framerate von 50 FPS nicht erreicht wird.
+	Als Ursache wird eine hohe Auslastung des Arbeitsspeichers festgestellt. Diese wird vom ROS2-Framework verursacht. \\
+
+	Eine ROS2-Komponente, die den Gierwinkel und den Mittelpunkt eines Fahrzeugs bestimmt, wurde entwickelt. Neu gegenüber dem Stand der Technik ist das der entworfene Algorithmus ein Fahrzeug nicht anhand eines Markers, sondern über die Farbe identifizieren kann. 
+	
+	Folgende Punkte sind als Folgearbeiten denkbar:
+	\begin{description}
+	
+		\item[Preeampt-rt Kernel] Es kann untersucht werden, ob ein echtzeitfähiger Kernel das Jittern und die Laufzeit des Kameratreibers beeinflusst. Im Rahmen dieser Arbeit war das aus zeitlichen Gründen nicht mehr möglich. Eine Anleitung ist in dem LeMaRicatech Blog zu finden\citep{T1}.
+		\item[Versuchsaufbau im Otto-Rettenmeier-Labor] Der Versuchsaufbau dieser Arbeit ist aufgrund der Corona-Pandemie in einer privaten Wohnung umgesetzt. Für das Weiterkommen des Forschungsprojekts muss eine Implementierung und Validierung des Algorithmus unter den tatsächlichen Laborbedingungen  im Otto-Rettenmeier-Labor erfolgen. 
+		\item[Erweiterung des Algorithmus] Der vorgestellte Algorithmus kann auf die Erkennung von mehreren Fahrzeugen weiterentwickelt werden. Dafür müssen zuerst die Schwellenwerte der Farben ermittelt werden. Anschließend wird der Algorithmus durch eine Schleife mehrfach auf das Bild angewendet.
+		
+		\item[Einsatz einer alternativen Farbkamera] Falls die vorgestellten Lösungswege nicht dazu führen, dass der Kameratreiber mit der benötigten Framerate in Betrieb genommen werden kann, ist es möglich, eine andere Farbkamera zu verwenden. Der Bildverarbeitungsalgorithmus kann unabhängig von der Kamera benutzt werden. Ein passendes Modell ist beispielsweise die 
+		DFK 33UP1300 der Firma "The Imaging Source" \citep{Camera}.
+		    		 
+	\end{description}
+	
+	
+	\newpage
+	\bibliography{Literatur}
+	\bibliographystyle{apalike}
+\end{document}

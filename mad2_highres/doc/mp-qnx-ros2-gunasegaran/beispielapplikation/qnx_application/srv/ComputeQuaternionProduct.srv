@@ -1,0 +1,31 @@
+# ======================================================================================
+# This is the definition of the service to Compute the product of two quaternion
+# Request und Response sind separiert mit ---
+# ======================================================================================
+
+# -------
+# Request:
+#
+# - The request is composed of the two quaternion needed for the computation.
+# - Added: timestamp at which the request was sent from the client
+# -------
+
+int64 request_sent_timestamp
+geometry_msgs/Quaternion quaternion_1
+geometry_msgs/Quaternion quaternion_2
+
+---
+
+
+# -------
+# Response:
+#
+# - The response is another Quaternion, which is the hamilton product of the two quaternion
+#
+# - timestamp at which the request was received by the server
+# - timestamp at which the response was sent from the server
+# -------
+
+int64 request_received_time
+int64 response_sent_time
+geometry_msgs/Quaternion hamilton_product

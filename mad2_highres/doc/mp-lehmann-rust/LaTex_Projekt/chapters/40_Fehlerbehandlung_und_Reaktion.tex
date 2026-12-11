@@ -1,0 +1,150 @@
+\chapter{Fehlerbehandlung und Fehlerreaktion}
+\label{sec5:error_handling}
+
+Im Rahmen der Projektaufgabe soll neben der Entwicklung des \code{carctrlrustnode} eine Fehlerbehandlung für einen kritischen Fehler erfolgen. Hierzu wird die Rust eigene typenbasierte Fehlerbehandlung aus Kapitel \ref{subsecsdt:Rust_Fehlerbehandlung} verwendet. Im Weiteren erfolgt vorerst die Fehlerspezifikation gefolgt von der Implementierung. Abschließen erfolgt die Verifikation der Fehlerreaktion.
+
+%############################
+%        Neues Kapitel
+%############################
+
+\section{Spezifikation eines Fehlers mit Fehlerbehandlung}
+\label{sec5:spec_error}
+
+Als potentielle Fehlerquelle für das Fahrzeug \code{car0} im \ac{MAD} wird der Timeout-Fehler des \ac{ROS2} Topics \code{/mad/car0/caroutputsext} betrachtet. Für den konkreten Fall des implementierten Geschwindigkeitsreglers aus Kapitel \ref{sec4:Regler} bedeutet dies, dass die Istgeschwindigkeit \code{v} des Fahrzeugs nicht mehr zu Verfügung steht. Es ergeben sich die im Weiteren aufgelisteten Anforderungen an die Timeout-Erkennung:
+
+\begin{description}[leftmargin=*]
+\item \textbf{Anforderung 1:} Die Timeout-Erkennung soll nebenläufig zu der zyklischen Ausführung von \code{carctrlrustnode} erfolgen.
+\item \textbf{Anforderung 2:} Ein Timeout von \code{/mad/car0/caroutputsext} ist erkannt, wenn die Nachricht für 50 Rechenzyklen des Threads für die Timeout-Erkennung aus bleibt.
+\item \textbf{Anforderung 3:} Die Timeout-Erkennung erlaubt eine Rückkehr zur Normalfunktion, wenn das Topic \code{/mad/car0/caroututsext} 50 Nachrichten in Folge ohne weiteren Timeout an \code{carctrlrustnode} sendet.
+\end{description}
+
+Der Programmfluss für die Timeout-Erkennung kann Abb. \ref{fig:timeout_program_flow} entnommen werden. Die Ausführung des Main-Threads und somit  des Subscribers von \code{carctrlrustnode} erfolgt zyklisch mit einer 22 ms Taktung. Die Ausführung der Timeout-Erkennung läuft zyklisch mit einer 1 ms Taktung. Für den Informationsaustausch von dem Main-Thread hin zum Timeout-Thread wird die Funktion \code{channel()} aus dem Modul \ac{MPSC} der Standard Rust Bibliothek verwendet mit einem Sender \code{reset\_tx} und einem Empfänger \code{reset\_rx}. Die Funktion \code{channel()} erstellt einen asynchronen Kanal und stellt dem Empfänger, alle vom Sender gesendeten, Daten bereit unter Einhaltung der Sendereihenfolge. Der aufrufende Thread, Timeout-Thread, wird nicht blockiert, wenn zum Versenden der Information die Methode \code{reset\_tx.send(value).unwrap()} und zum Empfangen \code{reset\_rx.try\_rec()\{...\}} verwendet wir. Dies lässt sich damit begründen, dass der Timeout-Thread öfters aufgerufen wird, als der Main-Thread. Hierdurch kann der Buffer im Empfänger-Thread nicht volllaufen bzw. der Buffer ist in den meisten Fällen, wenn der Empfänger aufgerufen wird, leer. Falls der Empfänger vom Sender getrennt wird gibt die Methode \code{reset\_ts.send(value).unwrap()} einen spezifischen Fehlertypen \code{Result<(), SendError<T>>} zurück. (vgl. \cite{MISC:RUSTSTD} Funktion channel)
+
+Für den Informationsaustausch von dem Timeout-Thread zum Main-Thread über den Sender \code{timeout\_tx} und dem Empfänger \code{timeout\_rx} wird die Funktion \code{sync\_channel(buffer\_size)} des Moduls \ac{MPSC} verwendet mit einer Buffer-Größe von 1. Hintergrund ist der Informationsaustausch von dem schneller getaktetem Timeout-Thread in den langsam getakteten Main-Thread. Die Timeout-Information wird hierbei über die Methode \code{timeout\_tx.try\_send(value).unwrap()} gesendet und über \code{timeout\_rx.try\_recv()\{...\}} empfangen. Die Buffer-Größe 1 im \code{sync\_channel()} sorgt dafür, dass nur ein Wert dem Empfänger zu Verfügung gestellt wird. Dieser Sachverhalt erfordert im Folgenden Kapitel \ref{sec5:impl_error_handling} eine zusätzlich Implementierung, sodass das Senden \code{timeout\_tx.try\_send(value).unwrap()} nur im Fehlerfall erfolgt. Somit steht dem langsamer getakteten Empfänger immer die aktuellste Timeout-Information zu Verfügung. Ist der Buffer leer beim Empfänger, liegt folglich kein Fehler vor. Das Sequenzdiagramm für die Kommunikation von Main-Thread und Timeout-Thread kann Abb. \ref{fig:timeout_program_flow} entnommen werden. (\cite{MISC:RUSTSTD} Funktion sync\_channel)
+
+\begin{figure}[H] 
+	\centering
+	\includegraphics[width=0.6\textwidth]{fig/Kap_4/Programmfluss.png}
+	\caption{Sequenzdiagramm der \code{/mad/car0/caroutputsext} Timeout-Erkennung}
+	\label{fig:timeout_program_flow}
+\end{figure}
+
+
+
+%############################
+%        Neues Kapitel
+%############################
+
+\section{Implementierung Rust-Error-Handling}
+\label{sec5:impl_error_handling}
+
+Die Implementierung der Timeout-Erkennung verteilt sich auf vier Code-Blöcke, welche im Folgenden in ihrer Funktionsweise erläutert werden. Eine vollständige Darstellung der Implementierung kann dem Anhang in \ref{sec:carctrlrustnode_full_impl} und \ref{sec:carctrlrustnode_timeout} entnommen werden. Die Hauptfunktionalität für das Inkrementieren zur Timeout-Erkennung und zur anschließenden Rückkehr zur Normalfunktion wird in ein separates Modul \code{timeout.rs} ausgelagert und über \code{pub mod timeout;} in \code{carctrl\_rust\_node.rs} eingebunden. Die Implementierung erfolgt  als Trait \code{TimeOutDetection} für die Struktur \code{TimeOutParam}. Der Trait \code{TimeOutDetection} besitzt hierbei die in Abb. \ref{fig:timeout_modul} gelisteten Funktionen.
+
+\begin{figure}[H] 
+	\centering
+	\begin{lstlisting}
+pub trait TimeOutDetection {
+  fn new() -> Self;
+  fn tick (&mut self);
+  fn reset(&mut self);
+  fn check_timeout(&mut self);
+  fn check_recovery(&mut self);
+}\end{lstlisting}
+	\caption{Funktionsprototpyen für den Trait \code{TimeOutDetection} im Modul \code{timeout.rs}}
+	\label{fig:timeout_modul}
+\end{figure}
+
+Die Funktion \code{new() -> Self} dient zur Initialisierung der Struktur mit Wertzuweisung für den implementierten Trait. Die Funktion \code{tick()} inkrementiert einen Timeout-Zähler \code{self.err\_timer} um einen Wert \code{self.inc} bei jedem zyklischen Aufruf des Timeout-Threads solange kein Timeout-Fehler vorliegt. Innerhalb der Funktion \code{tick()} erfolgt die Prüfung ob ein Timeout-Fehler vorliegt durch Aufruf der Funktion \code{check\_timeout()}. Weiterhin erfolgt in der Funktion \code{tick()} das Pausieren des Timeout-Threads entsprechend dem Wert in \code{self.inc}. Erkennt die Funktion \code{check\_timeout()} einen Timeout wird in der Struktur \code{TimeOutParam} das Error-Flag \code{self.err = true} gesetzt und der Timeout-Zähler \code{self.err\_timer = 0} zurückgesetzt. Für das Zurücksetzen des Timeout-Zählers bei Empfang einer Nachricht auf dem Topic \code{/mad/car0/caroutputsext} steht die Funktion \code{reset()} zu Verfügung. Weiterhin ermöglicht die Funktion \code{reset()} die Rückkehr zur Normalfunktion über einen Recover-Zähler \code{self.rcv\_cnt}, der inkrementiert wird, wenn eine Nachricht auf \code{/mad/car0/caroutputsext} empfangen wird. In der Funktion \code{reset()} erfolgt der Funktionsaufruf von \code{check\_recovery()} mit der die Rückkehr zur Normalfunktion freigegeben wird. Hierzu wird das Error-Flag \code{self.err = false} gesetzt und der Recover-Zähler \code{self.rcv\_cnt = 0} zurückgesetzt.
+
+Die Definition der Channels sowie der Start des zyklischen Timeout-Threads erfolgt in \code{carctrl\_rust\_node.rs} und kann der folgenden Abb. \ref{fig:timeout_thread} entnommen werden.
+
+\begin{figure}[H] 
+	\centering
+	\begin{lstlisting}
+let mut timeoutparam = TimeOutParam::new();	
+let (reset_tx, reset_rx):(Sender<bool>, Receiver<bool>) = mpsc::channel();
+let (timeout_tx, timeout_rx) = mpsc::sync_channel(1);
+let handle = thread::Builder::new().name("TO_CarOutputsExt".to_string());
+handle.spawn(move|| loop {
+   match reset_rx.try_recv(){
+      Ok(_) => {timeoutparam.reset();},
+      Err(TryRecvError::Empty) => {timeoutparam.tick();},
+      Err(TryRecvError::Disconnected) => {break;}
+    }
+    if timeoutparam.err { match timeout_tx.try_send(timeoutparam.err){
+       Ok(_) => {},  
+       Err(TrySendError::Full(_)) =>{},
+       Err(TrySendError::Disconnected(_)) => {break;}};
+    }
+});\end{lstlisting}
+	\caption{Timeout-Thread für den Trait \code{TimeOutDetection} mit Fehlerbehandlung}
+	\label{fig:timeout_thread}
+\end{figure}
+
+In Zeile 1 wird die Funktion \code{new()} des implementierten Traits aufgerufen mit Rückgabe der Struktur, die in \code{timeoutparam} gespeichert wird. Der Timeout-Thread wird durch das Modul \code{thread} aus der Rust Standard Bibliothek und der darin enthaltenen Funktion \code{thread::build::new()} in Zeile 4 erstellt und der Variable \code{handle} zugewiesen. Über die Methode \code{spawn(move||loop\{...\})} wird der Timeout-Thread gestartet. Durch den Befehl \code{move||} werden entsprechend Kapitel \ref{subsecsdt:Rust_Speicherverwaltung} der Empfänger \code{reset\_rx} und der Sender \code{timeout\_tx} in den Timeout-Thread verschoben. Solange die Methode \code{try\_recv()} für \code{reset\_rx} keinen Fehler zurückgibt und eine Nachricht empfangen wird, erfolgt der Funktionsaufruf von \code{reset()}. Wenn der Subscriber kein \code{reset\_tx = true} sendet ist der Buffer von \code{reset\_rx}  leer und die Funktion \code{tick()} wird ausgeführt, gesteuert über den Rückgabefehler \code{TryRecvError::Empty}. Bricht die Verbindung zum Sender ab, wird die Schleife \code{loop} über den Befehl \code{break} beendet. Solange kein Timeout-Fehler erkannt wird erfolgt keine Ausführung der Methode \code{try\_send()} des Senders \code{timeout\_tx}.
+
+Ist das Timeout-Error-Flag \code{timeoutparam.err} gesetzt wird der im Timeout-Thread erkannte Fehler über den Sender \code{timeout\_tx} mit der Methode \code{try\_send(timeoutparam.err)} an den Main-Thread kommuniziert. Ist der Buffer im Empänger \code{timeout\_rx} noch leer, gibt die Methode \code{OK(\_)} zurück. Ist der Buffer mit der Größe 1 bereits mit der Fehlerimformation gefüllt liefert die Sende-Methode den Fehler \code{TrySendError::Full(\_)}, der abgefangen und als erwarteter Rückgabewert nicht weiter propagiert wird. Bricht die Verbindung zum Empfänger ab, wird der Timeout-Thread über \code{break} beendet.
+
+Um die Funktion \code{reset()} aufrufen zu können, bei Empfang einer Nachricht auf dem Topic \code{/mad/car0/caroutputsext}, wird in den Callback des Subscriber mit dem Befehl \code{move||} der Sender \code{reset\_tx} verschoben, vgl. Abb. \ref{fig:timeout_reset_subscriber}.
+
+\begin{figure}[H] 
+	\centering
+	\begin{lstlisting}
+reset_tx.send(true).unwrap();\end{lstlisting}
+	\caption{Sender Channel für das Zurücksetzten des Timeout-Zählers}
+	\label{fig:timeout_reset_subscriber}
+\end{figure}
+
+Die Reaktion auf den Timeout-Fehler ist im Main-Thread in der \code{while\{...\}} Schleife aus Kapitel \ref{sec4:Sub} implementiert, vgl. Abb. \ref{fig:timeout_reaction}.
+
+\begin{figure}[H] 
+	\centering
+	\begin{lstlisting}
+match timeout_rx.try_recv() {
+   Ok(err) => {if err {println!("Timeout of CarOutputsExt detected!");}},
+   Err(TryRecvError::Empty) => {},
+   Err(TryRecvError::Disconnected) => {break;}
+}\end{lstlisting}
+	\caption{Empfänger \code{timeout\_rx} für Timeout-Fehler im Main-Thread}
+	\label{fig:timeout_reaction}
+\end{figure}
+
+Wird ein Timeout-Fehler aus dem Timeout-Thread an den Main-Thread über \code{timeout\_tx/rx} kommuniziert, so beinhaltet der Buffer die Information \code{timeout\_rx = true}. Der Inhalt des Buffers wird mit der Methode \code{try\_rec()} in \code{err} geschrieben. Hier kann die weitere Implementierung für eine Fehlerersatzreaktion erfolgen. Im Rahmen dieser Arbeit wird lediglich eine Timeout-Benachrichtigung ausgegeben. Der Rückgabewert \code{TryRecvError::Empty} wird dann erwartet, wenn kein Timeout-Fehler vorliegt. Bricht die Verbindung zum Timeout-Thread zur Fehlerkommunikation ab, so wird \code{break} ausgeführt und der Main-Thread beendet.
+
+Anstelle der Timeout-Benachrichtigung oder dem Beenden des Main-Threads im Fehlerfall ist es für zukünftige Entwicklungen sinnvoll geeignete Fehlerersatzreaktionen zu implementieren um beispielsweise das Fahrzeug in den Stillstand zu überführen und zu sichern.
+
+\section{Verifikation \code{carctrlrustnode} mit Error-Handling und MAD}
+\label{sec5:SiL}
+
+Die Verifikation der Timeout-Erkennung erfolgt über das Beenden des \ac{MAD} Node \code{/mad/car0/carsimnode}, der das Topic \code{/mad/car0/caroutputsext} zu Verfügung stellt. Folglich kann \code{carctrlrustnode} keine Nachrichten auf dem Topic \code{/mad/car0/caroutputsext} empfangen. Nach erfolgreicher Detektion des Timeout-Fehlers werden alle Nodes von \ac{MAD} beendet, ausgenommen \code{carctrlrustnode}. Anschließend wird \ac{MAD} neu gestartet, hierbei kann die Rückkehr zur Normalfunktion in der Kommandozeilenausgabe verflogt werden. Für die Verifikation selbst wurde der Source-Code von \code{timeout.rs} um zwei Kommandozeilenausgaben erweitert für das Inkrementieren des Timeout- und Recover-Zählers. Für den Subscriber wurde ebenfalls eine Kommandozeilenausgabe eingefügt für das Empfangen einer Nachricht. Ein gekürzter Auszug der Ausgabesequenz des Kommandofensters ist in Abb. \ref{fig:timeout_verification} dargestellt.
+
+\begin{figure}[H] 
+	\centering
+	\begin{lstlisting}[language=bash]
+Timeout-counter: 19 ms
+Receive message: caroutputsext
+Timeout-counter: 1 ms
+...                                  
+Timeout-counter: 18 ms
+Receive message: caroutputsext
+Timeout-counter: 1 ms
+...                                  
+Timeout-counter: 50 ms         #caroutputsext nicht empfangen für 50 ms
+Timeout of CarOutputsExt detected!
+Timeout of CarOutputsExt detected!
+...
+Receive message: caroutputsext                                  
+Receive recover message: 1
+...
+Receive message: caroutputsext
+Receive recover message: 50
+Receive message: caroutputsext
+Timeout-counter: 1 ms
+...\end{lstlisting}
+	\caption{Kommandofenster bei der Timeout- und Recover-Erkennung zu dem Topic \code{/mad/car0/caroutputsext}}
+	\label{fig:timeout_verification}
+\end{figure}	
+
+Durch die Verwendung der Funktion \code{sleep()} im Timeout-Thread, mit 1 ms, als auch im Main-Thread, mit 22 ms, zählt der Timeout-Zähler nicht wie erwartet bis 21ms, da die Ausführung des Source-Codes selbst ebenfalls Rechenzeit in Anspruch nimmt. Weiterhin wurde der Timeout-Fehler bei einem Timeout-Zählerstand von 50 ms an den Main-Thread kommuniziert, was dieser durch die Ausgabe von \code{Timeout of CarOutputsExt detected!} im Kommandozeilenfenster bestätigt. Die Rückkehr zur Normalfunktion erfolgt ebenfalls wie spezifiziert nach 50 empfangenen Nachrichten auf dem Topic \code{/mad/car0/caroutputsext}.
+
+\newpage

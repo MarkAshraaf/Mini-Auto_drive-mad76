@@ -1,0 +1,44 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%Einleitung%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Einleitung}
+\thispagestyle{chapter} %removes page number from bottom
+\pagenumbering{arabic} %Start Arabic numbering style
+
+\section{Kurzfassung der Arbeit}
+
+In dieser Arbeit wird die Entwicklung von Überholmanövern fahrender Mini-Auto-Drive-Fahrzeuge beschrieben. Als Grundlage dient ein Algorithmus, der bereits in der Lage ist Überholmanöver stehender Fahrzeuge zu planen. Dieser wird durch folgende Funktionen erweitert, um die gewünschten Manöver zu ermöglichen:
+
+\begin{itemize}
+	\item Erweiterung des Überholmanövers durch Fahrt auf der Überholspur
+	\item Implementierung eines einfachen Spurwechsels, um eine Neuplanung in der Mitte des Man\hyp{}övers zu ermöglichen
+	\item Prädiktion der Pose des zu überholenden Fahrzeugs, um kollisionsfreie Bahnkurven planen zu können
+\end{itemize}
+
+Anschließend wird ein bereits vorhandenen Simulink-Modell weiterentwickelt. Dafür werden die Transitionen zwischen den einzelnen Manövern neu definiert, sodass auch fahrende Autos überholt werden können. Außerdem muss der weiterentwickelte Algorithmus, aufgrund der Änderung dessen Aufbaus, neu integriert werden.
+
+Für die Validierung der entwickelten Funktion werden Tests des Algorithmus in MATLAB und \linebreak Model-in-the-Loop-Tests in Simulink präsentiert. Abschließend finden Tests der Software am \linebreak Prüfstand an der Hochschule statt.
+
+
+
+\clearpage
+
+\section{Aufgabenstellung}\label{section:Aufgabenstellung}
+In dieser Arbeit soll eine Weiterentwicklung des \ac{MAD}-Projekts der Hochschule Heilbronn stattfinden, sodass Überholmanöver an fahrenden Fahrzeugen durchgeführt werden kön\hyp{}nen. Es soll der bereits entwickelte \ac{P5P} angepasst werden, mit welchem bisher nur stehende Fahrzeuge überholt werden können \citep{Hasanovic.2022}. Dabei handelt es sich um einen Algorithmus, der Referenzbahnkurven für Überholmanöver auf Basis von Polynomen fünften Grades plant.
+
+In der Arbeit soll zunächst eine vollständige Dokumentation des \ac{P5P} für Überholmanöver stehender \ac{MAD}-Fahrzeuge erstellt werden, da dieser bisher nicht ausreichend dokumentiert ist. Diese soll für zukünftige Studenten und Veröffentlichungen geeignet sein. Für die Realisierung des Überhol\hyp{}manövers soll eine Prädiktion der Pose des zu überholenden, fahrenden Fahrzeugs in den \ac{P5P} implementiert werden. Die Prädiktion soll auf Basis bekannter Ist-Geschwindigkeit und Position des Fahrzeugs stattfinden. Weiterführend soll der \ac{P5P} mit Hilfe dieser Prädiktion geeignete Referenzbahnkurven erstellen, die für ein kollisionsfreies Überholmanöver verwendet werden können.
+
+Um \acp{MiL-Test} durchführen zu können, soll das aus Vorarbeiten vorhandene Simulink-Modell weiterentwickelt werden. Hierbei müssen die Transitionen zwischen einzelnen Fahrmanövern angepasst werden, due in einem endlichen Zustandsautomaten (engl. \ac{FSM}) realisiert sind. Es soll ein zuverlässiger Übergang vom normalen Fahren zum Überholmanöver, und umgekehrt, gewährleistet werden. Außerdem soll der Überholvorgang sicher abgebrochen werden, sofern dieser nicht abgeschlossen werden kann. Nach den \acp{MiL-Test} ist das abschließende Ziel der Arbeit, dass erfolgreiche Fahrversuche am \ac{MAD}-Prüf\hyp{}stand stattfinden.
+
+\clearpage
+\section{Kapitelübersicht}\label{section:Kapitelübersicht}
+
+In Kapitel \ref{sec:StandDerTechnik} wird zunächst ein Überblick über das \ac{MAD} und den aktuellen Stand des Projekts geschaffen. Anschließend wird mit dem \ac{P5P} die Hauptgrundlage dieser Arbeit präsentiert. Dafür wird der Aufbau der zugehörigen Klassen und die Funktionsweise des Algorithmus vorgestellt. Besonders wird dabei auf das Occupancy Grid und die Berechnung der Bahnkurven eingegangen.
+
+Kapitel \ref{sec:WeiterentwicklungP5P} beschreibt die Weiterentwicklung des \ac{P5P}, die nötig ist, um ein Überholen von fahrender Autos zu ermöglichen. Dabei werden verschiedene neue Aspekte des Planers, wie ein einfacher Spurwechsel oder die Prädiktion des fremden Fahrzeugs, einzeln betrachtet. Abschließend wird beschrieben wie der \ac{P5P} in MATLAB selbst, ohne eine Simulation in Simulink, getestet werden kann und eigene Testergebnisse präsentiert.
+
+In Kapitel \ref{sec:AnpassungenSimulink} werden die Anpassungen des Planers in Simulink beschrieben, die nach der Weiterentwicklung des \ac{P5P} nötig sind. Es findet eine Anpassung des Zustandsautomaten statt, sodass ein Überholmanöver eines fahrenden Autos eingeleitet werden kann. Außerdem wird beschrieben wie die Einbindung des \ac{P5P} in Simulink funktioniert und wie sich diese durch die Weiterentwicklung des Planers verändert.
+
+In Kapitel 5 werden die Änderungen des Planers per \acp{MiL-Test} in Simulink getestet. Dafür werden verschieden Testszenarien definiert, die diverse Fahrszenarien abdecken und die implementierten Funktionen evaluieren. Anschließend findet eine Dokumentation statt, wie man das Modell am \ac{MAD}-Prüfstand in Betrieb nehmen kann. 
+
+Im letzten Kapitel 6 wird eine Zusammenfassung der Arbeit dargestellt. Dafür werden zunächst die Ziele dieser Arbeit wiederholt. Anschließend werden die Schritte aufgezeigt, die zum Erfüllen der Ziele notwendig waren. Abschließend wird ein Ausblick auf Themen für mögliche zukünftige Arbeiten gegeben, die nicht von dieser Arbeit abgedeckt werden oder noch offen sind. 

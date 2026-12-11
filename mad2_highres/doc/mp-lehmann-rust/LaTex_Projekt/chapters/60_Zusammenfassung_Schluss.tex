@@ -1,0 +1,15 @@
+\chapter{Zusammenfassung}
+\label{sec7:Zusammenfassung}
+
+Die definierte Aufgabenstellung aus Kapitel \ref{sec1:Aufgabenstellung} konnte im Rahmen dieser Arbeit erfüllt werden.
+Der implementierte \code{carctrlrustnode}, basierend auf dem Repository ros2\_rust, kommuniziert mit den \ac{MAD}-Nodes und kann Geschwindigkeitsvorgaben auf dem Topic \code{/mad/car0/maneuver} empfangen und umsetzen sowie die vorgegebene Geschwindigkeit bei stationärer Kreisfahrt einregeln.
+
+Weiterhin wurde als kritischer Fehler die Timeout-Erkennung für Nachrichten auf dem Topic \code{/mad/car0/caroutputsext} implementiert und in einer \ac{SiL} Umgebung verifiziert. Die konkrete Fehlerreaktion im Main-Thread ist offen geblieben. Hier gilt es für die zukünftige Anwendung szenarienspezifische Fehlerreaktionen zu implementieren um das Fahrzeug bei Ausfall von kritischen Nachrichten in einen sicheren Zustand zu überführen.
+
+Ebenfalls konnte das Git-Repository lttng-ust-rs mit den zwei relevanten Crates aus Kapitel \ref{subsecsdt:LTTNG} in \code{mbmadcar\_rust\_node.rs} implementiert werden. Eine erste Laufzeitmessung des Geschwindigkeitsreglers konnte durchgeführt werden. Hier empfiehlt es sich mit geeigneten Skripten weitere Untersuchungen und Visualisierungen durchzuführen zu konkreten Aussagen bezüglich der Laufzeit und Peformance des Rust-Codes.
+
+Ein aktueller Nachteil des ros2\_rust Repository ist die Abhängigkeit zum \code{ament\_cmake} Buildsystem. Eine reine Kompilierung mit Cargo ist nicht möglich. Weiterhin ist das ros2\_rust Repository nicht unter \url{https://crates.io/} gelistet und kann somit nicht direkt über einen Versionsnummer in der Manifestdatei \code{Cargo.toml} eingebunden werden. Eine mögliche Abhilfe könnte hier das gleiche Vorgehen wie bei \code{lttng-ust-generate} schaffen.
+
+Weiterhin existieren neben ros2\_rust weitere \ac{ROS2} bezogene Bibliotheken zur Einbindung von Rust-Code. Eine beispielhafte Liste existiert unter folgendem Link \url{https://robotics.rs/}.
+
+\newpage

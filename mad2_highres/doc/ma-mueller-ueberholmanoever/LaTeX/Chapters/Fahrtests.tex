@@ -1,0 +1,151 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%Fahrtest%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Fahrtest}\label{sec:Fahrtests}
+
+In diesem Kapitel soll der in dieser Arbeit weiterentwickelte \ac{P5P} und das zugehörige Modell getestet werden. Dazu werden zunächst in Abschnitt \ref{sec:MiL-Test} \acp{MiL-Test} in Simulink durchgeführt. Dabei werden verschieden Testcases durchgeführt, um die Funktionsweise des Planers zu prüfen. Abschließend soll das Modell am \ac{MAD}-Prüfstand getestet werden. In Abschnitt \ref{sec:MADPrüfstand} wird beschrieben wie die Inbetriebnahme und Testdurchführung funktioniert, sodass das Ergebnis reproduziert werden kann. 
+
+\section{MiL-Tests in Simulink}\label{sec:MiL-Test}
+
+Für die \acp{MiL-Test} in Simulink wird die gleiche Teststrecke verwendet wie bei den MATLAB-Tests in Kapitel \ref{sec:MatlabTests}. Die Startposition der beiden Fahrzeuge ist für alle Testcases identisch. Das Ego-Fahrzeug (Car0) startet an der Position $s_{Car0}=\left(1.3,1.65\right)$. Das zu überholende foreign Car (Car1) startet an der Position $s_{Car0}=\left(1.3,0.17\right)$. Die Fahrt der Autos findet auf der rechten Spur (ID:0) statt, wobei das Überholmanöver über die linke Spur (ID:1) durchgeführt wird. Die Referenzgeschwindigkeiten der Fahrzeuge werden per Constant-Block definiert, wobei die Veränderungen dieser per MATLAB-Funktion gesteuert werden. In Tabelle \ref{tab:TestcasesMiL} sind die betrachteten Testcases aufgelistet.
+
+\begin{table} [H]
+	\centering
+	\begin{tabular}{m{0.05\textwidth}|p{0.5\textwidth}|m{0.08\textwidth}|m{0.08\textwidth}|m{0.15\textwidth}}
+		\multirow{2}{*}{\textbf{Nr.}} & \multirow{2}{*}{\textbf{Beschreibung}}                                                           & \multicolumn{3}{c}{\textbf{Geschwindigkeiten}} \\
+		                              &                                                                                                  & Car0    & Car1   & Änderung auf                \\ \midrule
+		1                             & Überholen eines langsamen Fahrzeugs                                                              & 1,0 m/s & 0,2m/s & -                           \\ \hline
+		2                             & Überholen eines schnellen Fahrzeugs                                                              & 1,0 m/s & 0,7m/s & -                           \\ \hline
+		3                             & Beschleunigung des Car1 während des Überholmanöver (nach Beschleunigung langsamer als Car0)      & 1,0 m/s & 0,2m/s & 0,5m/s                      \\ \hline
+		4                             & Beschleunigung des Car1 während des Überholmanöver (nach Beschleunigung schneller als Car0)      & 0,6 m/s & 0,2m/s & 1,0m/s                      \\ \hline
+		5                             & Beschleunigung des Car1 während des Überholmanöver (nach Beschleunigung gleich schnell wie Car0) & 0,6 m/s & 0,2m/s & 0,6m/s                      \\ \hline
+		6                             & Überholmanöver nach abstandsgeregelter Fahrt (Abbremsen von Car1)          & 1,0 m/s & 0,8m/s & 0,2m/s
+	\end{tabular}
+	\caption{Testcases der MiL-Tests}
+	\label{tab:TestcasesMiL}
+\end{table}
+\clearpage
+\subsection*{Testcase 1}
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.9\textwidth]{Abbildungen/MiL_langsam}
+	\caption{Überholmanöver eines langsamen Fahrzeugs}
+	\label{fig:MiLTC1}
+\end{figure}
+
+Im Testcase 1 findet ein Überholmanöver des fahrenden Car1 statt. Bei Verringerung der Distanz zum Vorderfahrzeug bremst Car0 ab, weil hier das \ac{ACC} eingreift. Sobald der Schwellenwert \texttt{P\_lead\_overtake\_dist} des Abstands zum Vorderfahrzeug unterschritten wird und ein valide Bahnkurve für das Überholmanöver gefunden wird, aktiviert sich das Überholmanöver. Das Car0 beschleunigt wieder auf seine Referenzgeschwindigkeit und wechselt die Spur. Nach kurzer Fahrt auf der linken Spur findet der zweite Spurwechsel statt und das Überholmanöver ist erfolgreich abgeschlossen.
+
+\clearpage
+\subsection*{Testcase 2}
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.9\textwidth]{Abbildungen/MiL_schnell07}
+	\caption{Überholmanöver eines schnellen Fahrzeugs}
+	\label{fig:MiLTC2}
+\end{figure}
+
+Beim Testcase 2 soll ein Überholmanöver an einem schnellen Fahrzeug stattfinden. Der Geschwindigkeitsunterschied ist noch in dem Bereich, bei dem ein Überholmanöver aktiviert wird. Zu Beginn des betrachteten Zeitraums ist zu erkennen, dass es dem \ac{P5P} schwer fällt das Überholmanöver durchzuführen. Es werden zwar wiederholt Überholmanöver geplant und gestartet, jedoch werden diese bei erneuter Validierung wieder verworfen. Zwischen der 25. und 26. Sekunde befindet sich das Car0 sogar schon auf der linken Spur, fährt aber aus nicht bekannten Gründen sofort wieder auf die rechte Spur. Nach einer kurzen Fahrt mit an das Vorderfahrzeug angepassten Geschwindigkeit, führt das Car0 nach etwa 32 Sekunden problemlos ein vollständiges Überholmanöver durch. An diesem Testcase ist zu erkennen, dass zwar auch schnelle Fahrzeuge überholt werden können, der Planer aber dabei aus unbekannten Gründen starke Probleme bei der Planung aufzeigt. 
+
+\clearpage
+\subsection*{Testcase 3}
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.9\textwidth]{Abbildungen/MiL_Beschleunigung05}
+	\caption{Beschleunigung von Car1 auf eine niedrigere Geschwindigkeit als Car0}
+	\label{fig:MiLTC3}
+\end{figure}
+
+Der Testcase 3 ist ähnlich zum Testcase 1, bei dem ein langsames Fahrzeug überholt wird. In diesem Fall beschleunigt jedoch das Car0, sobald der erste Spurwechsel abgeschlossen ist. Da nach dem Beschleunigen noch ein Geschwindigkeitsunterschied, der groß genug für ein erfolgreiches Überholmanöver ist, vorliegt, kann das Überholmanöver trotzdem abgeschlossen werden. An diesem Testcase ist zu erkennen, dass der Planer auch mit Beschleunigungen während des Überholmanövers zurecht kommt und es nicht automatisch zum Abbruch kommt, sobald sich die Fahrsituation ändert.
+
+\clearpage
+\subsection*{Testcase 4}
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.9\textwidth]{Abbildungen/MiL_Beschleunigung1}
+	\caption{Beschleunigung von Car1 auf eine höhere Geschwindigkeit als Car0}
+	\label{fig:MiLTC4}
+\end{figure}
+
+Beim Testcase 4 beschleunigt das Car1 während des Überholmanövers von Car0, etwa bei Sekunde acht, auf eine Geschwindigkeit von $v_{Car1}=1,0m/s$. Das langsamere Car0, das sich bereits auf der linken Spur befindet, besitzt mit $v_{Car0}=0,.6m/s$ eine niedrigere Geschwindigkeit und kann folglich das Überholmanöver nicht abschließen. Da das schnellere Car1 die Distanz zwischen den Autos vergrößert, kann das Car0 ohne anzuhalten wieder auf die ursprüngliche Spur zurück wechseln. Nachdem das Car1 wieder langsamer wird, kann, wie in Testcase 1, ein Überholmanöver durchgeführt werden. Dieser Testcase zeigt, dass das Ego-Car den Überholvorgang durch einen zweiten Spurwechsel abbrechen kann. Dies ist jedoch nur möglich, wenn ein deutlicher Geschwindigkeitsunterschieds nach dem Beschleunigen des Car1 vorhanden ist. 
+
+\clearpage
+\subsection*{Testcase 5}
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.9\textwidth]{Abbildungen/MiL_Beschleunigung_gleich}
+	\caption{Beschleunigung von Car1 auf die gleiche Geschwindigkeit wie Car0}
+	\label{fig:MiLTC5}
+\end{figure}
+
+Beim Testcase 5 beschleunigt Car1 ebenfalls nach dem Beginn des Überholmanövers. Da das Car1 nach der Beschleunigung die gleiche Geschwindigkeit wie das Ego-Fahrzeug besitzt, kann das \linebreak Überholmanöver nicht abgeschlossen werden. Da in diesem Fall aufgrund der gleichen Geschwindigkeit die Distanz zwischen den Fahrzeugen nicht größer werden kann, ist ein sicherer Spurwechsel zum Abbruch des Manövers nicht möglich. Daher wird das Manöver \texttt{BreakupLaneChange} eingeleitet. Das Car0 bleibt stehen bis genug Abstand zum Vorderfahrzeug vorhanden ist und setzt dann die Fahrt mit dem Spurwechsel auf die rechte Spur fort. Dieser Testcase zeigt den erfolgreichen Abbruch des Überholmanövers, da durch das Erreichen einer zu geringen Geschwindigkeitsdifferenz die Bedingung dafür erfüllt wurde.
+
+
+\clearpage
+\subsection*{Testcase 6}
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.9\textwidth]{Abbildungen/MiL_ACC}
+	\caption{Überholmanöver nach abstandsgeregelter Fahrt}
+	\label{fig:MiLTC6}
+\end{figure}
+
+Beim Testcase 6 soll ein Überholmanöver nach einer abstandsgeregelter Fahrt durchgeführt werden. Zu Beginn des betrachteten Zeitraums wird die Geschwindigkeit an das Vorderfahrzeug angepasst. Da zu diesem Zeitpunkt der Geschwindigkeitsunterschied zu klein ist, wird noch kein Überholmanöver durchgeführt. Nach Abbremsen des Vorderfahrzeugs, wird nach kurzer Verzögerung ein Überholmanöver durchgeführt, da nun die Geschwindigkeitsdifferenz groß genug ist. Das Testszenario zeigt, dass ein Überholmanöver nur dann aktiviert wird wenn ein ausreichend großer Unterschied der Geschwindigkeiten vorhanden ist und zeigt, dass die Transition zwischen den Zuständen \texttt{NoDetection} und \texttt{Detection} planmäßig funktioniert. 
+
+\clearpage
+\section{Test am MAD-Prüfstand}\label{sec:MADPrüfstand}
+
+Das finale Ziel dieser Arbeit ist das Durchführen eines Überholmanövers fahrender \ac{MAD}-Fahrzeuge am \ac{MAD}-Prüfstand. In diesem Abschnitt soll ein kurzer Überblick verschafft werden, wie das entwickelte Modell am Prüfstand in Betrieb genommen werden kann. Für eine genauere Beschreibung aller Schritte wird auf \cite{Hasanovic.2022} verwiesen, der in seiner Arbeit das Vorgehen ausführlicher beschreibt.
+
+Wie in Kapitel \ref{sec:MAD} beschrieben, muss der Simulink-Code in C++-Code transformiert werden, um die Software am realen System zu testen. Im Folgenden sind die einzelnen Schritte aufgelistet, die dafür notwendig sind:
+
+\begin{enumerate}
+	\item Erstellung der referenzierten Simulink-Modelle innerhalb des Simulink-Modells \linebreak\texttt{s05\_messages\_single\_channel.slx}
+	\item C++-Codegenerierung aus den referenzierten Simulink-Modellen \texttt{p01\_car0}, \texttt{p01\_car1}, \linebreak\texttt{c01\_car0}, \texttt{c01\_car1} durch das MATLAB-Skript \texttt{ros2build.m}
+	\item Kompilieren des Codes im Verzeichnis \texttt{/mad2/mad\_ws} mit dem Konsolenbefehl: 
+	\begin{table} [H]
+		\centering
+		\begin{tabular}{|c|}
+			\hline
+			\texttt{colcon build -symlink-install -cmake-args DCMAKE\_BUILD\_TYPE=Release} \\ \hline
+		\end{tabular}
+	\end{table}
+
+\end{enumerate}
+
+Bevor die Fahrt am Laboraufbau beginnen kann, muss zunächst der generierte Code durch \acp{SiL-Test} überprüft werden. Diese werden per Launch-File, welches sich im Verzeichnis \texttt{/mad2/mad\_ws/src/mbmad/launch} befindet, gestartet. Das Launch-File für \acp{SiL-Test} heißt \texttt{simctrl.launch.py} und wird durch den Konsolenbefehl 
+
+
+\begin{table} [H]
+	\centering
+	\begin{tabular}{|c|}
+			\hline
+		\texttt{ros2 launch mbmad simctrl.launch.py} \\ \hline
+	\end{tabular}
+\end{table}
+gestartet. Nachdem die Simulation gestartet wurde, kann durch einen weiteres Python-Skript \linebreak\texttt{send\_route.py} die \texttt{ROUTE}-Message an die Fahrzeuge übergeben werden. Durch Konfiguration des Skripts können verschieden Fahrszenarien getestet werden, ohne dass die Simulation neu gestartet werden muss. Das Skript \texttt{send\_route.py} befindet sich im Verzeichnis \linebreak\texttt{/mad2/mad\_ws/src/mbmad-car/scripts}. Die Übergabe der \texttt{ROUTE}-Message findet per Kommandozeile statt:
+\begin{table} [H]
+	\centering
+	\begin{tabular}{|c|}
+		\hline
+		\texttt{ros2 run mbmadcar send\_route.py} \\ \hline
+	\end{tabular}
+\end{table}
+Nach erfolgreichen \acp{SiL-Test} können abschließend die Tests am realen System durchgeführt werden. Dafür wird ein zweites Launch-File namens \texttt{slctrl2.launch.py} benötigt. Der Start des Systems mit diesem Launch-File erfolgt, analog zum Start der Simulation, mit dem Konsolenbefehl
+\begin{table} [H]
+	\centering
+	\begin{tabular}{|c|}
+		\hline
+		\texttt{ros2 launch mbmad slctrl2.launch.py} \\ \hline
+	\end{tabular}
+\end{table}
+Die Vorgabe einzelner Fahrszenarien findet hier identisch zur Simulation mit dem Skript \linebreak\texttt{send\_route.py} statt. Anzumerken ist, dass die Darstellung der Sollbahnkurve fehlerhaft ist, da diese immer den Nullpunkt als finalen Punkt anzeigt. Dieser Fehler konnte nicht korrigiert werden, ist jedoch für die Ausführung der Überholmanöver nicht relevant.
+
+Die Tests der Überholmanöver am realen System zeigen die Funktionalität der neu entwickelten Features des \ac{P5P}. Die durchgeführten Test können, wie auch bereits in der Simulationsumgebung, erfolgreich abgeschlossen werden. Dementsprechend ist das finale Ziel dieser Arbeit, die Durchführung von Überholmanöver fahrender Autos am \ac{MAD}-Prüfstand, erfüllt.
+
+

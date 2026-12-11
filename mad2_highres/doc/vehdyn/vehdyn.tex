@@ -1,0 +1,50 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,amsfonts}
+\usepackage{fancyhdr}
+
+
+\begin{document}
+
+%% header and footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyfoot[L]{MAD Vehicle Dynamics}
+\fancyfoot[R]{\thepage}
+
+%% title page
+\title{Mini-Auto-Drive (MAD) Vehicle Dynamics}
+\author{Frank Tränkle\thanks{frank.traenkle@hs-heilbronn.de}}
+\date{\today}
+\maketitle
+\thispagestyle{empty}
+
+%% table of contents
+\newpage
+\tableofcontents
+\newpage 
+
+%% kinematics model for rear-axle center
+\section{Kinematics Model for Rear-Axle Center}
+\label{sec:kinem-rear-axle}
+
+%%
+\subsection{Basic Model}
+%%
+\begin{align}
+  \dot{s}_{r1} &= v_r \cos \psi \\
+  \dot{s}_{r2} &= v_r \sin \psi \\
+  \dot{\psi} &= \frac{v_r}{l} \tan \delta
+\end{align}
+
+%%
+\subsection{Steering Model}
+%%
+\begin{align}
+    \delta &= \delta_{max} \cdot \left( \delta_n + \delta_b \right)
+\end{align}
+  
+
+\end{document}

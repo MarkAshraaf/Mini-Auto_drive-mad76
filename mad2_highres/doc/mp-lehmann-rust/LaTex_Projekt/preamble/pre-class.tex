@@ -1,0 +1,36 @@
+% ------------------------------------------------------------------------
+% LaTeX - Preambel ******************************************************
+% ------------------------------------------------------------------------
+% Dokumentklasse (Koma Script)
+% ------------------------------------------------------------------------
+% basiernd auf www.matthiaspospiech.de/latex/vorlagen Diplomarbeit kompakt
+% ========================================================================
+\documentclass[%
+   %draft,            % Entwurfsstadium
+   final,             % fertiges Dokument
+   12pt,              % Schriftgroesse der Grundschrift
+   headings=big,       % große Überschriften
+   ngerman,           % wird an andere Pakete weitergereicht
+   a4paper,           % Papierformat
+   BCOR=5mm,          % Bindekorrektur: Zusätzlicher Rand auf der Innenseite
+   DIV=14,            % Seitengröße (siehe Koma Skript Dokumentation !)
+   1.1headlines,     % Zeilenanzahl der Kopfzeilen
+   pagesize,         % Schreibt die Papiergroesse in die Datei.
+   oneside,          % Einseitiges Layout
+%   twoside,          % Zweiseitiges Layout
+%   openright,        % Kapitel beginnen immer auf der rechten Seite
+   titlepage,        % Titel als einzelne Seite ('titlepage' Umgebung)  
+   headsepline,      % Linie unter Kolumnentitel ()
+%   plainheadsepline, % Linie unter Kolumnentitel () plain Seitenstil
+   chapterprefix=false,  % keine Ausgabe von 'Kapitel:'
+   bibliography=totoc,         % Bibliographie ins TOC
+%	 bibtotocnumbered, % Bibliographie ins TOC mit Kapitelnummer
+   toc=graduated,        % eingereuckte Gliederung
+   listof=graduated,      % eingereuckte LOT, LOF
+   numbers=noenddot, % Überschriftnummerierung ohne Punkt, siehe DUDEN !
+   cleardoublepage=empty, % Leere linke Seite bei Zweiseitenlayout vor Kapitel
+   fleqn,            % Formeln werden linksbuendig angezeigt
+%   parindent,        % Absatz mit Einzug (Standard)
+   parskip=half,      % Absatz halbe Zeile Abstand
+%   parskip,          % Absatz ganze Zeile Abstand
+]{scrbook}%     Klassen: scrartcl, scrreprt, scrbook

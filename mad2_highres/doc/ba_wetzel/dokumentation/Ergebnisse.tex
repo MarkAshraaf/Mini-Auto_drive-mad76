@@ -1,0 +1,124 @@
+\chapter{Ergebnisse}
+\label{chap:ergebnisse}
+In diesem Kapitel werden die Ergebnisse der Tests vorgestellt, analysiert und bewertet.
+
+\section{Testergebnisse Kamera}
+In diesem Abschnitt sind die Ergebnisse der Latenzmessung, der Deadline- und Jittermessung und des Sysbench Benchmark zu finden.
+
+\subsection{Testergebnisse Latenzmessung}
+In Abbildung \ref{fig:latenzmessung} sind die Ergebnisse der Latenzmessung zu sehen. Im Schnitt liegt die Latenz unter 50ms. Die Messung wurde durchgeführt, um herauszufinden, wie groß die Latenz von dem Auslesen des Bildsensors bis zu Darstellung auf dem Bildschirm ist. Beim endgültigen Einsatz der Kamera muss das Bild nicht auf einem Bildschirm dargestellt werden. Somit können bei einer Bildfrequenz von 60 Hz nochmals 16,7ms vom ermittelten Durchschnitt abgezogen werden \citep{PiEng}. Das führt zu einer durchschnittlichen Zeit von 31,56ms. Daraus folgt, dass die Kamera für die Anwendung geeignet ist.
+\begin{table}
+
+
+\begin{figure}[H]
+		\centering		
+	\includegraphics[width=0.6\linewidth]{00_bilder/01_Schaubilder/Latenzmessung}
+	\label{fig:latenzmessung}
+\end{figure}
+	\caption{Ergebnisse Latenzmessung}
+	\label{tab:latenzmessung}
+\end{table}
+\subsection{Testergebnisse Jitter- und Deadlinemessungen}
+\label{sec:jitter}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"00_bilder/cp deadline reliable"}
+	\caption{Deadlinemessung Reliable}
+	\label{fig:cp-deadline-reliable}
+\end{figure}
+In Abbildung \ref{fig:cp-deadline-reliable} sind die Ergebnisse der Deadlinemessung des ersten Testfalls zu sehen. Die benötigte Abtastzeit der Kamera bei 50 Hz beträgt 20ms.  Die durchschnittliche Laufzeit zwischen CP0 und CP3 beträgt jedoch 24,8ms. Die Abtastzeit wird somit nicht eingehalten. Die durchschnittliche Laufzeit zwischen CP0 und CP1 beträgt 9,3ms. Zwischen diesen Checkpoints findet der \texttt{memcpy()} statt. In diesem wird eine 3,9MB große Datei kopiert. Durch den in Kapitel \ref{sec:problem} beschriebenen Benchmark wird eine durchschnittliche Laufzeit von 1,2ms für das Schreiben einer 4MB großen Datei in den Speicher ermittelt. Dieses Ergebnis wird bei einem System ohne Prozessor- oder Speicherauslastung gemessen. Wenn davon ausgegangen wird, das bei einem \texttt{memcpy()} nicht nur geschrieben, sondern auch gelesen wird, kann die Laufzeit pauschal verdoppelt werden. Das ergibt eine Laufzeit von 2,4ms. Der Benchmark zeigt, dass der Speicher grundsätzlich eine ausreichende Geschwindigkeit besitzt. Bei dem \texttt{memcpy()} werden diese Geschwindigkeiten nur in wenigen Fällen erreicht. Das deutet darauf hin, dass die Speichergeschwindigkeit unter Last vermindert wird. Auch die Ergebnisse des Benchmarks unter Last aus Abschnitt \ref{sec:ergsys} zeigen eine solches Verhalten des Speichers.   \\
+Zwischen CP1 und CP2 wird die Message gepublished. Die durchschnittliche Laufzeit ist fast doppelt so groß wie die des \texttt{memcpy()}. Es wird vermutet, dass die \texttt{punlish()}-Funktion intern Abhängigkeiten zum Speicher hat,  z.B durch einen weiteren \texttt{memcpy()}. 
+
+Die Laufzeit zwischen CP2 und CP3 ist im Vergleich zu den anderen Laufzeiten sehr klein. Diese Chekpoints wurden gesetzt um Sicherzustellen, dass die Ursache der großen Latenzen nicht nach dem \texttt{publish()} liegen. Die Ergebnisse zeigen deutlich, dass dies nicht der Fall ist.
+
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"00_bilder/cp jitter reliable"}
+	\caption{Jittermessung Reliable}
+	\label{fig:cp-jitter-reliable}
+\end{figure}
+In Abbildung \ref{fig:cp-jitter-reliable} sind die Ergebnisse der Jittermessung an den einzelnen Checkpoints dargestellt. Bei allen Checkpoints ist ein starkes Jittern zu beobachten. Damit die Abtastzeit eingehalten wird, muss ein Großteil der Samples genau zum Abtastzeitpunkt erfolgen. Bei einer Bildrate vpn 50 FPS ist die Abtastzeit 20ms. In den Ergebnissen ist jedoch zu sehen, dass die meisten Durchschnittszeiten bei allen Checkpoints über 25,36ms liegen.  
+
+Die Deadlinemessung mit dem \texttt{best\_effort}-QoS liefert bessere Ergebnisse als die des \texttt{reliable}-QoS. Diese sind in Abbildung \ref{fig:cp-deadline-best-effort} zu sehen. Die durchschnittliche Laufzeit zwischen CP0 und CP1 ist mit 8,8ms um 0,5ms kleiner. Bei der durchschnittlichen Laufzeit zwischen CP1 und CP2 ist eine Verbesserung von 4,2ms zu beobachten. Trotz der Verbesserungen in den Laufzeiten sind diese nicht ausreichend, um die Abtastzeit einzuhalten.   
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"00_bilder/cp deadline best effort"}
+	\caption{Deadlinemessung Best Effort}
+	\label{fig:cp-deadline-best-effort}
+\end{figure}
+
+In Abbildung \ref{fig:cp-jitter-best-effort} sind die Ergebnisse der Jitermessung mit dem \texttt{best\_effort}-QoS dokumentiert.
+Auch hier sind Verbesserungen in den Zeiten zu erkennen. Mit 23,73ms sind die Werte näher an der benötigten Abtastzeit von 20ms dran als die Werte der vorherigen Messung. Trotz der Verbesserung kann die Abtastzeit nicht eingehalten werden.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{"00_bilder/cp jitter best effort"}
+	\caption{Jittermessung Best Effort}
+	\label{fig:cp-jitter-best-effort}
+\end{figure}
+\subsection{Testergebnisse Sysbench}
+	\label{sec:ergsys}
+
+\begin{table}[H]
+\begin{center}
+	\begin{tabular}{ |c| c | } 
+		\hline
+		\textbf{Latenz} &\textbf{Zeit in [ms]}   \\
+		\hline
+		Min &	1,17  \\
+		\hline
+		Avg &	1,2   \\ 
+		\hline
+		Max &  1,4     \\
+		\hline
+	\end{tabular}
+	\caption{Testergebnisse Sysbench ohne Last}
+	\label{tab:Testidle}
+\end{center}
+\end{table}
+
+\begin{table}[H]
+	\begin{center}
+		\begin{tabular}{ |c| c | } 
+			\hline
+			\textbf{Latenz} &\textbf{Zeit in [ms]}   \\
+			\hline
+			Min &	1,3  \\
+			\hline
+			Avg &	5,51   \\ 
+			\hline
+			Max &  16,99     \\
+			\hline
+		\end{tabular}
+		\caption{Testergebnisse Sysbench mit Last}
+		\label{tab:Test_id}
+	\end{center}
+\end{table}
+
+In Tabelle \ref{tab:Testidle} sind die Ergebnisse des Benchmarks aus Kapitel \ref{sec:problem} zu sehen. Die Werte liegen für einen Arbeitsspeicher mit 3200Mhz Taktung im Erwartungshorizont. Das System ist nicht unter Last und somit funktioniert der Vorgang sehr schnell.
+Anders hingegen ist es bei den Werten aus Tabelle \ref{tab:Test_id} der Fall. Die Durchschnittszeit steigt um den Faktor 4,5 an und es treten Maximalzeiten von bis zu 16,99ms für einen Schreibvorgang an. Diese Zeiten liegen in der gleichen Größenordnung wie die Ergebnisse der Deadlinemessung für das \texttt{memcpy()} aus Abschnitt \ref{sec:jitter}. Es wird vermutet, dass das ROS-Framework das System zu sehr auslastet. Durch diese Auslastung sind nicht genügend Systemressourcen verfügbar, was zum Anstieg der Latenzen führt. 
+
+\section{Testergebnisse Visionnodecolor}
+	\begin{table}[H]
+	\begin{center}
+		\begin{tabular}{ |c| c | c| c | } 
+			\hline
+			\textbf{Testfall Nr.} &\textbf{Frames} & \textbf{F. gefunden}  & \textbf{Quote in \% }  \\
+			\hline
+			1 &	48 &  0  &  0 \\
+			\hline
+			2 &	36 & 34  & 94 \\ 
+			\hline
+			3 & 42 & 42  & 100 \\
+			\hline
+			4 &	47 & 47  & 100 \\ 
+			\hline
+			5 &	41 & 41 &  100 \\ 
+			\hline
+			
+		\end{tabular}
+		\caption{Ergebnisse Testfälle}
+		\label{tab:Testbeschreibung}
+	\end{center}
+\end{table}
+In Tabelle \ref{tab:Testbeschreibung} ist zu sehen, dass der Algorithmus schon ab dem 2 Testfall das Fahrzeug in 94\% der Frames erkennt. Auch im überbelichteten Zustand wird das Fahrzeug in 100\% der Frames erkannt. Daraus lässt sich folgende Aussage treffen: Der entworfene Algorithmus ist gegenüber unterschiedlichen Lichtverhältnissen nicht empfindlich. 

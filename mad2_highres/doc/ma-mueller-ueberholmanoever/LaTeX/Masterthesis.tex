@@ -1,0 +1,176 @@
+%set document style
+\documentclass[a4paper,oneside,12pt,titlepage]{report}
+%set font
+\usepackage{mathptmx}
+%include bibliography to table of contents
+\usepackage[nottoc]{tocbibind}
+%set language
+\usepackage[german]{babel}
+%for \comment, \alert, etc.
+%\usepackage{easyReview} 
+%use APA citation style
+%\usepackage{apacite}
+%use Harvard citation style
+%\usepackage[authoryear]{natbib}
+\usepackage{natbib}
+\setcitestyle{authoryear,open={(},close={)}}
+
+%use IEEE citation style
+%\usepackage[numbers]{natbib}
+%list of acronyms
+\usepackage[printonlyused, withpage]{acronym}
+%side format
+\usepackage[a4paper,includeheadfoot,headheight=15pt,margin=2cm]{geometry}
+%\usepackage[a4paper,width=150mm,top=20mm,bottom=20mm,headheight=6mm,includeheadfoot,margin=2cm]{geometry}
+%for figures
+\usepackage{graphicx}
+\usepackage[justification=centering]{caption} %centers the captions
+\usepackage{caption}
+%for equations
+\usepackage{amsmath}
+\DeclareMathOperator{\atantwo}{atan2}
+%for additional math symbols
+\usepackage{amssymb}
+%for theorems
+\usepackage{amsthm}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[chapter] % reset theorem numbering for each chapter
+
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition} % definition numbers are dependent on theorem numbers
+\newtheorem{exmp}[thm]{Beispiel} % same for example numbers
+
+%for pseudocode
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+%for flow charts
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows}
+\usepackage{caption}
+%for tables
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage[utf8]{inputenc}
+%\usepackage[table]{xcolor}
+\usepackage{rotating}
+\usepackage{colortbl}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{tabularx}
+\usepackage{} %makes the H and h! specifier work
+\usepackage{booktabs}% http://ctan.org/pkg/booktabs
+\newcommand{\tabitem}{~~\llap{\textbullet}~~}% items in tables
+%for enumerations
+\usepackage{enumitem}
+%adapt line spacing
+\usepackage[onehalfspacing]{setspace}
+%adpat header
+\usepackage{titlesec}
+\titleformat{\chapter}[hang]{\huge\bfseries}{\thechapter}{10pt}{}
+\titlespacing*{\chapter}{0pt}{0pt}{5pt}
+\titlespacing*{\section}{0pt}{5pt}{5pt}
+%header and footer
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{} %clear all header and footer
+\fancyhead[L]{\thechapter . \leftmark} %header left
+\fancyhead[R]{\thepage} %header right
+\renewcommand{\headrulewidth}{0.4pt} %upper line
+\renewcommand{\footrulewidth}{0pt} %lower line
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}} %removes "Chapter" from header
+%create extra pagestyle for chapter title pages
+\fancypagestyle{chapter}{
+	\fancyhf{} %clear all header and footer
+	\fancyhead[R]{\thepage} %header right
+	\renewcommand{\headrulewidth}{0.4pt}} %upper line
+\fancypagestyle{plain}{
+	\fancyhf{} %clear all header and footer
+	\fancyhead[R]{\thepage} %header right
+	\renewcommand{\headrulewidth}{0.4pt}} %upper line
+%create hyperlinks in PDF document
+\usepackage{xurl}
+\urlstyle{same} %to remove bold and italic url style
+\usepackage{hyperref}
+\hypersetup{colorlinks,%
+	citecolor=black,%
+	filecolor=black,%
+	linkcolor=black,%
+	urlcolor=black}
+
+\usepackage[parfill]{parskip} %noindent at new paragraph
+\renewcommand{\arraystretch}{1.5}
+\usepackage{mathrsfs}
+\usepackage{textcomp} % Trademark and Registered Symbol
+
+\usepackage{hyphenat}
+
+
+\begin{document}
+	\pagenumbering{Alph} %Sets Alphabetical numbering style to avoid warning by hyperref for pages with same page number due to weird behaviour of title page
+	
+	%titlepage
+	\include{Chapters/titlepage}
+	
+	\pagenumbering{Roman} %Start Roman numbering style
+	\setcounter{page}{2} %sets the page counter to two
+	
+	%Selbständigkeitserklärung
+	\addcontentsline{toc}{chapter}{\protect\numberline{}Selbständigkeitserklärung}
+	\include{chapters/Selbständigkeitserklärung}
+	
+	%abstract
+	%\addcontentsline{toc}{chapter}{\protect\numberline{}Abstract}
+	%\include{chapters/abstract}
+	
+	%Inhaltsverzeichnis
+	\thispagestyle{chapter} %removes page number from bottom
+	\doublespacing
+	\tableofcontents
+	\thispagestyle{chapter} %removes page number from bottom
+	
+	%Abkürzungsverzeichnis
+	\chapter*{Abkürzungsverzeichnis}
+	\thispagestyle{chapter} %removes page number from bottom
+	\addcontentsline{toc}{chapter}{\protect\numberline{}Abkürzungsverzeichnis}
+	\begin{acronym}[ABCDEFG]
+		\acro{ACC}{Adaptive-Cruise-Control}
+		\acro{MAD}{Mini-Auto-Drive}
+		\acro{P5P}{Poly5-Planner}
+		\acro{MiL-Test}{Model-in-the-Loop-Test}
+		\acrodefplural{MiL-Test}{Model-in-the-Loop-Tests}
+		\acro{FSM}{Finite State Machine (endlicher Zustandsatomat)}
+		\acro{BLE}{Bluetooth Low Energy}
+		\acro{SiL-Test}{Software-in-the-Loop-Test}
+		\acrodefplural{SiL-Test}{Software-in-the-Loop-Tests}
+	\end{acronym}
+	\thispagestyle{chapter} %removes page number from bottom
+	\onehalfspacing
+	%chapter introduction
+	\include{Chapters/introduction}
+	%chapter Stand der Technik
+	\include{Chapters/StandDerTechnik}
+	%chapter Weiterentwicklung P5P
+	\include{Chapters/WeiterentwicklungPoly5Planner}
+	%chapter Anpassungen in Simulinkg
+	\include{Chapters/AnpassungenSimulink}
+	%chapter Fahrtests
+	\include{Chapters/Fahrtests}
+	%chapter Zusammenfassung
+	\include{Chapters/Zusammenfassung}
+
+	
+	%bibliography
+	%\bibliographystyle{apacite} %APA
+	\bibliographystyle{apsr} %Harvard
+	%\bibliographystyle{IEEEtran} %IEEE
+	%\bibliographystyle{agsm}
+	%\bibliographystyle{plain}
+	\nocite{*}
+	\bibliography{Literatur/mybib}
+	\thispagestyle{chapter} %removes page number from bottom
+	
+	%appendix
+	%\appendix
+	%\addtocontents{toc}{\protect\setcounter{tocdepth}{0}} %removes section of appendix from toc
+	%\include{input/appendix}
+\end{document}

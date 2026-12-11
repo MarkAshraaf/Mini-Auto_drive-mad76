@@ -1,0 +1,29 @@
+\babel@toc {ngerman}{}\relax 
+\contentsline {chapter}{\nonumberline Eidesstattliche Erklärung}{III}{chapter*.1}%
+\contentsline {chapter}{\numberline {1}Einleitung}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Motivation}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Kapitelübersicht}{1}{section.1.2}%
+\contentsline {chapter}{\numberline {2}Stand der Technik}{3}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Partikelfilter}{3}{section.2.1}%
+\contentsline {section}{\numberline {2.2}OpenCL}{4}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Normalverteilte Pseudozufallszahlen}{7}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Mersenne-Twister-Algorithmus}{7}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Box-Muller-Transformation}{7}{subsection.2.3.2}%
+\contentsline {section}{\numberline {2.4}High-Level-Synthese}{9}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Kria KR260 Robotics Starter Kit}{11}{section.2.5}%
+\contentsline {section}{\numberline {2.6}Kria Robotics Stack}{13}{section.2.6}%
+\contentsline {chapter}{\numberline {3}Implementierung auf CPU}{15}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Parallelisierung}{15}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Softwarearchitektur}{16}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Parallele Reduktion}{17}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Synchronisation}{19}{subsection.3.2.2}%
+\contentsline {section}{\numberline {3.3}Ergebnisse der Laufzeitmessungen}{19}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Starten von MAD mit Partikelfilter}{22}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Zeitmessungen und Plotten der Histogramme}{24}{section.3.5}%
+\contentsline {chapter}{\numberline {4}Implementierung auf FPGA}{25}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Parallelisierung}{25}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Softwarearchitektur}{26}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Hindernisse}{27}{section.4.3}%
+\contentsline {chapter}{\numberline {5}Fazit}{29}{chapter.5}%
+\contentsline {chapter}{\numberline {6}Ausblick}{31}{chapter.6}%
+\providecommand \tocbasic@end@toc@file {}\tocbasic@end@toc@file 

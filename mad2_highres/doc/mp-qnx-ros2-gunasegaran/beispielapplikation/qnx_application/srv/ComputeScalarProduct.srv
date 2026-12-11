@@ -1,0 +1,28 @@
+# ======================================================================================
+# This is the definition of the service to Compute the scalar product of two vectors
+#  Request und Response sind separiert mit ---
+# ======================================================================================
+
+# -------
+# Request:
+#
+# The request is composed of the two vectors needed for the computation.
+# -------
+
+int64 request_sent_timestamp
+geometry_msgs/Vector3 vector_1
+geometry_msgs/Vector3 vector_2
+
+---
+
+
+# -------
+# Response:
+#
+# The response is just a float64, containing the scalar product of the two vectors
+# -------
+
+int64 request_received_time
+int64 response_sent_time
+
+float64 scalar_product

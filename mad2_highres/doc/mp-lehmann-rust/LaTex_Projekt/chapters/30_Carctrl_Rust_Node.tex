@@ -1,0 +1,170 @@
+\chapter{Programmierung des ROS2-Nodes \code{carctrlrustnode}}
+\label{sec4:carctrlrustnode}
+
+Die im Kapitel \ref{sdt:Libraries} vorgestellte Bibliothek ros2\_rust wird dazu verwendet den \ac{ROS2}-Node \code{carctrlrustnode} mit dem Publisher Topic \code{/mad/car0/carinputs} sowie dem Subscriber Topic \code{/mad/locate/caroutputsext} zu implementieren. Hierzu wird im weiteren auf die Implementierung des Publisher, Subscriber sowie des Geschwindigkeitsreglers einzeln eingegangen.
+
+%############################
+%        Neues Kapitel
+%############################
+
+\section{Publisher}
+\label{sec4:Pub}
+Die Implementierung des \code{carctrlrustnode} erfolgt in einem Main Thread \code{fn main()} mit dem Rückgabetyp \code{Result<(),Error>}, vgl. Abb. \ref{fig:Rust_Option}. Die Erstellung des \code{carctrlrustnode}, initial ohne Publisher und Subscriber, erfolgt durch folgende Code Zeilen, vgl. Abb. \ref{fig:carctrlrustnode_fn_main}.
+\begin{figure}[H] 
+	\centering
+	\begin{lstlisting}
+fn main () -> Result<(),Error> {
+  let context = rclrs::Context::default(args);
+  let nodename = "carctrlrustnode".to_string();
+  let mut node = context.create_node(&nodename)?;
+}\end{lstlisting}
+	\caption{Main Funktion und Erstellung \code{carctrlrustnode}}
+	\label{fig:carctrlrustnode_fn_main}
+\end{figure}
+
+In Zeile 2 erfolgt die Initialisierung des Kontexts (vgl. Abb. \ref{fig:rclrs_wrapper}). Durch Aufruf der Methode \code{default()} der Struktur \code{Context} wird die in Rust als \code{unsafe} gekennzeichnete Funktion \code{rcl\_get\_zero\_initialized\_context()} der Bibliothek \code{rcl.h} ausgeführt. Hierbei werden weitere \ac{ROS2} spezifische Initialisierungsfunktionen ausgeführt, auf die im Rahmen dieser Arbeit nicht weiter eingegangenen und auf \cite{MISC:ROS2} und \cite{MISC:ROS2RUST} verwiesen wird. In Zeile 3 erfolgt die Namensgebung für den Node. Zeile 4 führt eine weitere Methode \code{create\_node()} der Struktur \code{Context} aus. Hierbei wird die Methode \code{new()} der Struktur \code{node} in dem Modul \code{node} (vgl. Abb. \ref{fig:Aufbau_ros2_rust}) aufgerufen. Es erfolgt die Initialisierung des neu erstellten \code{carctrlrustnode} durch die als \code{unsafe} gekennzeichnete Funktionen \code{rcl\_get\_zero\_initialized\_node()} und \code{rcl\_node\_init()}. Der Rückgabewert der Methode \code{create\_node()} bzw. \code{new()} wird in der Variable \code{node} gespeichert.
+
+Auf Basis des initialisierten Nodes kann ein Publisher mit dem Topic \code{/mad/car0/carinputs} erstellt werden. Hierzu wird die Methode \code{create\_publisher::<T>(topic,QOS\_Profil)?} der \code{node} Struktur aufgerufen. Die Methode fordert als zusätzlichen generischen Übergabeparameter \code{<T>} die autogenerierte Funktion, durch den in ros2\_rust vorhanden rosidle\_generator\_rs (vgl. Kapitel \ref{sdt:Libraries}), für das Topic \code{CarInputs}. Die Implementierung kann Abb. \ref{fig:carctrlrustnode_pub_create} entnommen werden.
+
+\begin{figure}[H] 
+	\centering
+	\begin{lstlisting}
+let publisher = node.create_publisher::<mbmadmsgs::msg::CarInputs>("mad/car0/carinputs", rclrs::QOS_PROFILE_DEFAULT)?;
+let mut msg_pub = mbmadmsgs::msg::CarInputs::default();\end{lstlisting}
+	\caption{Erstellung eines Publishers für das Topic \code{/mad/car0/carinputs}}
+	\label{fig:carctrlrustnode_pub_create}
+\end{figure}
+
+Zum Versenden der Nachricht \code{msg\_pub} muss die Methode \code{publish()} aufgerufen werden mit der Nachrichten-Variable selbst als referenzierter Übergabeparameter. Bei der Ausführung des Rust-Codes sind der erstellte \code{carctrlrustnode} als auch das erstellte Publisher Topic \code{/mad/car0/carinputs} über die \ac{ROS2} eigene Kommandozeilen-Funktion \code{rqt\_graph} ersichtlich, vgl. Abb. \ref{fig:mbmadcar_rust_pub}.
+
+\begin{figure}[H] 
+	\centering
+	\includegraphics[width=0.6\textwidth]{fig/Kap_3/mbmadcar_rust_pub_reworked.png}
+	\caption{\ac{ROS2} Node Grafik mit \code{carctrlrustnode} und Publisher Topic \code{mad/car0/carinputs}}
+	\label{fig:mbmadcar_rust_pub}
+\end{figure}
+
+Mit dem Kommandozeilen-Befehl \code{ros2 echo topic /mad/car0/carinputs} können die gesendeten Nachrichten auf dem Topic \code{carinputs} mitgemessen werden und erscheinen zyklisch wie in Abb. \ref{fig:carctrlrustnode_pub_echo} dargestellt.
+
+\begin{figure}[H] 
+	\centering
+	\begin{lstlisting}[language=bash]
+[...] ros2 topic echo /mad/car0/carinputs
+cpseq:
+  cpseq: []
+  cur_cpid: 0
+  health: false
+carid: 0
+opmode: 1
+cmd: 1
+pedals: 0.05976139381527901
+steering: 1.5
+\end{lstlisting}
+	\caption{Kommandofenster Auszug des mitgemessenen Publisher Topics \code{/mad/car0/carinputs}}
+	\label{fig:carctrlrustnode_pub_echo}
+\end{figure}
+
+Die vollständige Implementierung für den Publisher kann dem Anhang in Kapitel \ref{sec:carctrlrustnode_full_impl} entnommen werden.
+
+%############################
+%        Neues Kapitel
+%############################
+
+\section{Subscriber}
+\label{sec4:Sub}
+
+Für das Empfangen des Topics \code{/mad/locate/caroutputsext} kann analog zu Kapitel \ref{sec4:Pub} ein Subscriber mit der Methode \code{create\_subcription::<T,\_>(topic,QOS\_Profil, move |msg\_sub| {callback\_fnc})} erstellt werden. Für die Implementierung des Subscriber Topics war es erforderlich von dem allgemein gültigen \code{mad/locate/caroutputsext}, für eine beliebige Anzahl an Fahrzeugen, auf das Fahrzeug spezifische Topic \code{mad/car0/caroutputsext} auszuweichen. Hintergrund der Abweichung zur Aufgabenstellung ist die fehlende funktionale Reife in ros2\_rust. Das Topic \code{/mad/locate/caroutputsext} kann zwar empfangen werden, jedoch liefert das Abfragen der einzelnen Array-Elemente keinen Rückgabewert. Im Rahmen der vorliegenden Arbeit konnte dieser Sachverhalt nicht gründlicher untersucht werden. Demzufolge wurde mit dem Topic \code{/mad/car0/caroutputsext} weitergearbeitet aber das Empfangen von \code{/mad/locate/caroutputsext} beibehalten. Weiterhin wurde die \code{publish()} Methode aus Kapitel \ref{sec4:Pub} in den Callback des Subscribers versetzt, vgl. Abb. \ref{fig:carctrlrustnode_sub_create}.
+
+\begin{figure}[H] 
+	\centering
+	\begin{lstlisting}
+let subscription = node.create_subscription::<mbmadmsgs::msg::CarOutputsExt, _>(
+   "mad/car0/caroutputsext",
+   rclrs::QOS_PROFILE_DEFAULT, 
+   move |msg_sub: &mbmadmsgs::msg::CarOutputsExt| {  
+      // calculate publisher
+      msg_pub.carid = 0;
+      msg_pub.pedals = speedcontroller.step(vref, msg_sub.v);
+      msg_pub.steering = 1.5;
+      msg_pub.opmode = 1;
+      msg_pub.cmd = 1;
+      publisher.publish(&msg_pub);
+},
+)?;\end{lstlisting}
+	\caption{Erstellung eines Subscribers für das Topic \code{/mad/car0/caroutputsext}}
+	\label{fig:carctrlrustnode_sub_create}
+\end{figure}
+
+Die Ausführung und Aktualisierung des implementierten Nodes sowie dem Aufruf der Callback-Funktion des Subscribers erfolgt in einer \code{while \{...\}} Schleife durch die Funktion \code{spin\_once()}. Die zweite Übergabevariable neben der Node-Variable selbst ist ein Timeout-Variable in der Einheit ms. Durch den \code{sleep()} Befehl der Rust Standard Bibliothek wird die Ausführung des Main-Thread für 22 ms pausiert. Solange der Rückgabewert des Kontexts keinen Fehler beinhaltet \code{context.ok()?} wird die \code{while} Schleife ausgeführt.
+
+\begin{figure}[H] 
+	\centering
+	\begin{lstlisting}
+while context.ok()? {
+   rclrs::spin_once(&node, 5).ok();
+   thread::sleep(std::time::Duration::from_secs_f32(SAMPLINGTIME));
+}
+Ok(())\end{lstlisting}
+	\caption{Main Funktion für die Implementierung des \code{carctrlrustnode}}
+	\label{fig:carctrlrustnode_while}
+\end{figure}
+
+Die Ausführung des Rust-Codes aus Kapitel \ref{sec4:Pub} inklusiver der Erweiterung um den Subscriber liefert das Bild \ref{fig:mbmadcar_rust_pub_sub} bei der Auswertung mittels \code{rqt\_graph}. Es ist zu erkennen, dass die Topics \code{/mad/locate/caroutputsext} und \code{/mad/car0/caroutputsext} dem \code{carctrlrustnode} als Empfangsnachricht zugeteilt werden und das Topic \code{/mad/car0/carinputs} als Sendenachricht,
+
+\begin{figure}[H] 
+	\centering
+	\includegraphics[width=0.6\textwidth]{fig/Kap_3/mbmadacar_rust_pub_sub_reworked.png}
+	\caption{\ac{ROS2} Node Grafik mit \code{carctrlrustnode} sowie den Subscriber Topics \code{mad/car0/caroutputsext} und \code{mad/locate/caroutputsext} und dem Publisher Topic \code{/mad/car0/carinputs}}
+	\label{fig:mbmadcar_rust_pub_sub}
+\end{figure}
+
+Die vollständige Implementierung für den Subscriber kann dem Anhang in Kapitel \ref{sec:carctrlrustnode_full_impl} entnommen werden.
+
+%############################
+%        Neues Kapitel
+%############################
+
+\section{Geschwindigkeitsregler}
+\label{sec4:Regler}
+
+Der zu implementierende Geschwindigkeitsregler wurde aus \cite{UNPUB:MAD21} übernommen und als Rust Trait implementiert. Ein Rust Trait stellt ausführbare Features einer Struktur dar, ebenso hätten auch die Implementierung von Methoden für die Struktur funktioniert. Der Trait besitzt zwei implementierte Funktionen \code{new(ts: f32)} zum Initialisieren der Reglerparameter und Festlegen der Abtastzeit sowie \code{step()} zum Berechnen der Pedalwertvorgabe \code{u}, vgl. Abb. \ref{fig:carctrlrustnode_trait_controller}.
+
+\begin{figure}[H] 
+	\centering
+	\begin{lstlisting}
+pub trait SpeedController {
+   fn new(ts: f32) -> Self;
+   fn step(&mut self, vref:f32,v:f32) -> f32;
+}\end{lstlisting}
+	\caption{Rust Trait - Geschwindigkeitsregler}
+	\label{fig:carctrlrustnode_trait_controller}
+\end{figure}
+
+Die vollständige Implementierung des Geschwindigkeitsreglers kann dem Anhang in den Kapiteln \ref{sec:carctrlrustnode_full_impl} und \ref{sec:carctrlrustnode_controller} entnommen werden.
+
+%############################
+%        Neues Kapitel
+%############################
+
+\section{Verifikation \code{carctrlrustnode} mit MAD}
+\label{sec4:SiL}
+
+Für die Verifikation des implementierten \code{carctrlrustnode} wird ein zweiter Subscriber für das Topic \code{/mad/car0/maneuver} verwendet. Hierzu wurde die Implementierung aus einem existierenden Rust-Node \code{carctrlnode\_r2r} aus \cite{MISC:R2R} des \ac{MAD} Workspaces verwendet. Die Implementierung kann \ref{sec:carctrlrustnode_full_impl} entnommen werden. Für die Durchführung des Tests wurde der Start von \code{carctrlnode} in der Launch Datei auskommentiert. Parallel wurde hierbei über den Befehl \code{ros2 run mbmadcar\_rust carctrl\_rust\_node} der neu programmierte Rust-Node gestartet. Folgende Abbildung veranschaulicht die Kommunikation des implementierten \code{carctrlrustnode} mit der übrigen \ac{MAD} \ac{SiL} Umgebung.
+
+\begin{figure}[H] 
+	\centering
+	\includegraphics[width=1\textwidth]{fig/Kap_3/mbmadacar_rust_pub_sub_test_reworked.png}
+	\caption{\ac{ROS2} Node Grafik mit \code{carctrlrustnode} und der \ac{MAD} \ac{SiL} Umgebung}
+	\label{fig:mbmadcarrust_pub_sub_mad2}
+\end{figure}
+
+Durch Aufruf eines in \ac{MAD} vorhanden Python-Skripts kann dem implementierten \code{carctrlrustnode} eine  konkrete Geschwindigkeitsgabe über das Topic \code{/mad/car0/maneuver} kommuniziert werden. In der graphischen Ausgabe von \ac{MAD} ist zu erkennen, dass das Fahrzeug \code{car0} eine konstante Kreisfahrt durchführt, vgl. Abbildung \ref{fig:mbmadcarrust_vision}.
+
+\begin{figure}[H] 
+	\centering
+	\includegraphics[width=1\textwidth]{fig/Kap_3/MAD_mit_Rust_reworked.png}
+	\caption{Darstellung der konstanten Kreisfahrt von \code{car0}}
+	\label{fig:mbmadcarrust_vision}
+\end{figure}
+
+\newpage

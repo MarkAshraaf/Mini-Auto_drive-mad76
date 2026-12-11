@@ -1,0 +1,132 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%Anpassung des Planners in Simulink%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Anpassung des Planners in Simulink}\label{sec:AnpassungenSimulink}
+
+In diesem Kapitel werden die Anpassungen des Simulink-Modells dokumentiert, die nötig sind, um das Überholen von fahrenden Autos im \ac{MAD} zu ermöglichen. Dazu wird zunächst in Abschnitt \ref{sec:Zustandsautomaten} die Überarbeitung der Zustandsautomaten beschrieben, die notwendig sind, um das Überholmanöver sicher einleiten zu können. Weiter werden in Abschnitt \ref{sec:SimulinkP5P} Anpassungen zur Einbindung des \ac{P5P} in das Simulink-Modell aufgezeigt, die nach den Änderungen des Planers in Kapitel \ref{sec:WeiterentwicklungP5P} notwendig sind.
+\section{Überarbeitung der Zustandsautomaten}\label{sec:Zustandsautomaten}
+
+Nachdem das Überholmanöver mit fahrenden Hindernissen per \ac{P5P} in MATLAB funktionsfähig ist, soll der weiterentwickelte Planer in Simulink integriert werden. Die Planung des Überholmanövers in Simulink findet im Subsystem \texttt{Behavior and Path Planning} statt, welches zuvor im Projekt \citep{Hasanovic.2022} modelliert wurde. Dieses besteht hauptsächlich aus drei Teilen:
+\begin{itemize}
+	\item Überwachung der rechten Spur mit Stillstandserkennung
+	\item Zustandsautomat zur Manöversteuerung
+	\item Bahnplanung
+\end{itemize}
+
+
+Der Zustandsautomat zur Manöversteuerung ist verantwortlich für die Transition zwischen den einzelnen Manövertypen. Die unterschiedlichen Typen von Manövern sind in Tabelle \ref{tab:ManTypes} aufgelistet.
+
+\begin{table} [H]
+	\centering
+	\begin{tabular}{l|l}
+		Manövertyp                             & Beschreibung \\ \midrule
+		\texttt{ManeuverTypePathFollow}        & Manöver zum Folgen der Referenzbahnkurve             \\
+		\texttt{ManeuverTypePark}              & Manöver zur Aktivierung der Parkpositionsregegelung             \\
+		\texttt{ManeuverTypeLaneChange}        & Manöver zum Einleiten des Überholvorgangs             \\
+		\texttt{ManeuverTypeBreakupLaneChange} & Manöver zum Abbruch des Überholvorgangs
+	\end{tabular}
+	\caption{Beschreibung der \ac{MAD}-Manövertypen}
+	\label{tab:ManTypes}
+\end{table}
+
+Der bereits modellierte endliche Zustandsautomat (Abbildung \ref{fig:ManeuverFSM}) für die Regelung der Manöver muss im Wesentlichen nicht verändert werden, da alle implementierten Transitionen noch relevant sind.  
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.9\textwidth]{Abbildungen/ManeuverFSM}
+	\caption{Zustandsautomat zur Steuerung der Fahrmanöver}
+	\label{fig:ManeuverFSM}
+\end{figure}
+
+Der Zustand \texttt{Parking} ist für diese Arbeit nicht relevant und wird deshalb nicht weiter betrachtet. Für die Umsetzung des Überholmanövers sind die Transitionen zwischen \texttt{PathFollow}, \texttt{LaneChange} und \texttt{BreakUpLaneChange} wichtig. Die Bedingungen, um zwischen diesen Zuständen zu wechseln, basieren auf drei Variablen:
+\begin{itemize}
+	\item \texttt{switchOK}
+	\item \texttt{breakup}
+	\item \texttt{validTraj}
+\end{itemize}
+
+Durch Anpassung der Übergabe dieser Variablen kann also auch der Übergang in und aus dem Überholmanöver geändert werden. Die ersten beiden Variablen, \texttt{switchOK} und \texttt{breakup}, werden im Subsystem \texttt{right lane detection} definiert und an den Zustandsautomaten übergeben. Die Variable \texttt{validTraj} resultiert aus dem \ac{P5P} selbst und gibt an, ob eine valide Bahnkurve für das Überhol\hyp{}manöver gefunden wurde. Das bedeutet, um die Einleitung des Überholmanövers anzupassen, muss das Subsystem \texttt{right lane detection} angepasst werden. Dieses besteht aus zwei Teilen, zum einem einer MATLAB-Funktion \texttt{getLeadID} und zum andern dem Zustandsautomaten \texttt{standstill detection and lane localization}. Ersteres ist für die Erkennung eines Vorderfahrzeugs und der aktuellen Spur des Ego-Fahrzeugs zuständig, wogegen letzteres den Wert der Variablen für die Bedingungen der Manöverwechsel bestimmt.
+
+Der Zustandsautomat \texttt{standstill detection and lane localization} beinhaltet 3 Zustände, welche die zwei Variablen \texttt{switchOK} und \texttt{breakup}, die für den Manöverwechsel verantwortlich sind, beeinflussen. Die Zustände und ihr Einfluss auf die Variablen sind wie folgt:
+
+\begin{table} [H]
+	\centering
+	\begin{tabular}{l|l|l}
+		Zustand                               & Änderung der Variablen    & Beschreibung \\ \midrule
+		\multirow{2}{*}{\texttt{NoDetection}} & \texttt{switchOK = false} & \multirow{2}{6cm}{kein anderes Fahrzeug zum Überholen erkannt}             \\
+		                                      & \texttt{breakup = false}  &              \\ \hline
+		\texttt{Detected}                     & \texttt{switchOK = true}  & Fahrzeug zum Überholen erkannt             \\ \hline
+		\multirow{2}{*}{\texttt{Breakup}}     & \texttt{switchOK = false} & \multirow{2}{*}{Abbruch des Überholmanövers}             \\ 
+		                                      & \texttt{breakup = true}   & 
+	\end{tabular}
+	\caption{Beschreibung der Zustände des Zustandsautomaten \texttt{standstill detection and lane localization}}
+	\label{tab:FSMStates}
+\end{table}
+
+Die Transitionen zwischen den einzelnen Zuständen müssen aktualisiert werden. Die Erkennung eines Fahrzeugs für ein Überholmanöver ist anders, wenn sich dieses bewegt und nicht nur stillsteht. Dementsprechend überprüft die Transition zum Zustand \texttt{Detected}, ob das Vorderfahrzeug etwas langsamer als das Ego-Fahrzeug ist. Hierfür wird als maximale Geschwindigkeit des Vorderfahrzeugs $v_{max} = 75\% \cdot v_{ego}$ gewählt. Dadurch ist immer ein gewisser Geschwindigkeitsunterschied zwischen den Fahrzeugen vorhanden, sodass das Überholmanöver nicht zu lange dauert. Außerdem wird überprüft, ob sich überhaupt ein anderes Fahrzeug vor dem Ego-Fahrzeug befindet. Die Transition wieder zurück in den Zustand \texttt{NoDetection}, also das Ende des Überholmanövers, hat sich nicht verändert. Dafür darf sich das Ego-Fahrzeug nicht mehr auf der linken Überholspur befinden und kein Fahrzeug mehr vor sich haben. 
+
+Die Regelung des Abbruchs des Überholmanövers muss auch geändert werden. Beim Überholma\hyp{}növer stehender Fahrzeuge wird das Manöver sofort abgebrochen, sobald das Vorderfahrzeug los\hyp{}fährt. Da nun auch fahrende Autos überholt werden sollen, ist der entscheidende Faktor für den Abbruch die Geschwindigkeitsdifferenz, beziehungsweise das Verhältnis zwischen den Geschwindigkeiten. Das Überholmanöver muss nicht zwingend abgebrochen werden, sobald sich die Geschwindigkeit des foreign Car erhöht. Bis zu einer bestimmten Geschwindigkeit, solange noch ein gewisser Geschwindigkeitsunterschied vorhanden ist, kann das Manöver durch eine Neuplanung des zweiten Spurwechsels vollendet werden. Bei sehr starker Beschleunigung des foreign Cars kann das Manöver trotzdem fortgesetzt werden. Dies ist der Fall, da, ab einer bestimmten Geschwindigkeitsdifferenz zu Gunsten des foreign Car, genug Abstand zwischen den Autos entsteht, sodass ein zweiter Spurwechsel hinter das foreign Car möglich ist. In diesem Fall wird zwar das Vorderfahrzeug nicht erfolgreich überholt, aber das Ego-Fahrzeug muss nicht durch einen Abbruch des Überholmanövers auf der linken Überholspur stehen bleiben. In Fällen, in denen sich die beide Geschwindigkeiten während des Überholmanövers stark annähern, kann kein ausreichend großer Sicherheitsabstand zwischen den Fahrzeugen aufgebaut werden. Das bedeutet, dass kein sicherer zweiter Spurwechsel möglich ist und es zum Abbruch des Überholmanövers kommen soll. Dementsprechend ist die Bedingung für die Transition zum Zustand \texttt{Breakup}, dass die Geschwindigkeit des foreign Car innerhalb eines bestimmten Bereichs, im Bezug auf die maximale Geschwindigkeit des Ego-Fahrzeug, ist.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.9\textwidth]{Abbildungen/TransitionFSM}
+	\caption{Zustandsautomat \texttt{velocity observation and lane localization}}
+	\label{fig:TransitionFSM}
+\end{figure}
+
+Da der angepasste Zustandsautomat (Abbildung \ref{fig:TransitionFSM}) nicht mehr für die Erkennung des Stillstandes, sondern für die Beobachtung der Geschwindigkeiten zuständig ist, wird dieser zu \texttt{velocity observation and lane localization} umbenannt.
+
+\pagebreak
+\section{Einbindung des Poly5Planers}\label{sec:SimulinkP5P}
+
+Da die Änderungen des \ac{P5P} in Kapitel \ref{sec:WeiterentwicklungP5P} neue Input- und Outputvariablen mit sich bringen, muss auch die Einbindung des Planers in Simulink überarbeitet werden. Dies findet im Subsystem \texttt{Local Planner} statt, das für die Bahnplanung verantwortlich ist und sich im Subsystems \texttt{Behavior and Path Planning} befindet. Das Subsystem \texttt{Local Planner} besteht nur aus der MATLAB-Funktion \texttt{local\_plan()}, die für den Aufruf des \ac{P5P} verantwortlich ist.
+
+In der Funktion wird zunächst der \ac{P5P} durch die Klasse \texttt{Mbc.Poly5LaneChangePlanner()} initialisiert. Der Planer ist persistent definiert, sodass er nur einmalig initialisiert werden muss und vorherig geplante Bahnen beim nächsten Aufruf der Funktion gespeichert sind. Damit die Neuplanung des zweiten Spurwechsels möglich ist, muss definiert werden, wann diese Neuplanung durchgeführt werden soll. Dafür wird der Funktion die Variable \texttt{onLeftLane} als neuer Input übergeben, die aussagt, ob sich das Ego-Fahrzeug bereits auf der linken Überholspur befindet und folglich der erste Spurwechsel abgeschlossen wurde. Da die Funktion \texttt{planner.plan()} für das Planen des Überholmanövers unterschiedliche Inputs für einen einzelnen und zwei Spurwechsel benötigt, wird per If-Bedingung unterschieden, ob sich das Ego-Fahrzeug auf der linken Spur befindet und demnach nur ein Spurwechsel geplant werden soll. Dabei unterscheidet sich nicht nur die Variable \texttt{oneLaneChange}, sondern auch die IDs der Fahrbahnen:
+
+\begin{table} [H]
+	\centering
+	\begin{tabular}{l|l|l}
+		Inputvariable          & vollständiges Überholmanöver & einfacher Spurwechsel \\ \midrule
+		\texttt{laneid0}       & \texttt{uint8(0)}       & \texttt{uint8(1)}     \\
+		\texttt{laneide}       & \texttt{uint8(1)}       & \texttt{uint8(0)}     \\
+		\texttt{oneLaneChange} & \texttt{false} (kann freigelassen werden)          & \texttt{true}
+	\end{tabular}
+	\caption{Unterschiede der Inputs bei vollständigem Überholmanöver und einfachem Spurwechsel}
+	\label{tab:InputsOneLaneChange}
+\end{table}
+
+Außerdem muss, für die bessere Prädiktion des foreign Cars, dem \ac{P5P} die Dauer des aktuell geplanten Manövers vorgegeben werden. Da diese nicht im \ac{P5P} selbst gemessen werden kann, wird sie in Simulink bestimmt. Dafür wird die persistente Variable \texttt{maneuvertime} definiert, die die Zeit des aktuellen Überholmanövers misst. Dies geschieht durch einfaches Aufaddieren der sample time mit jedem Aufruf der Funktion \texttt{local\_plan()}. Durch die Ausgabe der Variablen \texttt{newPath} des \ac{P5P} kann die Zeit auf null gesetzt werden, sobald eine neue Bahn berechnet wurde. Die Variable \texttt{maneuvertime}, welche die genaue Dauer des aktuellen Manövers enthält, kann der Funktion \texttt{planner.plan()} übergeben werden, sodass eine genaue Prädiktion, wie in Abschnitt \ref{sec:prediction} beschrieben, stattfinden kann. 
+
+Im Algorithmus \ref{alg:local_plan} wird der Aufbau der Funktion \texttt{local\_plan()} mit den bisher beschriebenen Ände\hyp{}rungen gezeigt. Die Definition des eigentlichen Manövers, in Zeile 11 des Algorithmus, wird nicht genauer beschrieben, da es sich dabei nur um Zuweisungen von Variablen zu den Feldern des Structure array \texttt{maneuver} handelt und dieser bereits zuvor implementiert wird.
+
+\begin{algorithm}[h]
+	\caption{\texttt{local\_plan()}}\label{alg:local_plan}
+	\hspace*{\algorithmicindent} \textbf{Input} $carid, route, outputsext, maneuvertype, onLeftLane$\\
+	\hspace*{\algorithmicindent} \textbf{Output} $maneuver, validTraj$
+	\begin{algorithmic}[1]
+		\State $\textbf{persistent}\ planner$
+		\State $\textbf{persistent}\ maneuvertime$
+		\If{$isempty(planner)$}
+		\State $planner = \textbf{Mbc.Poly5LaneChangePlanner()}$ \Comment{Initialisierung des \ac{P5P}}
+		\EndIf
+		\Statex
+		\If{onLeftLane} \Comment{Wenn Auto auf linker Spur Planung: einfacher Spurwechsels}
+		\State $[points, coefs, valid, foreignPoses, newPath] = \textbf{planner.plan}(carid, outputsext, uint8(1),\linebreak uint8(0), single(5.2217), 2\cdot single(P\_p\_l), maneuvertime,oneLaneChange=true)$
+		\Else
+		\State $[points, coefs, valid, foreignPoses, newPath] = \textbf{planner.plan}(carid, outputsext, uint8(0),\linebreak uint8(1), single(5.2217), 2\cdot single(P\_p\_l), maneuvertime)$
+		\EndIf
+		\Statex
+		\State \textbf{define maneuver} based on planner outputs
+		\Statex
+		\If{newPath}
+		\State $maneuvertime = 0$
+		\EndIf
+		\If{valid} \Comment{Messung der Manöverdauer durch Addieren der sample time}
+		\State $maneuvertime = maneuvertime + P\_dt$
+		\EndIf
+	\end{algorithmic}
+\end{algorithm}
+
+\clearpage
+
+%\section{Sonstige Anpassungen}\label{sec:sonstigeAnpassungen}

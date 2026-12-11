@@ -1,0 +1,172 @@
+\chapter{Stand der Technik}
+
+In diesem Kapitel sollen theoretische Grundlagen vermittelt werden, die zum Verständnis der Arbeit erforderlich sind.
+
+\section{Partikelfilter}
+
+Der Partikelfilter gehört zur Familie der Bayes-Filter, genauer zu den nicht-parametri\-schen Bayes-Filtern. Bayes-Filter sind rekursive, stochastische Filter, die beispielsweise dazu verwendet werden, Zustände in einem dynamischen System zu schätzen, die nicht direkt messbar sind. Andere Beispiele für Bayes-Filter sind der Kalman-Filter und der Histogramm-Filter \cite{SebastianThrun.2005}. Im Partikelfilter beschreibt jedes Partikel einen hypothetischen Zustand des dynamischen Systems. Damit repräsentieren sie gleichzeitig auch die diskrete Wahrscheinlichkeitsverteilung mit einer endlichen Anzahl von Parametern. Je dichter ein Bereich mit Partikeln \glqq bevölkert\grqq{} ist, desto wahrscheinlicher ist es, dass einer dieser Partikel den \glqq wahren\grqq{} Zustand des Systems beschreibt. Dabei berücksichtigt der Partikelfilter Unsicherheiten in den Messungen, die beispielsweise durch Rauschen und Zustandsübergänge verursacht werden.
+Der Partikelfilter-Algorithmus unterteilt sich in drei Schritte:
+
+\begin{enumerate}
+\item \textbf{Sampling}
+
+Im Samplingschritt wird aus einem Partikelsatz $\mathbf{X}$ mit zuvor festgelegter Größe $M$ jedes Partikel $x_{t}^{[m]}$ basierend auf dem zuvor bestimmten Partikel $x_{t-1}^{[m]}$ berechnet. Der Index $m$ steht für die Nummer des Partikels im Partikelsatz.
+\item \textbf{Weighting}
+
+Bei der Gewichtung (Weighting) wird in einfachen Worten ausgedrückt, bestimmt, wie wahrscheinlich es ist, dass Partikel $m$ den \glqq wahren\grqq{} Zustand des Systems beschreibt. Das geschieht, indem die euklidische Distanz zwischen jedem geschätzten, messbaren Zustand und dem tatsächlich messbaren Zustand bestimmt wird und das Ganze noch mal von einer Wahrscheinlichkeitsverteilung ausgewertet wird. Das Ergebnis ist dann das Gewicht $w_{t}^{[m]}$.
+
+\item \textbf{Resampling}
+
+Der Resamplingschritt ist der bedeutendste Schritt im Algorithmus. Er dient dazu, die Partikel mit den kleinsten Gewichten in der Wahrscheinlichkeit zurückzudrängen und dadurch die Partikel mit den größten Gewichten hervorzuheben. In dieser Arbeit wird das \glqq low-variance-resampling\grqq{} verwendet. Dabei werden die Gewichte mit den größten Varianzen in der Wahrscheinlichkeitsverteilung in den Hintergrund gedrängt. Bei einer Normalverteilung würde die \glqq Gauss-Glocke\grqq{} beispielsweise schmaler werden.
+
+\end{enumerate}
+
+Bayes-Filter und der Partikelfilter sind ein großes Themengebiet. Die vollständige Erklärung und Herleitung der Algorithmen würden den Rahmen dieser Arbeit sprengen. Aus diesen Gründen wird für detailliertere Informationen und mathematische Herleitungen auf die Literatur verwiesen \cite{SebastianThrun.2005,ChristieTrifelleDjeukweKwuite.17.05.2020,AnjaDierolf.27.09.2023,TianchengLi.06.04.2015}. 
+
+\section{OpenCL}
+
+In der Softwareentwicklung wird vermehrt ein Augenmerk auf Parallelisierung gelegt, um die Performance der ausgeführten Applikationen zu erhöhen. Gerade im Kontext des autonomen Fahrens spielt Performance und Timing eine enorm große Rolle, beispielsweise bei der Anwendung KI-basierter Perception-Algorithmen. Alternative Plattformen für die Platzierung solcher Algorithmen neben Multi-Core-CPUs sind GPUs und FPGAs. Problematisch kann es werden, wenn es um die Programmierung dieser Plattformen geht - gerade bei GPUs -, weil die meisten Programmiermodelle plattform-, hersteller- und hardwarespezifisch ausgelegt sind. Und genau in diesem Moment kommt \textit{OpenCL} ins Spiel. OpenCL (engl. \textit{Open Computing Language}) ist ein offener Programmierstandard zur Implementierung von Software auf unterschiedlichsten Plattformen, seien es CPUs, GPUs, FPGAs, DSPs oder andere. Damit ist es Entwicklern theoretisch möglich, Code, den diese für Multi-Core-CPUs implementiert haben, ohne Änderungen auf GPUs zu portieren. Besonders an OpenCL ist, dass zur Implementierung der parallelen Anteile der C99-Standard mit einigen Extras, die die parallele Programmierung erleichtern, verwendet wird. OpenCL-Code kann sowohl in C (C99), als auch in C++ (C++17) implementiert werden. Allerdings wird C++ erst seit der neusten Version OpenCL 3.0 unterstützt.
+
+\begin{figure}[h]
+\begin{center}
+	\includegraphics[scale=0.65]{images/opencl_architecture.png} 
+	\caption{OpenCL-Architektur \cite{KhronosOpenCLWorkingGroup.2008}}
+	\label{fig:openl_architecture}
+\end{center}
+\end{figure}
+
+Im Folgenden soll die OpenCL-Architektur veranschaulicht werden und anschließend noch in ein paar Worten auf das Speicher- und das Programmiermodell eingegangen werden. Wichtig zu erwähnen ist, dass in dieser Arbeit der OpenCL 1.2  Standard verwendet wird, da dieser von einem Großteil der Hardware unterstützt wird, während die neusten OpenCL-Versionen nicht von allen Herstellern (z.B. AMD/Xilinx, NVIDIA) unterstützt werden. Für umfangreichere Beschreibungen wird auf die OpenCL 1.2 Dokumentation verwiesen \cite{KhronosOpenCLWorkingGroup.2008}. Alle hier genannten Aspekte sind der Dokumentation entnommen worden.\\
+
+Abbildung \ref{fig:openl_architecture} stellt die sogenannte \textit{OpenCL Platform} dar. Jede Plattform besteht aus einem \textit{Host} und einem oder mehreren \textit{Compute Devices}. Der Host ist immer eine CPU. Die Compute Devices müssen nicht zwingend die identische Prozessorarchitektur besitzen. Es ist beispielsweise beim Vorhandensein von drei Compute Devices möglich, dass einer von ihnen eine CPU, der zweite eine GPU und der letzte ein FPGA ist. Deswegen spricht man bei OpenCL auch von einer \textit{heterogenen Plattform}. Die Compute Devices sind unterteilt in ein oder mehrere \textit{Compute Units} (CU), die wiederum in \textit{Processing Elements} (PE) unterteilt sind. Die Berechnungen auf dem Device finden in den PEs statt. Die OpenCL-Applikation läuft auf dem Host, während die parallelen Anteile auf den Devices laufen. Die OpenCL-Applikation kann mithilfe von APIs Befehle zur Ausführung der Berechnungen auf den Devices geben. Die parallelen Anteile werden als sogenannte \textit{Kernel} implementiert, während die Applikation auf dem Host auch als \textit{host program} bezeichnet wird. Das Hostprogramm verwaltet alle Kernel und ihre Ausführung.
+
+\begin{figure}[h]
+\begin{center}
+	\includegraphics[scale=1.0]{images/memory_model.png} 
+	\caption{OpenCL-Speichermodell \cite{KhronosOpenCLWorkingGroup.2008}}
+	\label{fig:opencl_memory_model}
+\end{center}
+\end{figure}
+
+Abbildung \ref{fig:opencl_memory_model} zeigt das OpenCL-Speichermodell. Im Großen und Ganzen gibt es vier Speicherbereiche: \textit{Global Memory}, \textit{Constant Memory}, \textit{Local Memory} und \textit{Private Memory}. Wie dem Schaubild zu entnehmen ist, sind bestimmte Speicherbereiche nur begrenzt erreichbar. Der Global Memory ist zum Beispiel für alle CUs und PEs erreichbar, besitzt aber auch gleichzeitig die größte Latenz im Vergleich zu den anderen Speicherbereichen. Der Constant Memory ist ähnlich wie der Global Memory, jedoch kann nur von ihm gelesen werden und nicht in ihn geschrieben werden. Der Local Memory ist nur von der jeweiligen CU aus erreichbar. Somit können CUs nicht von den Local Memorys anderer CUs lesen oder in sie schreiben. Jedes PE ist zusätzlich in der Lage einen eigenen Speicher, nämlich den Private Memory, zu besitzen. Dieser ist nur vom jeweiligen PE aus zugänglich. Die Tabelle in Abbildung \ref{fig:memory_model_tabel} fasst zusätzlich alle Speicherzugriffsmöglichkeiten von Host und Kernel aus zusammen.
+
+\begin{figure}[h]
+\begin{center}
+	\includegraphics[scale=0.9]{images/memory_model_table.png} 
+	\caption{Speicherzugriff aus der Sicht von Host und Kernel \cite{KhronosOpenCLWorkingGroup.2008}}
+	\label{fig:memory_model_tabel}
+\end{center}
+\end{figure}
+
+Die Optimierung der Speicherzugriffe durch die Nutzung verschiedener Speicherarten in OpenCL kann die Performance des Kernelcodes erheblich beeinflussen. \\
+
+Zuletzt gibt es noch zwei verschiedene Programmiermodelle, die in OpenCL verwendet werden. Wichtig ist an dieser Stelle anzumerken, dass diese Programmiermodelle nicht OpenCL-spezifisch sind, sondern allgemein in der parallelen Programmierung verwendet werden. Ersteres ist das \textit{Data Parallel Programming Model}, bei dem sozusagen die Rechenoperationen an allen Daten parallel ausgeführt werden. Beim Partikelfilter würden hier beispielsweise alle Partikel und alle Gewichte parallel berechnet werden. Letzteres ist das \textit{Task Parallel Programming Model}. Hier werden alle Aufgaben parallelisiert, wie beispielsweise Rechenoperationen und Speicherzugriffe \cite{KhronosOpenCLWorkingGroup.2008}. \\
+
+Um OpenCL für die Plattform der Wahl nutzen zu können. müssen zuvor hardwarespezifische Treiber installiert werden. Diese werden von den Hardwareherstellern entwickelt und bereitgestellt. Eine Anleitung zur Installation von OpenCL-Treibern für Intel CPUs auf Linux-Systemen findet sich im MAD-Repo unter \texttt{/mad2/doc/HOWTOS/howto\_\-opencl\_cpu.txt}.
+
+\newpage
+
+\section{Normalverteilte Pseudozufallszahlen}
+
+Das stochastische Fahrdynamikmodell, dass zur Lokalisierung der Fahrzeuge in MAD verwendet wird, benötigt normalverteilte Zufallszahlen als Eingangssignale \cite{ChristieTrifelleDjeukweKwuite.17.05.2020,Prof.Dr.Ing.FrankTrankle.30.01.2023}. Ein großer Nachteil von OpenCL ist, dass OpenCL keine hardwareunabhängigen Pseudozufallsgeneratoren anbietet. Zwar gibt es die Intel Math Kernel Library (Intel MKL), die sogar Zufallsgeneratoren implementiert hat, jedoch sind die Funktionen nur auf Intel-CPUs und GPUs ausführbar. Da der Partikelfilter schlussendlich auf einem FPGA laufen soll, kann der Zufallsgenerator der Intel MKL nicht verwendet werden. Aus diesem Grund wurde der Zufallsgenerator händisch implementiert. 
+
+\subsection{Mersenne-Twister-Algorithmus}
+
+Der verwendete Zufallsgenerator ist der sogenannte Mersenne-Twister-Generator. Der Mersenne-Twister-Generator ist einer der besten Pseudozufallsgeneratoren für gleichverteilte Zufallszahlen, unter anderem auch weil er im Vergleich zu anderen Zufallsgeneratoren eine enorm große Periode besitzt ($2^{19937}$). Eine weitere Besonderheit des Mersenne-Twister-Algorithmus ist, dass er nicht in jedem Zeitschritt eine neue Zufallszahl generiert, sondern in gleichmäßigen Zeitabständen einen sogenannten \textit{state} von 624 Zufallszahlen generiert. Nach der Generierung des States wird jedes mal, wenn eine Zufallszahl benötigt wird, aus dem State der Reihenfolge nach eine der zuvor generierten Zufallszahlen gezogen. Erst wenn alle Zufallszahlen aus dem State \glqq aufgebraucht\grqq{} wurden, generiert der Algorithmus neue Zahlen. Die Zufallszahlen haben eine 32-bit Auflösung. Für die mathematische Herleitung und den Pseudocode des Algorithmus wird auf die Literatur verwiesen \cite{XiangTian.2009}.
+
+%\begin{figure}[h]
+%\begin{center}
+%	\includegraphics[scale=1.0]{images/mt_pseudo_code.png} 
+%	\caption{Pseudocode Mersenne-Twister-Algorithmus}
+%	\label{fig:mersenne-twister}
+%\end{center}
+%\end{figure}
+
+\subsection{Box-Muller-Transformation}
+
+Der Mersenne-Twister-Algorithmus erzeugt gleichverteilte Zufallszahlen. Das stochastische MAD-Fahrdynamikmodell benötigt jedoch normalverteilte Zufallszahlen mit einer vorgegebenen Standardabweichung und Mittelwert gleich null \cite{Prof.Dr.Ing.FrankTrankle.30.01.2023}. Zur Transformation gleichverteilter Zufallszahlen in standardnormalverteilte Zufallszahlen dient die \textit{Box-Muller-Transformation}. \\
+
+Die Idee hinter der Box-Muller-Transformation ist, aus einem Zahlenpaar $(u_{1}, u_{2})$ ein anderes Zahlenpaar $(z_{1}, z_{2})$ zu generieren, das in Polarkoordinaten repräsentiert wird. Um dieses Kapitel kurz zu halten, wird hier nicht näher auf die Herleitung eingegangen, sondern nur die Formel für die Berechnung des Zahlenpaars $(z_{1}, z_{2})$ aus $(u_{1}, u_{2})$ angegeben. Eine detailliertere Erklärung und Herleitung findet sich in \cite{Scott.2011}. Die Formeln zur Generierung des Zahlenpaars $(z_{1}, z_{2})$ lauten:
+
+\begin{align}
+    z_{1} = \sqrt{-2\log(u_{2})}\cos(2 \pi u_{1}) \\
+    z_{2} = \sqrt{-2\log(u_{2})}\sin(2 \pi u_{1})
+\end{align}
+
+Es gilt zu beachten, dass es sich bei dieser Normalverteilung, um eine Standardnormalverteilung handelt, also $N(0,1)$. Um eine beliebige Normalverteilung zu schaffen, kann man den \textit{Verschiebungssatz der Stochastik} anwenden. Man multipliziert die gewonnene Zufallszahl mit der gewünschten Standardabweichung und addiert zusätzlich den gewünschten Mittelwert dazu. Es ergibt sich dann:
+
+\begin{align}
+    z_{neu} = \mu + z_{alt} \cdot \sigma
+\end{align}
+
+mit $z_{alt} = z_{1}$  bzw. $z_{alt} = z_{2}$. \\
+ 
+Implementiert man diese Algorithmen, kann man die gewonnenen Zufallszahlen als Eingangssignale des stochastischen Fahrdynamikmodells für MAD nutzen.
+
+\newpage
+
+\section{High-Level-Synthese}
+
+Die Programmierung von FPGAs oder programmierbarer Logik (PL) im Allgemeinen gestaltet sich ganz anders als die \glqq herkömmliche\grqq{} Softwareentwicklung auf CPUs. FPGAs werden normalerweise in \textit{Hardwarebeschreibungssprachen} wie VHDL und Verilog programmiert. Das kann sich bei großen und komplexen Algorithmen, wie zum Beispiel in diesem Fall der Partikelfilter, aufwändig gestalten, weswegen FPGA-Entwickler meistens Experten sind, die sich ausschließlich mit der FPGA-Entwicklung beschäftigen. \\
+
+Durch Einführung der High-Level-Synthese (HLS) ist es möglich, Code für den FPGA in C/C++ zu entwickeln. Das HLS-Tool übersetzt den C/C++-Code anschließend in RTL-Code und synthetisiert den Bitstream, der in die PL geladen werden kann, um den FPGA zu programmieren. Ein bekanntes HLS-Tool, dass auch für diese Arbeit verwendet wird, ist Vitis-HLS. Vitis-HLS wurde von Xilinx, einem der größten FPGA-Hersteller weltweit, enwickelt und gehört zur \textit{Vitis Unified Software Platform}. Dadurch wird die FPGA-Entwicklung für Softwareentwickler um einiges zugänglicher. Gerade im Kontext des autonomen Fahrens, wo viele Applikationen durch Parallelisierung beschleunigt werden müssen, um strengen Echtzeitanforderungen gerecht werden zu können, kommt diese Technologie scheinbar wie ein Segen auf die Entwickler. Abbildung \ref{fig:vitis_flow} zeigt die Zusammenhänge bei der Implementierung von Vitis-HLS-Projekten. Für diese Arbeit sind nur die grauen und die grünen Blöcke, sowie der rote und der blaue Block von Interesse. Der orangene Block (AI Engine Component) spielt keine Rolle für diese Arbeit, da hier nicht die AI Engine von Vitis verwendet wird. Für Informationen zur AI Engine soll auf die Vitis Dokumentation zurückgegriffen werden \cite{AMDXilinx.2023}. \\
+
+Der rote Block (Application Component) beinhaltet die Teile der Applikation, die auf dem Host (also der CPU) ausgeführt werden. Zusätzlich zum Sourcecode kommt noch die Cross-Compiler-Toolchain hinzu. Die grünen Blöcke (RTL Kernel und HLS Component) beinhalten den Kernelcode und die Hardwareplattform, also die Hardwarebeschreibung des Targets auf dem die Applikation ausgeführt werden soll. Der Vitis-Compiler (v++) übersetzt den HLS-Code zuerst in RTL-Code und anschließend in ein HLS-Binärformat (.xo). Alternativ können Kernels auch direkt in RTL-Code geschrieben werden (siehe RTL-Kernel). Bevor die Kernel synthetisiert werden, ist es möglich diese in Software zu emulieren. Dazu wird von Vitis das Tool QEMU verwendet \cite{AMDXilinx.2023b}.
+
+\begin{figure}
+\begin{center}
+	\includegraphics[scale=1.0]{images/vitis_tool_flow.png} 
+	\caption{Vitis Development Flow \cite{AMDXilinx.2023b}}
+	\label{fig:vitis_flow}
+\end{center}
+\end{figure}
+
+Es wird dringend empfohlen vor der Hardwaresynthese die Logik des implementierten Codes in Software zu prüfen, vor allem weil in diesem Stadium der Entwicklung das Debuggen der Kernel noch möglich ist. \\
+
+Sollte die Applikation in der Softwareemulation korrekt funktionieren, kann die Analyse der Anwendung in der Hardwareemulation erfolgen. Hier werden die Kernel tatsächlich in Hardware synthetisiert, jedoch zur Ausführung nicht in die physikalische PL geladen. QEMU emuliert stattdessen zusätzlich zum ARM-Prozessor auch die PL und führt die synthetisierten Anteile auf dieser aus. In diesem Stadium können die Kernel weiterhin gedebuggt werden und Bottlenecks identifiziert werden. Dadurch können die Kernel und die Applikation im Allgemeinen vor der finalen Platzierung auf dem Target optimiert werden. Sollte auch dieser Schritt erfolgreich sein, können die Kernel für die physikalische PL synthetisiert und auch in diese geladen werden. Die beschleunigte Applikation ist somit implementiert und erfolgreich auf der Hardware platziert worden. Für manche Plattformen liefert AMD/Xilinx sogenannte Debug-IP-Cores, die es ermöglichen, die Kernel auch während der Ausführung in der physikalischen PL zu debuggen und zu tracen \cite{AMDXilinx.2023b}.\\
+
+Die für dieses Projekt verwendete Version von Vitis ist Vitis 2022.1.
+
+\section{Kria KR260 Robotics Starter Kit}
+
+\begin{figure}[h]
+\begin{center}
+	\includegraphics[scale=1.0]{images/kria.png} 
+	\caption{Kria KR260 Robotics Starter Kit \cite{AMDXilinx.2022}}
+	\label{fig:kria}
+\end{center}
+\end{figure}
+
+Die für dieses Projekt verwendete Hardware ist das Kria KR260 Robotics Starter Kit. Es gehört zur Familie der Kria SOMs und wurde als Low-Cost-Lösung für Robotiker und Entwickler in der Industrie entwickelt. Sie sollen ohne Erfahrung in der FPGA-Entwicklung ihre Algorithmen auf diesem Board platzieren und beschleunigen können. Ein großer Vorteil des KR260-Boards ist, dass es von Haus aus ROS2 und Ubuntu unterstützt. Die Entwickler von AMD/Xilinx haben eine Ubuntu 22.04 Distribution für das KR260 entwickelt, um den Embedded-Softwareentwicklern die Arbeit so leicht wie nur möglich zu gestalten. \\
+
+Das Herzstück des Boards ist der SoC (System-on-Chip). Der verbaute Chip ist der \textit{Zynq Ultrascale+ MPSoC EV}. In Abbildung \ref{fig:zynq} lässt sich der Aufbau des SoCs in Form eines Blockdiagramms erkennen.
+
+\begin{figure}[h]
+\begin{center}
+	\includegraphics[scale=0.5]{images/zynq.png} 
+	\caption{Zynq Ultrascale+ MPSoC EV Blockdiagramm \cite{AMDXilinx.}}
+	\label{fig:zynq}
+\end{center}
+\end{figure}
+
+Der SoC unterteilt sich in PS (Processing System) und PL. Die PS unterteilt sich wiederum in einen Dual-Core ARM-Cortex-A53 Prozessor (Application Processing Unit, APU), einen Dual-Core ARM-Cortex-R5 Prozessor (Real-Time Processing Unit, RPU), eine ARM-Mali GPU (Graphics Processing Unit, GPU) und zusätzliche Peripherie wie externen Speicher, Schnittstellentreiberhardware und weitere. Die PL besteht aus klassischen FPGA-Komponenten wie Block-RAM, Ultra-RAM, DSPs und LUTs. Näheres zu den FPGA-Komponenten im Allgemeinen lässt sich in der entsprechenden Literatur nachlesen \cite{Gehrke.2017}. Zusätzlich dazu besitzt er noch GPIOs und weitere Anschlüsse um mit der externen Welt zu kommunizieren. Detaillierte Informationen lassen sich im Reference Manual und im Datenblatt des SoCs finden \cite{AMDXilinx.2023c,AMDXilinx.2023d}. \\
+
+Eine Anleitung zur Inbetriebname des Kria KR260 Robotics Starter Kits samt MAD Installation und Inbetriebnahme findet sich im MAD2-Repo unter \texttt{/mad2/doc/HOWTOS/\-howto\_kria.docx}.
+
+\newpage
+
+\section{Kria Robotics Stack}
+
+Alle Softwarefunktionen in MAD laufen als ROS2-Knoten. So soll auch der Object-Tracking-Algorithmus als ROS2-Knoten implementiert werden. Um FPGA-beschleunigte ROS2-Applikationen zu entwickeln und zu bauen, wurde von der \textit{ROS2 Hardware Acceleration Working Group} (ROS2 HAWG) und AMD/Xilinx gemeinsam der \textit{Kria Robotics Stack} (KRS) entwickelt. KRS ist ein Superset von ROS2 und unterstützt derzeit in der 1.0 Releaseversion die Distribution ROS2 Humble \cite{OpenRobotics.2022}. Der Kria Robotics Stack erweitert den ROS2 Softwarestack um Module, die zur Synthese der HLS-Kernel benötigt werden.
+
+\begin{figure}[h]
+\begin{center}
+	\includegraphics[scale=0.5]{images/krs.png} 
+	\caption{Kria Robotics Stack \cite{AMDXilinx.04.08.2023}}
+	\label{fig:krs}
+\end{center}
+\end{figure}
+
+So wird die Buildumgebung \texttt{ament} erweitert (siehe \glqq ament\_vitis\grqq{} und \glqq ament\_accelera\-tion\grqq{} in Bild \ref{fig:krs}), sodass die Vitis Unified Software Platform vollständig unterstützt wird. Das ROS2-Buildtool \texttt{colcon} wird um entsprechende Funktionen, wie zum Beispiel das Starten der SW/HW-Emulation eines HLS-ROS2-Knotens erweitert. Ein großer Vorteil des KRS ist, dass Softwareentwickler, die bereits Erfahrung mit ROS2 besitzen, ihren gewöhnten Workflow fortsetzen können und sich zum Beispiel nicht mit neuen Entwicklungsumgebungen auseinandersetzen müssen. Zusätzlich zu den Erweiterungen liefert der Kria Robotics Stack auch einige Beispielimplementierungen von FPGA-beschleunigten ROS2-Knoten. Details zum Kria Robotics Stack finden sich auf der offiziellen Github-Dokumentationseite und im veröffentlichten Whitepaper der ROS2 HAWG \cite{AMDXilinx.04.08.2023,VictorMayoralVilches.2021}. \\
+
+Eine Anleitung zur Installation der Vitis Unified Software Platform samt Kria Robotics Stack und eine Step-by-Step Erklärung, wie beschleunigte ROS2-Applikationen programmiert und auf dem Target platziert und ausgeführt werden, findet sich unter \texttt{/mad2/doc/HOWTOS/howto\_ros\_acceleration.docx}.
+

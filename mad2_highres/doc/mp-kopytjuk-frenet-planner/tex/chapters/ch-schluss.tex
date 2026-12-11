@@ -1,0 +1,24 @@
+\chapter{Ausblick}
+\label{chap:ausblick}
+
+Nach der initialen Implementierung lassen sich einige Elemente des Gesamtsystems noch weiter optimieren. An dieser Stelle eine kleine Übersicht über die Themen:
+
+\begin{description}
+\item[Eingangsschnittstelle Regler in Simulink] Anpassen der Simulink Eingagnsschnittstelle des Fahrdynamikreglers um Spline und Maneuver in einem Bus-Signal zusammenzufassen.
+\item[Eingangsschnittstelle Planner in Simulink] Aktuell erhält der Planner die Route in Simulink als ein SPLINE Objekt. Das führt dazu, dass im Planner der Spline gesampelt werden muss um dem trajectoryOptimalFrenet den refPath als eine Matrix von Punkten im kartesischen Raum zu übergeben. Eine Vereinfachung wäre, auf das Spline zu verzichten und lediglich eine Reihe an Referenzpunkten zu übergeben.
+\item[Berücksichtigen der Rechenzeit der Planung] Im Abs. \ref{ssec:ros2-bewertung} wurde das Problem der relativ langen Rechenzeit $T_{calc}$ des Planners angesprochen. Dies sollte bei der Planung berücksichtigt werden. Eine mögliche Lösung wäre, für den initialen Zustand  \lstinline[language=MATLAB]!initFrenetState! die voraussichtl. Fahrzeugpose in $t+T_{calc}$ vorzugeben. Damit würde der Fahrdynamikregler den lokale Pfad synchron zu der aktuellen Position des Ego-Fahrzeugs erhalten.
+\item[Dynamische Hindernisse] In dieser Arbeit wurde der Planner mit statischen Hindernissen modelliert und integriert. Für das Planen im Straßenverkehr muss das MAD-System in Simulink und ROS mit einer dynamischen Occupancy Grid berechnung erweitert werden. Dazu müssen in Simulink weitere Verkehrsteilnehmer simuliert werden und Occupancy-Grid im Code variabel befüllt werden.
+\end{description}
+
+\chapter{Zusammenfassung}
+\label{chap:zusammenfassung}
+
+Im Rahmen dieser Projektarbeit wurde der Frenet-Planner analysiert und in Simulink bzw. ROS2-Simulationsmodell integriert. Das Ziel des Planners ist möglichst ruckfreie Trajektorien zu generieren, die für Menschen als komfortabel empfunden werden.
+
+Die neue Planner Komponente erhält als Eingang die globale Route und das Occupancy-Grid der Umgebung. Der Output ist daraus eine Soll-Trajektorie, die in Form eines Pfades (als Spline) an den Fahrdynamikregler übergeben wird.
+
+Um dem Leser die Interna des Algorithmus transparent zu machen, wurden die grundlegenden theoretischen Überlegungen für die Frenet-basierte Planung vorgestellt. Das Verständnis der MATLAB-Implementierung war erforderlich um einen Interpolationsparameter für die Klothoid Erzeugung im MATLAB Quellcode zu identifizieren und spezifisch für MAD-Usecase anzupassen (siehe Abschnitt \ref{ssec:matlab-intern-implementation}).
+
+Im Rahmen der Arbeit wurde die Performance des Planners sowohl qualitativ bewertet. Dabei gab es zwischen Simulink und ROS2 starke Unterschiede. In Simulink war der Planner in der Lage zeitlich konsistente Trajektorien zu generieren. In ROS2 allerdings ist die Performance des Planners nach dem Abschluss der Arbeit nicht zufriedenstellend, da der Fahrdynamikregler im Fahrbetrieb zwischen unterschiedlich verlaufenden Pfaden springen muss. Dieser Effekt resultiert aus der Parallelität der Node-Prozesse (Regler wartet nicht auf die neueste Trajektorie des Planners) und der relativ langen Rechenzeit des Planner-Nodes zustande (das Fahrzeug ist meist zu weit dem vorher geplanten Pfad gefolgt). Dieses Phänomen ist für ``schlangenähnliche'' Bewegungen des Fahrzeugs verantwortlich.
+
+Im Ausblick wurden schließlich Themen aufgeführt, die neben der funktionalen Güte bei der Integration des Planners aufgefallen sind und potentiell verbessert werden können um die Rechenzeit und die Architektur zu optimieren.

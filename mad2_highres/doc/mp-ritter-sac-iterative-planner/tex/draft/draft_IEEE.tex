@@ -1,0 +1,609 @@
+\documentclass[conference]{IEEEtran}
+%\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+%Template version as of 6/27/2024
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{bm}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Soft Actor-Critic-Agents for Prediction-Based Planning in Competitive Autonomous Racing
+    %{\footnotesize \textsuperscript{*}Note: Sub-titles are not captured for https://ieeexplore.ieee.org  and
+    %should not be used}
+    %\thanks{Identify applicable funding agency here. If none, delete this.}
+}
+
+\author{\IEEEauthorblockN{1\textsuperscript{st} Mattis Tom Ritter}
+    \IEEEauthorblockA{\textit{Faculty of Engineering} \\
+        \textit{Heilbronn University}\\
+        Heilbronn, Germany \\
+        mritter@stud.hs-heilbronn.de}
+    \and
+    \IEEEauthorblockN{2\textsuperscript{nd} Marco Wagner}
+    \IEEEauthorblockA{\textit{Faculty of Engineering} \\
+        \textit{Heilbronn University}\\
+        Heilbronn, Germany \\
+        marco.wagner@hs-heilbronn.de}
+    \and
+    \IEEEauthorblockN{3\textsuperscript{rd} Frank Tränkle}
+    \IEEEauthorblockA{\textit{Faculty of Engineering} \\
+        \textit{Heilbronn University}\\
+        Heilbronn, Germany \\
+        frank.traenkle@hs-heilbronn.de}
+}
+
+\maketitle
+
+%===============================================================================================
+% Abstract
+%===============================================================================================
+\begin{abstract}
+    This paper presents a novel learning-based approach to autonomous racing in multi-agent scenarios using a small-scale experimental setup. A Soft Actor-Critic agent is trained specifically for overtaking maneuvers in the presence of dynamic opponents. Unlike existing work that embeds Reinforcement Learning directly into the control loop, our method decouples learning and planning by integrating the pre-trained agent into a local planner. The planner uses the agent's policy to iteratively generate maneuvers,
+    which are then passed to a motion controller for execution. This architecture enables the agent to anticipate and react to opponent behavior without requiring end-to-end control. The approach is validated in a simulation environment and on MAD76 cars - 1:76 scale radio-controlled cars with realistic driving behavior, demonstrating its effectiveness in performing safe overtaking maneuvers against up to three opponents. 98.74\% of the overtaking maneuvers are crash free.
+\end{abstract}
+
+\begin{IEEEkeywords}
+    Reinforcement Learning, Soft Actor-Critic, Overtaking, Autonomous Racing.
+\end{IEEEkeywords}
+
+%===============================================================================================
+% Introduction
+%===============================================================================================
+\section{Introduction}
+Autonomous racing presents an extreme yet structured environment that serves as a benchmark for developing high-performance planning and control strategies. In contrast to traditional autonomous driving, racing scenarios demand aggressive maneuvers near the physical limits of vehicle dynamics, split-second decision-making, and interaction with opponents in real time. As such, autonomous racing has become a proving ground for testing advanced motion planning and control techniques that must balance speed, safety, and robustness \cite{betz_survey}.
+
+A central challenge in autonomous racing lies in the ability to plan and execute trajectories that maximize progress while reacting to dynamic environments, including the presence of competing vehicles. Traditional control frameworks, such as Model Predictive Control (MPC) \cite{raji_motioncontrol, costa_mpc, he_autonomous}, have shown success in handling vehicle constraints and generating optimal trajectories. However, their performance degrades in multi-agent scenarios without explicit opponent modeling or interactive planning capabilities \cite{betz_tum}.
+
+Recent work has explored learning-based alternatives, mainly (Deep) Reinforcement Learning (RL). While these methods show promise in adapting to complex situations, they often lack safety measures and struggle with real-time decision-making \cite{hussain_dl_review}. Furthermore, most current approaches focus on single-agent racing and do not model the interactions with other vehicles, which is crucial for overtaking maneuvers \cite{karle_prediction}.
+
+In this paper, we propose an RL-based iterative planner that combines trajectory prediction and planning in a multi-agent racing environment. The planner uses a pre-trained Soft-Actor-Critic (SAC) \cite{haarnoja_sac} agent to generate overtaking maneuvers by vehicle dynamics simulation of both the ego vehicle and foreign vehicles, which are then executed by a classical motion controller. This approach allows for real-time trajectory generation while considering the actions of other agents, enabling safe and efficient overtaking maneuvers.
+
+The contributions of this paper are as follows:
+\begin{itemize}
+    \item A RL-based iterative planner that integrates trajectory prediction and planning in a multi-agent racing environment.
+    \item Deadtime compensation for the system.
+    \item Validation of the planner in a simulation environment \textit{and small-scale experimental setup}, demonstrating its ability to perform overtaking maneuvers against multiple foreign vehicles.
+\end{itemize}
+
+\begin{figure}[t!]
+    \centering
+    \includegraphics[width=0.45\textwidth]{figures/top_level.pdf}
+    \caption{Overview of the iterative planner. The planner uses a pre-trained SAC agent to generate overtaking maneuvers, which are then executed by a motion controller.}
+    \label{fig:top_level}
+\end{figure}
+
+%===============================================================================================
+% Related Work
+%===============================================================================================
+\section{Related Work}
+This section reviews existing work on autonomous vehicle racing, with focus on learning based approaches for trajectory planning and multi-agent interaction in competitive scenarios.
+
+In their survey Betz et al. \cite{betz_survey} distinguish between classical and (partial) end-to-end software architectures for autonomous driving. The classical approach uses a modular design with a perception, planning, and control module, whereas the (partial) end-to-end approach uses neural networks that perform these tasks. Planning is divided in global and local planning. While global planning provides a time optimal raceline around the track \cite{christ_timeoptimal}, local planning operates on a certain time horizon and is updated frequently to adjust to the ever-changing environment.
+
+To overcome the limitations of traditional MPC in interactive settings, game-theoretic approaches have been proposed \cite{rowold_game}.
+Wang et al. \cite{wang_gtp} present a game-theoretic planner for competitive scenarios, optimizing trajectories under the constraint that competitors try to advance along the track as far as possible while avoiding collisions. Their planner outperforms classical MPC in competitive settings.
+
+RL has gained attention for its potential in autonomous racing. Researchers have achieved significant results in single-agent racing scenarios, where the agent outperforms human experts and/or classical approaches \cite{zhang_residual,ghignone_tc,tian_brppo,garlick_trajectory}.
+Recent work has further explored learning-based approaches in competitive racing environments using the F1TENTH platform with its LIDAR-based observations \cite{zhang_f1tenth,trumpp_racemop}. Ögtremen et al. \cite{ogretmen_trajectory} utilize PPO to generate trajectories, while Schwartinger et al. \cite{schwartinger_latent} introduce a Deep Latent Competition framework using vision input to model opponent behavior. Lee et al. \cite{lee_gt7} who apply SAC in Gran Turismo 7 also use visual input to achieve competitive racing behavior. Cooperative aspects are addressed by Thakkar et al. \cite{thakkar_coop}, who study multi-agent racing in teams.
+Fuchs et al. \cite{fuchs_superhuman} also present an approach based on LIDAR input, who use an SAC agent to control a car in Gran Turismo Sport, achieving superior performance to human players.
+The agent is enhanced by Song et al. \cite{song_overtaking} who apply curriculum learning to train the agent to perform overtaking maneuvers.
+Curriculum learning is a training strategy that starts with simple tasks and gradually increases the difficulty. Complex tasks can be learned faster and more stable this way \cite{narvekar_curriculum}. Although the agent reacts to opponents, it does not anticipate their future actions directly.
+Gao et al. \cite{gao_foundation_models} explore the usage of foundation models, such as large language or vision-language models, for autonomous driving. While these models have benefits in on-road driving, their ability in racing scenarios remains underexplored, with only few examples \cite{li_llm}. Consuming lots of computational resources, they are not suitable for real-time requirements of racing \cite{hussain_dl_review}.
+
+% This section reviews existing literature on autonomous vehicle racing, focusing on trajectory planning and multi-agent interaction in competitive scenarios. Both classical and learning-based methods are examined, with emphasis on their capabilities and limitations in handling overtaking maneuvers and multi-agent interactions.
+
+% In their survey Betz et al. \cite{betz_survey} distinguish between different approaches to autonomous racing, such as classical, end-to-end, and partial end-to-end approaches. The classical approach uses a modular design with a perception, planning, and control module, whereas the (partial) end-to-end approach uses neural networks that perform these tasks.
+
+% Planning is divided in global and local planning. While global planning provides a time optimal raceline around the track \cite{christ_timeoptimal}, local planning operates on a certain time horizon and is updated frequently to adjust to the ever-changing environment.
+% The goal of local planning is to avoid obstacles and deviate as little as possible from the global raceline.
+
+% MPC is commonly used for local planning in autonomous racing \cite{raji_motioncontrol, costa_mpc, he_autonomous}.
+% MPC can generate optimal, dynamically feasible trajectories within a finite time horizon and is well-suited to operating near the vehicle's handling limits. However, in competitive multi-agent scenarios, MPC often falls short due to limited consideration of opponent behavior. To address this, separate prediction modules are typically added \cite{betz_tum}.
+
+% To overcome the limitations of traditional MPC in interactive settings, game-theoretic approaches have been proposed.
+% Wang et al. \cite{wang_gtp} present a game-theoretic planning approach for competitive scenarios, modeling them as a zero-sum game. This approach optimizes trajectories under the constraint that competitors try to advance along the track as far as possible while avoiding collisions. Their planner outperforms classical MPC in competitive settings.
+
+% Another class of local planning methods involves generating a set of motion primitives, forward-simulated vehicle trajectories based on discrete input sequences and selecting an optimal trajectory from this set based on a predefined cost function. These methods account for the vehicle's dynamics by simulating multiple feasible paths and evaluating them using criteria such as track progress, curvature, and smoothness.
+% Liniger et al. \cite{liniger_autonomous} generate a library of such motion primitives by forward simulating a bicycle model across a grid of velocities and steering angles. Each candidate trajectory is evaluated over a prediction horizon, and the one yielding the highest track progress while remaining within constraints is selected. This approach enables overtaking maneuvers by considering the positions of other vehicles and the track layout and is improved by introducing a two-level optimization structure \cite{vazquez_optimization}.
+% Stahl et al. \cite{stahl_roborace} extend this idea by propagating a graph-based representation over the entire race track. Nodes are uniformly distributed across cross sections of the track, and edges are constructed by optimizing cubic clothoids that connect feasible node pairs.
+% Similarly, O'Kelly et al. \cite{okelly_clothoid} define a set of target points along a global race line and connect the vehicle's current state to these points using optimized clothoid curves. By selecting from these locally feasible paths, they are able to generate driveable trajectories.
+
+% RL has gained attention for its potential in generating adaptive and robust behaviors in interactive scenarios.
+% Ögretmen et al. \cite{ogretmen_trajectory} propose a trajectory planning approach using RL for interactive overtaking maneuvers in a simple scenario of a single opponent on a straight road. They incorporate the opponent's behavior into the decision-making process, dynamically adjust the trajectories and include a safety layer. They assume that the car follows the generated trajectories exactly.
+
+% End-to-end learning approaches leverage raw sensor inputs to directly learn driving policies.
+% Using LIDAR data as input for a recurrent neural network, Zhang and Loidl \cite{zhang_f1tenth} manage to overtake other cars in an end-to-end approach. The network is trained in a simulation environment for F1TENTH.
+% Another end-to-end framework for the F1TENTH combines classical control with deep reinforcement learning through residual policy learning \cite{zhang_residual}.
+%It consists of two parallel action generators: a modified artificial potential field controller provides a baseline action \(u_m\), while a RL-based residual policy contributes an additive correction \(u_a\) to minimize lap time, resulting in the final action \(u_s = u_m + u_a\). This hybrid approach is trained using LIDAR and IMU data as input.
+% Fuchs et al. \cite{fuchs_superhuman} also present an approach based on LIDAR input, who use an SAC agent to control a car in Gran Turismo Sport, achieving superior performance to human players.
+% The agent is enhanced by Song et al. \cite{song_overtaking} who apply curriculum learning to train the agent to perform overtaking maneuvers.
+% Curriculum learning is a training strategy that starts with simple tasks and gradually increases the difficulty. Complex tasks can be learned faster and more stable this way \cite{narvekar_curriculum}. Although the agent reacts to opponents, it does not anticipate their future actions directly.
+
+% Predicting the trajectories of opponents is crucial for safe and strategic racing. Karle et al. \cite{karle_prediction} distinguish between physics-based, pattern-based, and planning-based trajectory prediction approaches that are currently used in autonomous driving. They conclude a combination of two or more approaches is necessary to achieve robust and reliable predictions. Despite progress, most RL-based systems lack explicit opponent modeling, limiting their effectiveness in multi-vehicle interactions.
+
+% Betz et al. \cite{betz_survey} discuss the future challenges of autonomous racing.
+% Most current work focuses on single-vehicle racing, with few addressing multi-vehicle scenarios. High-speed trajectory planning in non-convex environments remains an open challenge. Future work must develop real-time methods that integrate vehicle dynamics while ensuring collision-free paths.
+% Current research prioritizes speed but lacks considerations for safety and decision-making trade-offs. Future approaches must integrate safety measures with motion and behavior planning to ensure optimal racing performance without exceeding vehicle handling limits. Especially the RL-based approaches are not considering safety and robustness aspects.
+% Racing requires interaction strategies such as overtaking and blocking. While game-theoretic approaches exist, interaction modeling remains underexplored. Predicting opponents' behaviors in an unstructured environment is challenging due to inherent uncertainty. Future research must enhance prediction models to handle multiple possible outcomes and derive strategic race maneuvers.
+
+
+%===============================================================================================
+% Method
+%===============================================================================================
+\section{Method}
+
+%-----------------------------------------------------------------------------------------------
+% Agent Design
+%-----------------------------------------------------------------------------------------------
+\subsection{Agent Design}
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\subsubsection{Environment}
+% Top down 
+% grid is part of environment
+% in planner envirmoent is build for each car
+The agent operates in an experimental setup for autonomous driving in scale 1:76, where up to four radio-controlled cars can drive simultaneously \cite{traenkle_modbas}. The cars reach a maximum speed of \(v_{max} \approx 0.5\) m/s, which is equivalent to around 130 km/h in full scale.
+The environment is percepted by a single topview camera, which tracks the cars that are equipped with markers.
+Using computer vision and multi-object tracking, the position, speed, side slip angle and orientation of the cars are computed.
+The track is a closed loop and its inner and outer curbs are also detected by the camera. From those the centerline of the track can be calculated.
+The whole system is subject to a deadtime \(T_t = 100\) ms.
+
+There exists a full simulation environment of the setup in MATLAB Simulink, which is used to train the agent, develop the autonomous driving functions and perform Model-in-the-Loop (MiL) tests.
+In the simulation, the cars are replaced by an elevated vehicle dynamics model \eqref{eq:vehicle_dynamics}, which is based on the model by Reeds and Shepp \cite{reeds_shepp}. The model is extended by the longitudinal dynamics for the rear axle speed \(v_r\) and the understeer gradient \(EG\). The longitudinal dynamics is modeled as a first-order system with a time constant \(T\), a gain \(k_u\) as well as a disturbance \(d(t)\) due to static wheel friction \(k_{d0}\) and curve resistance \(k_{d1}\) \eqref{eq:disturbance}.
+Moreover, the deadtime \(T_t\) is considered for the model inputs - the pedals signal \(u_n\) and steering signal \(\delta_n\). Figure \ref{fig:obs} shows the state variables of the vehicle dynamics model.
+% \begin{equation}
+%     \delta(t) = \delta_{max} \frac{\delta_n(t-T_t)}{\delta_{n,max}}\;;\; \delta_n \in [\delta_{n,min}, \delta_{n,max}]
+% \end{equation}
+% indices for cars
+\begin{equation}
+    \begin{gathered}
+        \underbrace{\begin{pmatrix}
+                \dot v_r(t) \\
+                \dot r_1(t) \\
+                \dot r_2(t) \\
+                \dot \psi(t)
+            \end{pmatrix}}_{\bm{\dot x}}
+        =
+        \underbrace{\begin{pmatrix}
+                -\frac{v_r}{T} + \frac{k_u}{T}[u_n(t-T_t)-d(t)] \\
+                v_r \cdot \cos\psi                              \\
+                v_r \cdot \sin\psi                              \\
+                \frac{v_r}{l + EG \cdot v_r^2 \cdot \text{sign}\,v_r} \tan \left(\delta_{max} \frac{\delta_n(t-T_t)}{\delta_{n,max}}\right)
+            \end{pmatrix}}_{\bm{f}(\bm{x},\bm{u})}
+        ;t>0 \\
+        \bm{x}(0) = (v_{r0}, r_{10}, r_{20}, \psi_0)^T \\
+        \bm{y}(t) = \begin{pmatrix}
+            r_1(t) \\
+            r_2(t) \\
+            \psi(t)
+        \end{pmatrix} \,;t>=0
+    \end{gathered}
+    \label{eq:vehicle_dynamics}
+\end{equation}
+\begin{equation}
+    \begin{gathered}
+        d(t) = \begin{cases}
+            d_0(t)     & ; u_n(t-T_t)>d_0(t)  \\
+            -d_0(t)    & ; u_n(t-T_t)<-d_0(t) \\
+            u_n(t-T_t) & ; \text{otherwise}
+        \end{cases} \\
+        d_0(t) = k_{d0}+k_{d1} \lvert u_n(t-T_t)\cdot\delta_n(t-T_t)\rvert
+    \end{gathered}
+    \label{eq:disturbance}
+\end{equation}
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\subsubsection{Observation and Action Space}
+The observation space \(s_{t}\) of the agent %\(i\) 
+consists of
+a local grid map \(g\),
+the speed of the ego car \(v \approx v_r\),
+the looking forward curvature of the centerline \(\hat{\kappa}\),
+the difference between yaw angle and direction angle of centerline's tangent vector \(\psi_e\)
+and the previous actions \(a_{t-1}\).
+All observations are limited to the interval \([-1, 1]\).
+Figure \ref{fig:obs} shows how the observations \(v\), \(\hat{\kappa}\) and \(\psi_e\) are defined.
+\begin{figure}
+    \centering
+    \includegraphics[width=0.35\textwidth]{figures/obs_x.pdf}
+    \caption{State variables of vehicle dynamics model %(blue) 
+        and observations %(red) 
+        of the agent. Depicted are the rear axle center \((r_1, r_2)^T\), the rear axle speed \(v_r\) and the yaw angle \(\psi\) of the ego car, as well as the centerline of the track in relation to the arc length \(\bm{r}^*_\text{center}(x^*)\), the lookahead curvature \(\hat{\kappa}\) at \(\hat{x}\) to compensate for the deadtime \(T_t\) and the yaw difference \(\psi_e\) between the reference tangential vector \(\bm{t}^*\) at the nearest point and the actual tangential vector \(\bm{t}\) of the ego car.}
+    \label{fig:obs}
+\end{figure}
+The grid map is a discretized representation of the environment.
+If there is a foreign car or the curbs of the track, the corresponding cell is set to one, otherwise negative one.
+The local grid \(g\) is a frame fixed to the ego cars position and orientation and calculated from the global grid map by transformation.
+Figure \ref{fig:local_grid} illustrates this process.
+The red cross represents the center of the ego car.
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=0.45\textwidth]{figures/local_grid.pdf}
+    \caption{Transformation from global to local grid map.}
+    \label{fig:local_grid}
+\end{figure}
+It is discretized into an \(n \times m\) grid where each cell is a square.
+It spans equally to each side and also covers a certain distance behind the ego car.
+
+% The agent outputs the change rate of the steering angle and the pedals,
+% which have then be integrated to obtain the actual steering angle and pedal signal.
+% This leads to a smoother control signal and depicts the real behavior more accurately.
+The agent outputs the steering angle \(\delta_n\) and the pedals signal \(u_{n}\) which is a combination of the throttle and brake signal as actions \(a_t\).
+The observation and action space for one agent \(i\) is summarized in Table \ref{tab:symbols_table}.
+
+\begin{table}[ht!]
+    \centering
+    \caption{Observation and action space.}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \multicolumn{4}{|c|}{\textbf{Observation Space \(s_{t}\) (\(\mathbb{R}^{n \times m+5}\))}} \\ \hline
+        Grid map         & \(g\)            & \(\{-1, 1\}\)                         & -            \\ \hline
+        Speed            & \(v\)            & \([0, v_{max}]\)                      & \([m/s]\)    \\ \hline
+        Curvature        & \(\hat{\kappa}\) & \([-1, 1]\)                           & \([1/m]\)    \\ \hline
+        Yaw error        & \(\psi_e\)       & \([-1, 1]\)                           & \([rad]\)    \\ \hline
+        Previous actions & \(a_{t-1}\)      &                                       & -            \\ \hline
+        \multicolumn{4}{|c|}{\textbf{Action Space \(a_{t}\) (\(\mathbb{R}^{2}\))}}                 \\ \hline
+        Pedals           & \(u_{n}\)        & \([0, u_{n,max}]\)                    & -            \\ \hline
+        Steering         & \(\delta_n\)     & \([-\delta_{n,max}, \delta_{n,max}]\) & -            \\ \hline
+    \end{tabular}
+    \label{tab:symbols_table}
+\end{table}
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\subsubsection{Reward Function}
+The main objectives of racing are to minimize the lap time and avoid crashes. Thus, the reward function should reflect these objectives.
+In \cite{fuchs_superhuman}, the authors propose a reward function based on the course progress at each time step. The course progress is represented by the distance traveled by the rear axle center projected on the centerline of the track.
+Figure \ref{fig:center_line} illustrates the centerline projection.
+The car travels along the dotted line and the centerline progress is depicted by the solid line. As seen in this example, the arc length \(x^*\) on the centerline is longer than the actual distance traveled by the car.
+% The car travels along the red line and the centerline progress is depicted by the cyan line. As seen in this example, the projected distance is longer than the actual distance traveled by the car.
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=0.25\textwidth]{figures/wxd_track.pdf}
+    \caption{Centerline projection of the rear axle.}
+    \label{fig:center_line}
+\end{figure}
+The derivative of the projected distance is the speed of the car projected on the centerline \(\dot{x}^*_t\).
+Maximizing this directly correlates with minimizing the lap time.
+\begin{equation}
+    \dot{x}^*_t \approx \frac{x^*_{t} - x^*_{t-1}}{T_s}
+    \label{eq:projected_speed}
+\end{equation}
+
+The reward function \eqref{eq:reward} is defined as follows:
+\begin{equation}
+    r_{t+1} = \begin{cases}
+        \dot{x}^*_t - c_\text{crash} & \text{if crash is detected} \\
+        \dot{x}^*_t                  & \text{otherwise}
+    \end{cases}
+    \label{eq:reward}
+\end{equation}
+% The term \(\Delta v\) represents the difference between the speed \(v\) and \(\dot{x}^*_t\). It is positive if the agent chooses a shorter path than the centerline and negative otherwise. This term encourages the agent further to choose an shorter path.
+The constant \(c_\text{crash}\) is a penalty for crashing. A crash is detected, when one of the occupied grid cells overlap with one of the ego car's grid cells. Moreover, a crash terminates the episode immediately.
+% Overall, the reward function  is designed to optimize the lap time of the ego car while avoiding crashes.
+
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\subsubsection{Network Architecture}
+An SAC agent is used to learn overtaking. The agent is composed of a stochastic actor network and two critic networks, as shown in Figure \ref{fig:net}. Each network is implemented as a deep neural network using fully connected layers.
+The actor network receives the observation vector as input and processes it through three hidden layers with 2048, 1024, and 512 neurons, respectively. Each hidden layer is followed by a \texttt{tanh} activation function. The shared representation is then branched into two heads: one for the mean of the action distribution and one for the standard deviation. The mean head comprises an additional fully connected layer with \texttt{tanh} activation, while the standard deviation head applies a \texttt{ReLU} followed by a \texttt{softplus} activation to ensure strictly positive standard deviations.
+The critic network architecture follows the standard SAC formulation. Each critic network independently estimates Q-values using the same architecture for symmetry. The critic receives both the observation and action as input. The observation input passes through the same three-layer architecture (2048, 1024, 512) with \texttt{ReLU} activations. The action is concatenated with the processed observation before entering the fully connected layers of the critic body. The final layer outputs a scalar Q-value.
+The neural network configurations for the actor and critics are illustrated in Figure \ref{fig:net}, and the corresponding training hyperparameters are summarized in Table \ref{tab:agent}.
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=0.2\textwidth]{figures/actorNet.pdf}
+    \includegraphics[width=0.2\textwidth]{figures/criticNet.pdf}
+    \caption{Actor net (left) and critic net (right).}
+    \label{fig:net}
+\end{figure}
+\begin{table}[ht!]
+    \centering
+    \caption{Agent Hyperparameters.}
+    \begin{tabular}{|c|c|}
+        \hline
+        \textbf{Hyperparameter}       & \textbf{Value}  \\ \hline
+        Discount factor               & 0.99            \\ \hline
+        Batch size                    & 64              \\ \hline
+        Experience buffer length      & 1,000,000       \\ \hline
+        Target smooth factor          & 0.01            \\ \hline
+        % Target update frequency       & 1               \\ \hline
+        % Policy update frequency       & 1               \\ \hline
+        Warm start steps              & 256             \\ \hline
+        Number of steps to look ahead & 16              \\ \hline
+        Actor learn rate              & 0.0001          \\ \hline
+        % Actor optimizer               & Adam            \\ \hline
+        Actor hidden layers           & 2048, 1024, 512 \\ \hline
+        Critics learn rate            & 0.001           \\ \hline
+        % Critics optimizer              & Adam            \\ \hline
+        Critics hidden layers         & 2048, 1024, 512 \\ \hline
+    \end{tabular}
+    \label{tab:agent}
+\end{table}
+
+%-----------------------------------------------------------------------------------------------
+% Training
+%-----------------------------------------------------------------------------------------------
+\subsection{Training}
+The agent is trained to race and perform overtaking maneuvers. The agent is directly producing the signal for pedals and steering of the car and thus resembles a partial end-to-end approach, where planning and control are replaced by one neural network.
+
+%---Stages---
+Following the approach in \cite{song_overtaking}, the agent is trained using a three-stage curriculum learning strategy comprising racing, overtaking and avoidance.
+In contrast to that work, the training process presented here includes an additional stage focused on overtaking stationary foreign vehicles, while omitting a dedicated phase for crash avoidance. Collision handling is implicitly learned during all stages.
+The three main objectives in the curriculum learning are:
+\begin{enumerate}
+    \item Optimize lap times of the ego car.
+    \item Overtake standing foreign cars.
+    \item Overtake moving foreign cars.
+\end{enumerate}
+
+%---Initialization---
+The settings for each training episode are randomized to guarantee that the agent learns to generalize and not to memorize.
+
+For each stage the ego car is placed randomly along the track with a random initial speed \(v_0 \in [0, 0.6 \cdot v_{max}]\).
+The foreign cars are also placed randomly with a minimum lateral spacing between them to avoid overlapping.
+For the second and third stage, the number of foreign cars varies between one and three.
+The maximum speed of the moving foreign cars is also randomly chosen from the interval \([0.2 \cdot v_{max}, v_{max}]\). A slower maximum speed than \(0.2 \cdot v_{max}\) would lead to the cars barely moving due to the disturbance \(d(t)\) in \eqref{eq:disturbance}.
+
+%---Behaviour of foreign cars---
+During training the foreign cars follow one predefined path out of a set of paths with constant speed, by using a motion controller. The set consists of paths generated from previous trainings, the centerline and left/right lane. The simplification that the foreign cars do not interact, but follow a predefined path is similar to \cite{he_autonomous,zhang_f1tenth}.
+
+%---Training Results---
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=0.45\textwidth]{figures/train_result}
+    \caption{Training progress of the agent. The red-dashed line represents the switch to the next stage.}
+    \label{fig:curriculum_learning}
+\end{figure}
+Figure \ref{fig:curriculum_learning} shows the training progress of the agent. After each stage, the average return drops significantly, but not to the initial value, as the previous learnings remain.
+After learning the first objective the agent already knows how to drive fast on the track and to not crash into the curbs. At the end of the first stage the agent completes each episode without crashing. When the standing foreign cars are introduced, the agent instantly understands avoiding them, similar to the track's boundary. Now it only has to find a good strategy to drive around them, instead of learning from scratch. The moving foreign cars are the most challenging and the agent has to learn to anticipate their future actions. Still, the agent has already learned to overtake standing foreign cars and to drive fast, which makes it easier to learn the new task.
+
+%-----------------------------------------------------------------------------------------------
+% Iterative Planner
+%-----------------------------------------------------------------------------------------------
+\subsection{Iterative Planner}
+The pre-trained agent is integrated into a local planning module that iteratively generates maneuvers for the ego vehicle. This planner simulates both the ego vehicle and foreign vehicles over a defined time horizon, incorporating a vehicle dynamics model to ensure all vehicles remain within their physical constraints.
+Each agent operates independently to optimize its own performance, while being influenced by the actions of others. This is due to a shared objective of collision avoidance among all agents. The planning framework thus combines reinforcement learning and physics-based trajectory prediction \cite{karle_prediction}.
+Moreover, the planner merges trajectory prediction of foreign cars and planning of its own trajectory, as this is done simultaneously.
+A schematic of the iterative planner is presented in Figure \ref{fig:iterative_planner}. Car0 is the ego car, which is controlled by the planner. Only one foreign car (Car1) is shown for simplicity, but the planner can handle up to three foreign cars and is extendable to more.
+% The states of all cars \(s_{i,t}\) are concatenated to the states vector \(s_t=[s_{1,t}, \ldots, s_{\hat{i},t}]^T\).
+\begin{figure*}[t!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/planner.pdf}
+    \caption{Schematic of the iterative planner. Given the current states vector \(s_{t_0}\) of all cars, each agent generates actions \(a_{i, t}\).
+        The vehicle dynamics simulation calculates the next state \(s_{i,t+1}\) of each car and concatenates (\(\oplus\)) the individual states to the states vector \(s_{t+1}\).
+        This process is repeated for \(N\) time steps.
+        A trajectory \(\bm{r}'(t')\) is built from the predicted future positions of the ego vehicle's rear axle center.
+        The maneuver generator converts the trajectory to the reference path \(\bm{r}^*(x^*_l)\) and reference speed \(v^*\).
+        The maneuver is passed to the full motion controller, which generates the control commands \(u_n\) and \(\delta_n\).}
+    \label{fig:iterative_planner}
+\end{figure*}
+
+The simulation is started at \(t_0\) which is a multiple of the deadtime \(t_0 = n \cdot T_t\) with \(n \in \mathbb{N}\).
+Given the current states vector \(s_{t_0}\) of all cars, each agent generates actions \(a_{i, t}\).
+The vehicle dynamics simulation calculates the next state \(s_{i,t+1}\) of each car and concatenates the individual states to the states vector \(s_{t+1}\).
+This process is repeated for \(N\) time steps.
+
+%---Maneuver Generation---
+The maneuver generator extracts the trajectory \(\bm{r}'(t'_k)\) from the predicted future positions of the ego vehicle's rear axle center and generate a maneuver consisting of the path \(\bm{r}^*(x^*_l)\) and the target speed \(v^*\) for the ego vehicle.
+The conversion from trajectory to path is illustrated in Figure \ref{fig:trajectory}.
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=0.35\textwidth]{figures/maneuver_trajectory.pdf}
+    \caption{Conversion from trajectory \(\bm{r}'(t'_k)\) to path \(\bm{r}^*(x^*_l)\). The trajectory is depicted by the circles (o), the waypoints of the path by the crosses (x). The solid line represents the continuous path generated by cubic interpolation of the path points (gray dashed line).}
+    \label{fig:trajectory}
+\end{figure}
+The hyphen indicates the predicted values.
+To ensure continuity and smoothness around the current position, the last \(M\) positions prior to \(t_0\) are prepended to the trajectory.
+\begin{equation}
+    \bm{r}'(t'_k) = \begin{bmatrix}
+        r_1'(t'_k) \\
+        r_2'(t'_k) \\
+        0
+    \end{bmatrix} ; k = \texttt{-}M, \ldots, 0, \ldots, N
+    \label{eq:trajectory}
+\end{equation}
+The sampled trajectory is then smoothed and interpolated to form a continuous trajectory. By sampling with \(L\) equidistant points along the arc length, the trajectory is converted to a path \(\bm{r}^*(x^*_l)\) with \(L\) waypoints.
+\begin{equation}
+    \bm{r}^*(x^*_l) = \begin{bmatrix}
+        r_1^*(x^*_l) \\
+        r_2^*(x^*_l) \\
+        0
+    \end{bmatrix} ; l = 1, \ldots, L
+    \label{eq:path}
+\end{equation}
+Where \(x^* \in [0, x^*_{\text{end}}]\) is divided in \(L\) equidistant, monotonically increasing sampling points.
+A continuous path is generated by piece-wise cubic interpolation of the path points.
+The conversion is necessary, as the used motion controller requires a path as input.
+
+The resulting path, along with the predicted target speed of the ego vehicle \(v^*=v_{t+T_t}\), defines the maneuver. This maneuver is passed to the full motion controller, which generates the control commands \(u_n\) and \(\delta_n\).
+% Figure \ref{fig:man_gen} shows an example of a generated maneuver.
+% \begin{figure}[ht!]
+%     \centering
+%     \includegraphics[width=0.45\textwidth]{figures/maneuver_gen.png}
+%     \caption{Generated maneuver for the ego car (white).}
+%     \label{fig:man_gen}
+% \end{figure}
+
+As the trajectory is an output of the vehicle dynamics simulation, it is ensured that the planned maneuver is driveable.
+% The predicted crashes can be used to fall back to a safety layer.
+% It is not given that the agent's actions lead to a safe and driveable maneuver.
+% By using the trained agent to iteratively simulate the future and generate a maneuver from the simulation results, this is ensured.
+% Not only the ego car's future positions are simulated, but also the foreign cars. As each car is controlled by an agent that wants to optimize its own lap time, a zero-sum game is created. 
+In this competitive scenario all cars drive optimally and react to the other's behavior to avoid crashes. Therefore, risky maneuvers like cutting in front of other cars are possible as they will back off to avoid a crash.
+In a real scenario, the cars would also make driving errors, which are not considered in the simulation. But as the planner creates a new maneuver after \(T_t\), these are detected at the next iteration and the maneuver is adjusted accordingly.
+The maneuvers are generated by the agent and are not directly used to control the car. Instead, a classical and robust full motion controller is used to follow the generated maneuver and generating the control signals.
+
+
+%===============================================================================================
+% Results
+%===============================================================================================
+\section{Results}
+To evaluate the quality of the planner, it is tested in the simulation environment, where it competes against foreign cars controlled by the agent. With this configuration, the foreign cars will most likely behave as predicted by the planner. The simulation is performed with one, two and three foreign cars, each with a random maximum speed.
+The ego car is simulated for 2076 laps, performing 1407 overtakes. The planner generates 60268 maneuvers during the evaluation.
+
+\subsection{Lap Time}
+The ego car's lap time without foreign cars is 3.468 s on average, with the fastest lap time of 3.375 s.
+When competing against one foreign car, the ego car achieves a lap time of 3.546 s on average. The lap time increases to 3.622 s as another foreign car is added and to 3.658 s with three foreign cars. This is due to the increased number of overtakes the car has to perform, leading to longer paths and more time spent slowing down to avoid crashes. The fastest lap times remain at 3.4 s, as there are some laps where the ego car does not have to overtake any foreign cars.
+\begin{table}[ht!]
+    \centering
+    \caption{Lap times of the ego car.}
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        \textbf{Number of foreign cars} & 0     & 1     & 2     & 3     \\ \hline
+        \textbf{Average lap time [s]}   & 3.468 & 3.546 & 3.622 & 3.658 \\ \hline
+        \textbf{Fastest lap time [s]}   & 3.375 & 3.4   & 3.4   & 3.4   \\ \hline
+        \textbf{Slowest lap time [s]}   & 3.55  & 4.4   & 4.65  & 4.2   \\ \hline
+        \textbf{Median lap time [s]}    & 3.475 & 3.5   & 3.55  & 3.65  \\ \hline
+    \end{tabular}
+    \label{tab:lap_times}
+\end{table}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.45\textwidth]{figures/laptime_boxplot.pdf}
+    \caption{Lap times of the ego car with different number of foreign cars. The box plot shows the distribution of lap times, the blue dashed line shows the best lap time.}
+    \label{fig:lap_times}
+\end{figure}
+
+\subsection{Overtaking Ability}
+The ego car manages to overtake the foreign cars as long as their maximum speed \(v_{foreign} < 0.9 \cdot v_{max}\). Here the ego car can overtake on the outer lane at the straight of curves by using its advantage in speed. The ego car also overtakes at the chicane by driving close to the inner curb and thus forcing the foreign car to back off (Figure \ref{fig:overtake}).
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=0.45\textwidth]{figures/overtake3.png}
+    \caption{Successful overtake. After failing to overtake on the straight, the ego car (white) closes in at the curve and manages to overtake the foreign car (blue) in the chicane by cutting from the left.}
+    \label{fig:overtake}
+\end{figure}
+For higher speeds the straights are too short for a successful overtake. In the curves the foreign cars always occupy the inner lane, and the difference in speed is not enough for a successful overtake on the outer lane (Figure \ref{fig:failing_overtake}). The foreign cars also block the ego car in the chicane, where the ego car has to slow down to avoid a crash.
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=0.45\textwidth]{figures/overtake_fail.png}
+    \caption{Failed overtake attempt. The foreign car (blue) takes the shorter inner lane and makes it impossible for the ego car (white) to overtake.}
+    \label{fig:failing_overtake}
+\end{figure}
+
+\subsection{Overtaking Safety}
+When evaluating the overtaking safety, the speed of the foreign cars is reduced to \(v_\text{foreign} = 0.6\dots0.8\cdot v_{max}\). So it is ensured that frequent overtakes occur and the ego car does not simply follow the foreign cars.
+Out of the 60268 generated maneuvers, 762 maneuvers contain to a crash, which is 1.26\% of all maneuvers. The total number of crashes is lower as some crashes are prominent in multiple maneuvers.
+
+For each generated maneuver, it is checked if the planner predicts a crash and if a crash occurs while executing the maneuver.
+The confusion matrix in Figure \ref{fig:confusion_matrix} shows the results.
+96.83\% of the maneuvers are predicted crash-free and are actually crash-free. An additional 1.91\% of maneuvers where a crash is predicted, are actually crash-free. In 0.26\% of the maneuvers a crash is predicted and also occurs. For 1.0\% of the maneuvers no crash is predicted, but a crash occurs. These are the most critical cases, as the planner does not anticipate the crash.
+\begin{figure}[h]
+    \includegraphics[width=0.45\textwidth]{figures/confusion_matrix}
+    \caption{Confusion matrix.}
+    \label{fig:confusion_matrix}
+\end{figure}
+When only considering the simulations with one foreign car the occurrence of maneuvers with crashes is reduced to 0.75\% in total. This is due to the reduced complexity of the scenario. When there are no foreign cars, no crashes occur at all.
+
+To further improve the safety of the planner, a safety layer can be added that checks the predicted trajectory. If a crash is predicted, the maneuver is rejected and a fallback maneuver is generated that avoids the crash. A trivial emergency stop would not be sufficient for all cases, as crashes often occur when the ego car cuts in front of a foreign car. Here, the maneuver has to adjusted to avoid the crash, for example by taking a wider line.
+This is not implemented in this work, but can be done in future work.
+
+Figure \ref{fig:failed_maneuvers} shows a selection of random maneuvers that lead to a crash. The crashes are more or less spread over the whole track. The most difficult part of the track, the chicane and the following sharp curve, are also reason for the most crashes. Another interesting observation is that before the entry of the curve on the right, crashes occur on both the inner and outer lane. There are only a few collisions with the curbs, most when cutting the chicane.
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=0.45\textwidth]{figures/failed_manevers.png}
+    \caption{Selection of random maneuvers with crashes.}
+    \label{fig:failed_maneuvers}
+\end{figure}
+
+%===============================================================================================
+% Hardware Implementation
+%===============================================================================================
+\section{Hardware Implementation}
+\#tbd
+
+%===============================================================================================
+% Conclusion
+%===============================================================================================
+\section{Conclusion}
+\#tbd
+
+%===============================================================================================
+% Bibliography
+%===============================================================================================
+\begin{thebibliography}{00}
+    \bibitem{betz_survey} J. Betz et al., ``Autonomous Vehicles on the Edge: A Survey on Autonomous Vehicle Racing,'' IEEE Open Journal of Intelligent Transportation Systems, vol. 3, pp. 458-488, 2022, doi: 10.1109/OJITS.2022.3181510.
+    \bibitem{hussain_dl_review} K. Hussain, C. Moreira, J. Pereira, S. Jardim, and J. Jorge, ''A Comprehensive Literature Review on Modular Approaches to Autonomous Driving: Deep Learning for Road and Racing Scenarios,'' Smart Cities, vol. 8, no. 3, p. 79, May 2025, doi: 10.3390/smartcities8030079.
+    \bibitem{karle_prediction} P. Karle, M. Geisslinger, J. Betz, and M. Lienkamp, ''Scenario Understanding and Motion Prediction for Autonomous Vehicles—Review and Comparison,'' IEEE Transactions on Intelligent Transportation Systems, vol. 23, no. 10, pp. 16962-16982, Oct. 2022, doi: 10.1109/TITS.2022.3156011.
+    % -- Important --
+    \bibitem{fuchs_superhuman} F. Fuchs, Y. Song, E. Kaufmann, D. Scaramuzza, and P. Dürr, ``Super-Human Performance in Gran Turismo Sport Using Deep Reinforcement Learning,'' IEEE Robotics and Automation Letters, vol. 6, no. 3, pp. 4257-4264, 2021, doi: 10.1109/LRA.2021.3064284.
+    \bibitem{song_overtaking} Y. Song, H. Lin, E. Kaufmann, P. Dürr, and D. Scaramuzza, ``Autonomous Overtaking in Gran Turismo Sport Using Curriculum Reinforcement Learning,'' in 2021 IEEE International Conference on Robotics and Automation (ICRA), May 2021, pp. 9403-9409. doi: 10.1109/ICRA48506.2021.9561049.
+    \bibitem{haarnoja_sac} T. Haarnoja et al., ''Soft Actor-Critic Algorithms and Applications,'' Jan. 29, 2019, arXiv: arXiv:1812.05905. doi: 10.48550/arXiv.1812.05905.
+    % -- MPC --
+    \bibitem{raji_motioncontrol} A. Raji et al., ''Motion Planning and Control for Multi Vehicle Autonomous Racing at High Speeds,'' in 2022 IEEE 25th International Conference on Intelligent Transportation Systems (ITSC), Oct. 2022, pp. 2775-2782. doi: 10.1109/ITSC55140.2022.9922239.
+    \bibitem{costa_mpc} G. Costa, J. Pinho, M. A. Botto, and P. U. Lima, ''Online learning of MPC for autonomous racing,'' Robotics and Autonomous Systems, vol. 167, p. 104469, Sep. 2023, doi: 10.1016/j.robot.2023.104469.
+    \bibitem{he_autonomous} S. He, J. Zeng, and K. Sreenath, ''Autonomous Racing with Multiple Vehicles using a Parallelized Optimization with Safety Guarantee using Control Barrier Functions,'' in 2022 International Conference on Robotics and Automation (ICRA), May 2022, pp. 3444-3451. doi: 10.1109/ICRA46639.2022.9811969.
+    \bibitem{betz_tum} J. Betz et al., ''TUM autonomous motorsport: An autonomous racing software for the Indy Autonomous Challenge,'' Journal of Field Robotics, vol. 40, no. 4, pp. 783-809, 2023, doi: 10.1002/rob.22153.
+    % -- Game Theroy --
+    \bibitem{rowold_game} M. Rowold, A. Langmann, B. Lohmann, and J. Betz, ''Open-Loop and Feedback Nash Trajectories for Competitive Racing with iLQGames,'' Feb. 02, 2024, arXiv: arXiv:2402.01918. doi: 10.48550/arXiv.2402.01918.
+    \bibitem{wang_gtp} M. Wang, Z. Wang, J. Talbot, J. Christian Gerdes, and M. Schwager, ''Game Theoretic Planning for Self-Driving Cars in Competitive Scenarios,'' in Robotics: Science and Systems XV, Robotics: Science and Systems Foundation, Jun. 2019. doi: 10.15607/RSS.2019.XV.048.
+    % -- Other --
+    \bibitem{christ_timeoptimal} F. Christ, A. Wischnewski, A. Heilmeier, and B. Lohmann, ''Time-optimal trajectory planning for a race car considering variable tyre-road friction coefficients,'' Vehicle System Dynamics, vol. 59, no. 4, pp. 588-612, Apr. 2021, doi: 10.1080/00423114.2019.1704804.
+    \bibitem{narvekar_curriculum} S. Narvekar, B. Peng, M. Leonetti, J. Sinapov, M. E. Taylor, and P. Stone, ''Curriculum Learning for Reinforcement Learning Domains: A Framework and Survey,'' Sep. 17, 2020, arXiv: arXiv:2003.04960. doi: 10.48550/arXiv.2003.04960.
+    \bibitem{traenkle_modbas} F. Tränkle, Modellbasierte Entwicklung Mechatronischer Systeme: mit Software- und Simulationsbeispielen für Autonomes Fahren. Walter de Gruyter GmbH \& Co KG, 2021.
+    \bibitem{reeds_shepp} J. Reeds and L. Shepp, ''Optimal paths for a car that goes both forwards and backwards,'' Pacific Journal of Mathematics, vol. 145, no. 2, pp. 367-393, Oct. 1990.
+    % -- Reinforcement Learning --
+    \bibitem{zhang_residual} R. Zhang, J. Hou, G. Chen, Z. Li, J. Chen, and A. Knoll, ''Residual Policy Learning Facilitates Efficient Model-Free Autonomous Racing,'' IEEE Robotics and Automation Letters, vol. 7, no. 4, pp. 11625-11632, Oct. 2022, doi: 10.1109/LRA.2022.3192770.
+    \bibitem{ghignone_tc} E. Ghignone, N. Baumann, M. Boss, and M. Magno, ''TC-Driver: Trajectory Conditioned Driving for Robust Autonomous Racing -- A Reinforcement Learning Approach,'' Jul. 06, 2023. doi: 10.55417/fr.2023020.
+    \bibitem{tian_brppo} Z. Tian, D. Zhao, Z. Lin, D. Flynn, W. Zhao, and D. Tian, ''Balanced reward-inspired reinforcement learning for autonomous vehicle racing,'' in Proceedings of the 6th Annual Learning for Dynamics \& Control Conference, PMLR, Jun. 2024, pp. 628-640. Accessed: Jul. 13, 2025. [Online]. Available: https://proceedings.mlr.press/v242/tian24a.html
+    \bibitem{garlick_trajectory} S. Garlick and A. Bradley, ''Real-time optimal trajectory planning for autonomous vehicles and lap time simulation using machine learning,'' Vehicle System Dynamics, vol. 60, no. 12, pp. 4269-4289, Dec. 2022, doi: 10.1080/00423114.2021.2011929.
+    \bibitem{zhang_f1tenth} J. Zhang and H. Loidl, ''F1TENTH: An Over-taking Algorithm Using Machine Learning,'' in 2023 28th International Conference on Automation and Computing (ICAC), Aug. 2023, pp. 01-06. doi: 10.1109/ICAC57885.2023.10275226.
+    \bibitem{trumpp_racemop} R. Trumpp, E. Javanmardi, J. Nakazato, M. Tsukada, and M. Caccamo, ''RaceMOP: Mapless Online Path Planning for Multi-Agent Autonomous Racing using Residual Policy Learning,'' in 2024 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), Oct. 2024, pp. 8449-8456. doi: 10.1109/IROS58592.2024.10801657
+    \bibitem{ogretmen_trajectory} L. Ögretmen, M. Chen, P. Pitschi, and B. Lohmann, ''Trajectory Planning Using Reinforcement Learning for Interactive Overtaking Maneuvers in Autonomous Racing Scenarios,'' Jul. 25, 2024, arXiv: arXiv:2404.10658. doi: 10.48550/arXiv.2404.10658.
+    \bibitem{schwartinger_latent} W. Schwarting et al., ''Deep Latent Competition: Learning to Race Using Visual Control Policies in Latent Space,'' Feb. 19, 2021, arXiv: arXiv:2102.09812. doi: 10.48550/arXiv.2102.09812.
+    \bibitem{lee_gt7} H. Lee et al., ''A Champion-Level Vision-Based Reinforcement Learning Agent for Competitive Racing in Gran Turismo 7,'' IEEE Robotics and Automation Letters, vol. 10, no. 6, pp. 5545-5552, Jun. 2025, doi: 10.1109/LRA.2025.3560873.
+    \bibitem{thakkar_coop} R. S. Thakkar, A. S. Samyal, D. Fridovich-Keil, Z. Xu, and U. Topcu, ''Hierarchical Control for Cooperative Teams in Competitive Autonomous Racing,'' IEEE Transactions on Intelligent Vehicles, vol. 9, no. 5, pp. 4845-4860, May 2024, doi: 10.1109/TIV.2024.3363177
+    % -- FMs --
+    \bibitem{gao_foundation_models} Y. Gao et al., ''Foundation Models in Autonomous Driving: A Survey on Scenario Generation and Scenario Analysis,'' Jun. 13, 2025, arXiv: arXiv:2506.11526. doi: 10.48550/arXiv.2506.11526.
+    \bibitem{li_llm} B. Li et al., ''Integrating Large Language Models and Metaverse in Autonomous Racing: An Education-Oriented Perspective,'' IEEE Transactions on Intelligent Vehicles, vol. 9, no. 1, pp. 59-64, Jan. 2024, doi: 10.1109/TIV.2024.3349466.
+    % -- Unused --
+    % \bibitem{okelly_clothoid} M. O'Kelly, H. Zheng, A. Jain, J. Auckley, K. Luong, and R. Mangharam, ''TUNERCAR: A Superoptimization Toolchain for Autonomous Racing,'' in 2020 IEEE International Conference on Robotics and Automation (ICRA), May 2020, pp. 5356-5362. doi: 10.1109/ICRA40945.2020.9197080.
+    % \bibitem{liniger_autonomous} A. Liniger, A. Domahidi, and M. Morari, ''Optimization-based autonomous racing of 1:43 scale RC cars,'' Optimal Control Applications and Methods, vol. 36, no. 5, pp. 628-647, 2015, doi: 10.1002/oca.2123.
+    % \bibitem{vazquez_optimization} J. L. Vázquez, M. Brühlmeier, A. Liniger, A. Rupenyan, and J. Lygeros, ''Optimization-Based Hierarchical Motion Planning for Autonomous Racing,'' Mar. 11, 2020, arXiv: arXiv:2003.04882. doi: 10.48550/arXiv.2003.04882.
+    % \bibitem{stahl_roborace} T. Stahl, A. Wischnewski, J. Betz, and M. Lienkamp, ''Multilayer Graph-Based Trajectory Planning for Race Vehicles in Dynamic Scenarios,'' in 2019 IEEE Intelligent Transportation Systems Conference (ITSC), Oct. 2019, pp. 3149-3154. doi: 10.1109/ITSC.2019.8917032.
+
+\end{thebibliography}
+
+\section*{Appendix}
+\begin{table}[h!]
+    \centering
+    \caption{Parameters of the vehicle dynamics model.}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        %Description                            & Symbol                   & Value & Unit \\ \hline
+        \multicolumn{4}{|c|}{\textbf{Vehicle Parameters}}                                      \\ \hline
+        Wheelbase                              & \(l\)                           & 0.033 & m   \\ \hline
+        Understeer gradient                    & \(EG\)                          & 0.1   & -   \\ \hline
+        Time constant of longitudinal dynamics & \(T\)                           & 0.120 & s   \\ \hline
+        Gain from motor signal to speed        & \(k_u\)                         & 3.4   & m/s \\ \hline
+        Static wheel friction                  & \(k_{d0}\)                      & 0.04  & -   \\ \hline
+        Curve resistance                       & \(k_{d1}\)                      & 0.15  & -   \\ \hline
+        Maximum speed                          & \(v_{max}\)                     & 0.5   & m/s \\ \hline
+        Sampling time                          & \(T_s\)                         & 0.025 & s   \\ \hline
+        Deadtime                               & \(T_t\)                         & 0.1   & s   \\ \hline
+        Maximum motor signal                   & \(u_{n,max}\)                   & 0.2   & -   \\ \hline
+        Maximum steering angle                 & \(\delta_{max}\)                & 0.384 & rad \\ \hline
+        Maximum steering signal                & \(\delta_{n,max}\)              & 0.93  & -   \\ \hline
+        \multicolumn{4}{|c|}{\textbf{State Variables}}                                         \\ \hline
+        First coordinate of rear axle center   & \(r_1\)                         & -     & m   \\ \hline
+        Second coordinate of rear axle center  & \(r_2\)                         & -     & m   \\ \hline
+        Rear axle center speed                 & \(v_r\)                         & -     & m/s \\ \hline
+        Yaw angle                              & \(\psi\)                        & -     & rad \\ \hline
+        \multicolumn{4}{|c|}{\textbf{Others}}                                                  \\ \hline
+        Arc length of centerline               & \(x^*\)                         & -     & m   \\ \hline
+        Centerline                             & \(\bm{r}^*_\text{center}(x^*)\) & -     & m   \\ \hline
+        Speed projected on centerline          & \(\dot{x}^*_t\)                 & -     & m/s \\ \hline
+        Trajectory                             & \(\bm{r}'(t')\)                 & -     & m   \\ \hline
+        Arc length of path                     & \(x^*_l\)                       & -     & m   \\ \hline
+        Path                                   & \(\bm{r}^*(x^*_l)\)             & -     & m   \\ \hline
+        Reference speed                        & \(v^*\)                         & -     & m/s \\ \hline
+    \end{tabular}
+    \label{tab:parameters}
+\end{table}
+
+\end{document}

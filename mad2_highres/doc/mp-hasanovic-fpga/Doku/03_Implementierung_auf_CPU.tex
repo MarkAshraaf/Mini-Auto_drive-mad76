@@ -1,0 +1,242 @@
+\chapter{Implementierung auf CPU}
+
+In diesem Kapitel soll auf die Implementierung des Object-Tracking-Algorithmus auf der Intel-i7-CPU eingegangen werden. Zum einen soll erläutert werden, wie die Parallelisierung des Algorithmus auf der CPU funktioniert und zum anderen soll auch auf die Softwarearchitektur des Algorithmus eingegangen werden. Im Anschluss sollen die Ergebnisse anhand von Laufzeitmessungen ausgewertet werden und es soll gezeigt werden, wie viel Laufzeit durch die Parallelisierung gespart werden kann. 
+
+\section{Parallelisierung}
+
+\begin{figure}[h]
+\begin{center}
+	\includegraphics[scale=0.7]{images/parallel_cpu.png} 
+	\caption{Parallelisierung durch Datenparallelität}
+	\label{fig:parallel_cpu}
+\end{center}
+\end{figure}
+
+Der für dieses Projekt genutzte Prozessor war eine Intel-i7-CPU mit acht Kernen. Nutzt man diesen als OpenCL-Plattform stellt dieser mit seinen acht Kernen gleichzeitig acht CUs dar, auf denen die Operationen im Kernel parallel ausgeführt werden können. Für die Implementierung des parallelen Object-Tracking-Algorithmus wird vollständige Datenparallelität eingesetzt, es werden also alle Rechenoperationen gleichzeitig auf allen Daten ausgeführt. Die parallele Berechnung aller Partikel und Gewichte erreicht man, indem man die Kernelausführung durch Aufruf der \texttt{enqueueNDRangeKernel()}-API  triggert. Dabei muss für den Übergabeparameter für die \texttt{local size} der Wert \texttt{cl::NDRange(1)} übergeben werden. Die Operationen auf den Daten werden so ausgeführt, wie in Abbildung \ref{fig:parallel_cpu} gezeigt. Zuerst werden die Daten gelesen, dann wird der Rechenschritt ausgeführt und anschließend werden die Daten in die zuvor allokierten Speicherbereiche geschrieben.
+
+\section{Softwarearchitektur}
+
+Abbildung \ref{fig:architecture_cpu} zeigt den Aufbau des Object-Tracking-Algorithmus mit dem Parallelisierungsanteil auf der CPU. Der Algorithmus wird als ROS2-Node \texttt{smcoclnode} als Teil des gesamten MAD2-Systems ausgeführt. Der Algorithmus wird immer dann ausgeführt, wenn der ROS2-Knoten eine \texttt{CAROUTPUTS}-Nachricht empfängt. Da diese (theoretisch) alle 22ms ankommt, wird der Algorithmus auch alle 22ms ausgeführt. Zum Zeitpunkt $t$ werden die neuen Inhalte der \texttt{CAROUTPUTS}-Nachricht mitsamt den Partikeln aus dem Zeitschritt $t-1$ und dem Gewichtsvektor, der zuvor mit Nullen initialisiert wurde, von Host nach Device übertragen. Da hier die CPU sowohl Host als auch Device ist, werden die Daten nur in diejenigen Speicherbereiche transferiert, die zuvor mithilfe der OpenCL-Buffer-APIs allokiert wurden. Dadurch werden diese Daten für die Verarbeitung durch die implementierten Kernel vorbereitet. Die Übertragung von Host nach Device erfolgt über den OpenCL-API-Aufruf \texttt{enqueueWriteBuffer()}.
+
+\begin{figure}[h]
+\begin{center}
+	\includegraphics[scale=0.7]{images/architekur_cpu.png} 
+	\caption{Softwarearchitektur des Object-Trackings mit Parallelisierungsanteil auf CPU}
+	\label{fig:architecture_cpu}
+\end{center}
+\end{figure}
+
+
+Im rot gestrichelten Kasten befinden sich die Programmanteile, die auf dem (logischen) Device ausgeführt werden. Diese Programmanteile sind die Kernel, in denen die zuvor transferierten Daten parallel verarbeitet werden. In der hier gezeigten Implementierung gibt es drei Kernel: \texttt{Sampling}, \texttt{Gewichtung} und \texttt{Reduktion}. Diese drei Kernel werden nacheinander ausgeführt, sodass man zuletzt die Partikel, die Gewichte und das totale Gewicht (Summe aller Einzelgewichte) zum Zeitpunkt $t$ erhält. Anschließend werden diese mithilfe der OpenCL-API \texttt{enqueueReadBuffer()} vom Device an den Host übertragen. Auf dem Host findet dann noch das Resampling statt. \\
+
+Die Zufallszahlengenerierung sollte ursprünglich als eigener Kernel implementiert werden. Jedoch zeigte sich, dass bei der Nutzung von mehr als etwa 5000 Partikeln die Zufallszahlen nicht mehr verwendbar für das Object-Tracking waren, da das Fahrzeug nicht mehr zuverlässig lokalisiert werden konnte. Aus diesem Grund wurde der Zufallsgenerator nach Kapitel 2.3 als OpenCL-Funktion implementiert, die im Sampling-Kernel aufgerufen wird. Auf diesem Wege funktioniert die Lokalisierung unabhängig von der Anzahl der Partikel gleich zuverlässig.
+
+\subsection{Parallele Reduktion}
+
+\begin{figure}[h]
+\begin{center}
+	\includegraphics[scale=0.6]{images/reduction.png} 
+	\caption{Parallele Reduktion}
+	\label{fig:reduction}
+\end{center}
+\end{figure}
+
+Die Summe aller Einzelgewichte bei der sequentiellen Auführung des Object-Tracking-Algorithmus zu bestimmen, gestaltet sich sehr einfach, indem man nur eine for-Schleife verwendet. Möchte man nun die Summe aller Einzelgewichte im parallelisierten Algorithmus berechnen, gestaltet sich das ein wenig komplexer. \\
+
+In OpenCL herrschen dafür zwei Möglichkeiten: es existiert erstens eine Funktion \texttt{ato\-micAdd()}, mit der die Elemente unterschiedlicher Work-Items akkumuliert werden können. Bei dieser Möglichkeit gibt jedoch zwei Nachteile. Zum einen ist diese Funktion nur für Ganzzahlen definiert und zum anderen müssen die unterschiedlichen Work-Items ständig miteinander synchronisiert werden, was sehr auf Kosten der Laufzeit gehen kann. Aus diesen Gründen bedient man sich lieber der zweiten Methode, nämlich der \textit{Parallelen Reduktion}. Wie diese funktioniert lässt sich unter Einbeziehung von Abbildung \ref{fig:reduction} erklären. Man nehme an, man hat einen Vektor mit 256 Elementen und möchte nun die Summe aller Elemente berechnen. Nutzt man nun die parallele Reduktion, teilt man den Vektor in gleich große Teilvektoren und summiert diese parallel auf. In Bild \ref{fig:reduction} wird dieser Vektor in Teilvektoren mit jeweils acht Elementen aufgeteilt, also entstehen 32 gleich große Teilvektoren. Jeder dieser Teilvektoren wird in einer Iterationsschleife immer wieder in zwei gleich große Hälften (wieder Teilvektoren) zerlegt, wobei diese miteinander addiert werden. Das geschieht solange bis nicht mehr geteilt werden kann. Somit erhält man 32 parallel berechnete Teilsummen, die anschließend zu einer Gesamtsumme aufaddiert werden können. Dadurch reduziert man die Schleifendurchläufe auf dem Host in diesem Beispiel von 256 auf 32.\\
+
+\lstset{language=C}
+
+\begin{lstlisting}[frame=single]
+__kernel void wtotReduction(global float* w, global
+float* wtot, local float* localSums)
+{
+    int gid = get_global_id(0);
+    int lid = get_local_id(0);
+    int lsize = get_local_size(0);
+	
+    localSums[lid] = w[gid];
+
+    barrier(CLK_LOCAL_MEM_FENCE);
+
+    for (int i = lsize/2; i > 0; i >>= 1) {
+
+        if (lid < i)
+            localSums[lid] += localSums[lid + i];
+
+        barrier(CLK_LOCAL_MEM_FENCE);
+    }
+
+    if (lid == 0)
+        wtot[get_group_id(0)] = localSums[0];
+}
+
+\end{lstlisting}
+
+Der obere Codeausschnitt zeigt die Implementierung des Reduktionskernels als OpenCL-Kernel. Der Kernel besitzt drei Argumente. Das erste Argument ist ein Zeiger auf die Gewichtswerte im globalen Speicher, das zweite Argument ist ein Zeiger auf das Array mit den Teilsummen im globalen Speicher, die durch die Reduktionsoperation berechnet werden. Das letzte Argument dient als Platzhalter, um die Summen im lokalen Speicher berechnen zu können. \\
+
+Am Anfang werden drei Variablen definiert. Die Variable \texttt{gid} steht für die ID des Work-Items im globalen Raum, während \texttt{lid} für die ID des Work-Items in der jeweiligen Workgroup steht. \texttt{lsize} gibt die Größe der Workgroup an, also die Anzahl der Elemente der einzelnen Teilvektoren. Die Größe der Teilvektoren wird zur Implementierungszeit auf der Hostseite vorgegeben. Anschließend wird durch die Zuweisung in Zeile 8 der Gesamtvektor in die Teilvektoren aufgeteilt. Der Schritt in Zeile 10 dient zur Synchronisation der Work-Items in der Workgroup. Der Unterschied zur oben erwähnten \texttt{atomicAdd()}-Funktion ist, das bei dieser nur die Item im lokalen Raum synchronisiert werden müssen, sprich in der jeweiligen Workgroup. In der for-Schleife werden die Summen der Teilvektoren berechnet und nach jedem Schleifendurchlauf nochmals alle Items innerhalb der Workgroup synchronisiert. Zuletzt werden die Teilsummen in Zeile 21 in das Array im globalen Speicher geschrieben. Auf der Hostseite können dann die Teilsummen zu einer Gesamtsumme mithilfe einer einfachen for-Schleife aufaddiert werden, wodurch man schlussendlich das totale Gewicht erhält.
+
+\subsection{Synchronisation}
+
+\begin{figure}[h]
+\begin{center}
+	\includegraphics[scale=0.6]{images/präzedenzgraph_cpu.png} 
+	\caption{Präzedenzgraph für Algorithmus mit Parallelisierungsanteil auf CPU}
+	\label{fig:snych_cpu}
+\end{center}
+\end{figure}
+
+Um die in Abbildung \ref{fig:architecture_cpu} dargestellte Reihenfolge der Ausführung aller Kernel und gleichzeitig eine einigermaßen genaue Zeitmessung zu ermöglichen, müssen die OpenCL-API-Aurufe miteinander synchronisiert werden. In OpenCL geschieht das am besten durch die Verwendung der sogegannten \textit{Events}. Jede API hat die Möglichkeit eigene Events bei Beendigung der Ausführung auszulösen und auf andere Events vor Beginn der Ausführung zu warten. Somit lässt sich der Präzedenzgraph aus Abbildung \ref{fig:snych_cpu} darstellen. Es existieren für diese Implementierung sechs verschiedene Events: \texttt{writeParticlesEvent}, \texttt{writeWeightEvent}, \texttt{writeCaroutputsEvent}, \texttt{SamplingEvent}, \texttt{Weighting\-Event} und \texttt{ReductionEvent}. Die \texttt{enqueueWriteBuffer()}-APIs lösen bei Beendigung der Ausführung die ersten drei Events aus. Der Samplingkernel beginnt seine Rechnung erst, wenn diese Events ausgelöst wurden und löst am Ende das \texttt{Sampling\-Event} aus. Für die Gewichtung, die Reduktion und das Auslesen der berechneten Werte gilt das gleiche. Die ausgelösten und erwarteten Events lassen sich an den Pfeilen in Abbildung \ref{fig:snych_cpu} ablesen.
+
+\section{Ergebnisse der Laufzeitmessungen}
+
+An dieser Stelle soll gezeigt werden, wie viel Laufzeit gespart werden kann, wenn die Berechnungen des Object-Tracking-Algorithmus mithilfe von OpenCL auf die 8 Kerne der CPU verteilt werden. Da das Ziel dieser Arbeit nicht die Optimierung des Object-Trackings auf einer Multi-Core-CPU ist, sondern die Beschleunigung auf einem SoC mit FPGA, wurde die Implementierung nicht weiter optimiert. Es soll an dieser nur gezeigt werden, dass unter der Verwendung von OpenCL als Framework im Allgemeinen schon zu Laufzeiteinsparungen führt, auch wenn die Kernel und die Kommunikation zwischen Host und Device überhaupt nicht optimiert wird. \\
+
+Die Laufzeitmessungen wurden mithilfe der MBSAFE-Checkpoints durchgeführt. Zuerst wurde die Laufzeit des sequentiellen Object-Tracking-Algorithmus gemessen. Wie in Kapitel 2.1 beschrieben, arbeitet dieser in drei Schritten: dem Sampling, dem Weighting und dem Resampling. Die Überlegung an dieser Stelle ist, die Laufzeit vom Beginn des Samplings bis zum Ende des Resamplings zu messen und auch die Laufzeiten zwischen den einzelnen Schritten des Algorithmus. Somit erhält man als Ergebnis die Gesamtlaufzeit und die Laufzeit der einzelnen Rechenschritte, sodass sich ein Vergleich zwischen sequentiellem und parallelisiertem Algorithmus einfacher gestaltet. Für den sequentiellen Algorithmus gibt es somit vier Checkpoints: \texttt{SmcStart}, \texttt{SmcSampling}, \texttt{SmcWeighting} und \texttt{SmcPublish}. Von \texttt{SmcStart} bis \texttt{SmcSampling} wird die Ausführungszeit vom Start bis zum Ende des Samplings gemessen. Von \texttt{SmcSampling} bis \texttt{SmcWeighting} wird dann die Laufzeit vom Beginn bis zum Ende der Gewichtung gemessen. Zuletzt wird noch von \texttt{SmcWeighting} bis \texttt{SmcPublish} die Laufzeit des Resamplings gemessen. Somit stellt die Laufzeit von \texttt{SmcSampling} bis \texttt{SmcPublish} die Gesamtlaufzeit des Algorithmus dar. 
+
+\begin{figure}[h]
+\begin{center}
+	\includegraphics[scale=0.36]{images/CPU_30720_Particles.png} 
+	\caption{Laufzeiten des sequentiellen Object-Tracking-Algorithmus}
+	\label{fig:runtime_seq}
+\end{center}
+\end{figure}
+
+Abbildung \ref{fig:runtime_seq} zeigt die gemessen Laufzeiten des sequentiellen Object-Tracking-Algorith\-mus, wobei für den Partikelfilter 30720 Partikel konfiguriert wurden. Von oben nach unten zeigen die Subplots die Zeitmessungen für \textit{Sampling}, \textit{Weighting}, \textit{Resampling} und zuletzt für die Gesamtlaufzeit. Aufgelistet ist in jedem der Subplots von welchem bis welchem Checkpoint gemessen wurde. Hier wurde insgesamt von Checkpoint-ID 16 bis Checkpoint-ID 19 gemessen. Dabei entsprechen die Reihenfolge der Checkpoints derselben Reihenfolge wie weiter oben aufgelistet. Für die Übersicht wird die Zuordnung der Checkpoint-Namen zur jeweiligen ID nochmal hier aufgelistet.
+
+\begin{center}
+\begin{tabular}[h]{l|r}
+
+\textbf{Checkpoint-Name} & \textbf{Checkpoint-ID} \\
+
+\hline
+
+SmcStart & 16 \\
+
+\hline
+
+SmcSampling & 17 \\
+
+\hline
+
+SmcWeighting & 18 \\
+
+\hline
+
+SmcPublish & 19
+
+\end{tabular}
+\end{center}
+
+Die Laufzeiten sind, wie in der Abbildung erkennbar ist, in Mikrosekunden aufgetragen. In dieser Arbeit werden, um die Erklärungen zu vereinfachen, die Laufzeiten in Millisekunden umgerechnet. \\
+
+Im untersten Subplot ist die Gesamtlaufzeit aufgetragen. Man erkennt hier im Schnitt eine Laufzeit von etwa 8,7ms. Den größten Anteil der Laufzeit nimmt das Sampling ein, wie man am obersten Subplot erkennen kann. Das Resampling (zweiter Plot von unten) nimmt insgesamt am wenigsten Laufzeit in Anspruch. Somit sollte allein durch Reduzierung der Samplingzeiten einiges an Laufzeit eingespart werden können. \\
+
+\begin{figure}[h]
+\begin{center}
+	\includegraphics[scale=0.4]{images/OPEN_CL_30720_Particles_non_blocking.png} 
+	\caption{Laufzeiten des parallelisierten Object-Tracking-Algorithmus}
+	\label{fig:runtime_parallel}
+\end{center}
+\end{figure}
+
+Abbildung \ref{fig:runtime_parallel} zeigt die Laufzeitmessungen, die nach der Parallelisierung des Algorithmus gemacht wurden. Hier zeigen die Subplots von oben nach unten die Messungen für das \textit{Schreiben von Host nach Device}, \textit{Sampling}, \textit{Weighting}, \textit{parallele Reduktion}, \textit{Schreiben von Device nach Host}, \textit{Resampling} und zuletzt wieder für die Gesamtlaufzeit. In dieser Darstellung sind die IDs 16 bis 22 geplottet worden. Die untere Tabelle ordnet den Checkpoint-IDs wie zuvor ihre Namen zu.
+
+\begin{center}
+\begin{tabular}[h]{l|r}
+
+\textbf{Checkpoint-Name} & \textbf{Checkpoint-ID} \\
+
+\hline
+
+SmcStart & 16 \\
+
+\hline
+
+SmcWrite & 17 \\
+
+\hline
+
+SmcSampling & 18 \\
+
+\hline
+
+SmcWeighting & 19 \\
+
+\hline
+
+SmcReduction & 20 \\
+
+\hline 
+
+SmcRead & 21 \\
+
+\hline
+
+SmcPublish & 22 
+
+\end{tabular}
+\end{center}
+
+In dieser Aufnahme sind drei weitere Checkpoints dazugekommen: \texttt{SmcWrite}, \texttt{SmcRe\-duction} und \texttt{SmcRead}. Die Checkpoints \texttt{SmcWrite} und \texttt{SmcRead} sind dazu da, um die Zeiten der Datenübertragung von Host nach Device bzw. Device nach Host zu messen. \texttt{SmcReduction} misst die Laufzeit der parallelen Reduktion, die in Kapitel 3.2.1 erklärt wurde. Für die parallele Reduktion wurde das Array mit dem Partikelgewichten in gleich große Array mit jeweils 512 Elementen aufgeteilt. Somit entstehen 60 Teilsummen während der Reduktion. Die Checkpoints aus den oberen Tabellen wurden immer dann getriggert, nachdem die Events nach Kapitel 3.2.2 ausgelöst wurden und somit das Device mit dem Host synchronisiert wurde.\\
+
+Die Gesamtlaufzeit beträgt hier nur noch ungefähr 3,4ms. Somit wurde die Laufzeit um das 2,5-fache reduziert (es ist wieder anzumerken, dass das ohne Optimierung, sondern allein nur durch die Auslagerung des Samplings und der Gewichtung in OpenCL-Kernel erreicht wurde). Besonders das Sampling (zweites Subplot von oben) konnte auf etwa 49$\mu$s reduziert. werden. Besonders interessant ist, dass die parallele Reduktion der 30720 Partikelgewichte im Schnitt nur eine Rechenzeit von ungefähr 38$\mu$s in Anspruch. \\
+
+Komischerweise nimmt das Resampling hier mehr Laufzeit in Anspruch, als beim sequentiellen Algorithmus, was eigentlich wenig Sinn ergibt, da das Resampling nicht verändert wurde. Ein Grund für dieses Verhalten wäre, dass parallel zum Resampling noch OpenCL-Prozesse in der Command Queue bearbeitet werden und mit in die Laufzeitmessung fallen. Der größte Bottleneck jedoch scheint die Datenübertragung von Device nach Host zu sein. Diese braucht im Schnitt ca. 2,3ms. Es ist schwer vorstellbar, dass die reine Datenübertragung so viel länger dauert, als die eigentliche Berechnung. Jedoch könnte der Grund hier wieder darin liegen, dass parallel zur reinen Datenübertragung nur andere OpenCL-Prozesse die CPU in Anspruch nehmen. Um diese \glqq parasitären\grqq{} Prozesse herauszufiltern, müsste man einen Weg finden einzig und allein die Laufzeiten der API-Aufrufe zu messen. Eine Möglichkeit, das zu realisieren, wird im Kapitel \glqq Ausblick\grqq{} besprochen. Es konnte hier jedoch trotzdem gezeigt werden, dass durch einfache Parallelisierung der Rechenoperationen Laufzeit eingespart werden konnte.
+
+\section{Starten von MAD mit Partikelfilter}
+
+In diesem Unterkapitel soll kurz beschrieben werden, wie MAD samt Partikelfilter in der Softwaresimulation in Betrieb genommen wird. Die Voraussetzung dafür ist, dass OpenCL-Treiber für Intel installiert wurden. Auf eine Anleitung zur Installation wurde bereits in Kapitel 2.2 verwiesen. \\
+
+Das ROS2-Package des Partikelfilters heißt \texttt{mbmadlocatesmcocl} und befindet sich in \texttt{mad2/mad\_ws/src/}. Das entsprechende Launch-File befindet sich in \texttt{mad2/mad\_ws/\-src/mbmadcar/launch/} und heißt \texttt{simplectrlocl2.launch.py}. Da OpenCL Plattformunabhängigkeit bietet, ist es sinnvoll den Code so zu implementieren, dass beim Start die gewünschte Plattform ausgewählt werden kann, auf der die parallelen Codeanteile ausgeführt werden sollen. Um das zu erreichen werden beim Start des ROS2-Nodes drei Argumente übergeben: Das .cl-File, indem alle Kernel und dazugehörigen Funktionen implementiert sind, den Plattform- und den Devicenamen. Die verfügbaren Plattformen und Devices können durch den Aufruf von \texttt{clinfo} angezeigt werden. \\
+
+Der Variable \texttt{ocl\_krnl\_file} im Launch-File wird der Pfad des .cl-Files zugewiesen. \texttt{ocl\_platform} und \texttt{ocl\_device} bekommen den Plattform- bzw. den Devicenamen zugewiesen. Anschließend kann MAD mithilfe des Launch-Files gestartet werden. Der Befehl dazu lautet:
+
+\begin{center}
+\fbox{\parbox{0.8\textwidth}{\texttt{ros2 launch mbmadcar simplectrlocl2.launch.py}}}
+\end{center} 
+
+Anschließend werden alle im Launch-File konfigurierten ROS2-Nodes im Hintergrund gestartet und ausgeführt. Es sollte dann rviz2 erscheinen und Ähnliches wie in Abbildung \ref{fig:mad} zu sehen sein.
+
+\begin{figure}[h]
+\begin{center}
+	\includegraphics[scale=0.7]{images/Simulation.png} 
+	\caption{MAD mit Partikelfilter}
+	\label{fig:mad}
+\end{center}
+\end{figure}
+
+Nun kann das Fahrzeug zum Fahren gebracht werden. Das geschieht durch Ausführung eines weitern Pythonskripts, nämlich \texttt{send\_maneuver.py}, das sich in \texttt{mad2/\-mad\_ws/src/mbmadcar/scripts/} befindet. Der Befehl lautet:
+
+\begin{center}
+\fbox{\parbox{0.8\textwidth}{\texttt{ros2 run mbmadcar send\_maneuver.py <v\_max>}}}
+\end{center} 
+
+Mit dem Argument \texttt{v\_max} kann die Maximalgeschwindigkeit des Fahrzeugs vorgegeben werden. Die rote Punktewolke aus Bild \ref{fig:mad} sollte das Fahrzeug ab jetzt durchgehend verfolgen.
+
+\section{Zeitmessungen und Plotten der Histogramme}
+
+Die Laufzeiten in MAD werden mithilfe von \textit{lttng\footnote{\url{https://lttng.org/}}} gemessen. Die Zeitmessung sollte erst \textbf{nach} dem Starten der ROS2-Knoten erfolgen. Um mit der Zeitmessung zu beginnen, öffnet man ein neues Terminal, navigiert in \texttt{/mad/mad\_ws/} und führt 
+
+\begin{center}
+\fbox{\parbox{0.8\textwidth}{\texttt{./src/mbsafe/scripts/lttng.sh}}}
+\end{center} 
+
+aus. \\
+
+Nach mindestens drei Minuten Ausführungszeit beendet man die Zeitmessung mit 
+
+\begin{center}
+\fbox{\parbox{0.8\textwidth}{\texttt{lttng destroy}}}
+\end{center} 
+
+und öffnet in \texttt{/mad/mad\_ws/mbsafe/scripts/} das Skript \texttt{lttngview.py}. Hier passt man in Zeile 50 und 51 die Werte von \texttt{minCpID} und \texttt{maxCpId}, sodass nur die relevanten Zeitmessungen geplottet werden (siehe Checkpoint-ID-Tabellen in Kapitel 3.3). \\
+
+Um die Histogramme zu plotten führt man in \texttt{/mad/mad\_ws/}
+
+\begin{center}
+\fbox{\parbox{0.8\textwidth}{\texttt{./src/mbsafe/scripts/lttngview.py \textasciitilde /lttng-traces/mad-session-<YYYYMMDD>-<HHMMSS>\-/ust/uid/1000/64-bit/index}}}
+\end{center} 
+
+aus. \texttt{<YYYYMMDD>-<HHMMSS>} steht für Datum und Uhrzeit (mit Sekunden) der Zeitmessung. Anschließend sollten die Histogramme zu sehen sein.

@@ -1,0 +1,64 @@
+% pre-work
+% ======================================================================
+% % ToDo kennzeichnen
+\newcommand{\workTodo}[1]{\textcolor{red}{todo: #1}}
+
+% % Für Datum und Zeit in Fusszeile
+\newcommand{\workMarkDateTime}{\workTodo{\today{} - \thistime\ Uhr}}
+
+% % Alle Namen werden im Titel und im hyperref-Paket eingetragen
+
+ % <Typ> Studienarbeit, Dipolmarbeit, Studienarbeit oder Bachlor-Abschlussarbeit
+\newcommand{\workTyp}{Transferprojekt I}
+
+ % <Titel> der Arbeit
+\newcommand{\workTitel}{{Programmierung und Analyse der Mini-Auto-Drive-Geschwindigkeitsregelung in Rust}}
+
+% <Fakultät> z.B: Technik
+\newcommand{\workFakultaet}{Hochschulföderation SüdWest\xspace}
+
+ % <Studiengang> z.B. Kommunikationstechnik
+\newcommand{\workStudiengang}{Autonomes Fahren\xspace}
+
+% <Modul> z.B. Bahnplanung
+\newcommand{\workModul}{Nicht benutzt\xspace}
+
+% <Semester> mit Jahr z.B. Sommersemester 2008  
+\newcommand{\workSemester}{Sommer- /Wintersemester 2021/22\xspace}
+
+% <Name> des Studenten
+\newcommand{\workNameStudent}{Marius Lehmann\xspace}
+
+% <Matrikelnummer> des Studenten
+\newcommand{\workMatrikelNrStudent}{764810\xspace}
+
+% <Pruefer> Name des prüfenden (betreuenden) Professor an der Hochschule
+\newcommand{\workPruefer}{Prof. Dr.-Ing. Frank Tränkle\xspace} 
+
+% HS-Logo Name hier anpassen, Größe (wenn möglich) nicht ändern
+\newcommand{\workHSLogo}{\includegraphics[width=5cm]{fig/Header_Foot/HSE.png}}
+
+
+% %%% Nur bei Abschluss-Arbeiten
+
+% <Datum> der Abgabe der Arbeit (Eidesstatliche Erklärung)
+\newcommand{\workStartDatum}{06.08.2021\xspace}
+\newcommand{\workEndDatum}{06.12.2021\xspace}
+
+% <Zweitprüfer>
+\newcommand{\workZweitPruefer}{\workTodo{<Zweitprüfer>}\xspace}
+
+% <Zeitraum>
+\newcommand{\workZeitraum}{\workTodo{Zeitraum}\xspace}
+
+
+% %%% Nur bei Industrie-Arbeiten:
+
+% <Firma>
+\newcommand{\workFirma}{\workTodo{<Firma>}\xspace}
+
+% <Betreuer in der Firma>
+\newcommand{\workBetreuer}{\workTodo{<Betreuer in der Firma>}\xspace}
+
+% Firmenlogo Name hier anpassen, Größe (wenn möglich) nicht ändern
+\newcommand{\workFirmenLogo}{\includegraphics[width=5cm]{fig/Header_Foot/HfSW.png}} 

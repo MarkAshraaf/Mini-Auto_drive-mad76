@@ -1,0 +1,3 @@
+Heilbronn, 05.08.2020, Anmerkungen zur Dokumentation
+
+Sowohl die Dokumentation als auch die Präsentation sind mit dem Microsoft Office Paket von MacOS verfasst worden. Beim Öffnen der .docx sowie der .pptx Datei unter Windows kann es bei der Konvertierung zu Fehlern beim Anzeigen der Grafiken kommen. Aus diesem Grund sind beide Dokumente zusätzlich als PDF hochgeladen worden. Hier sind Layout und Grafiken identisch zu den vom Verfasser originalen Dokumenten. 

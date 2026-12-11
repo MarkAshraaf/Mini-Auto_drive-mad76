@@ -1,0 +1,135 @@
+\begin{thebibliography}{xx}
+
+\harvarditem{AMD/Xilinx}{2021a}{AMDXilinx.04.08.2023}
+AMD/Xilinx  \harvardyearleft 2021a\harvardyearright .
+\newblock {Kria Robotics Stack Documentation}.
+\newline\harvardurl{https://xilinx.github.io/KRS/sphinx/build/html/index.html}
+
+\harvarditem{AMD/Xilinx}{2021b}{AMDXilinx.}
+AMD/Xilinx  \harvardyearleft 2021b\harvardyearright .
+\newblock {Zynq Ultrascale+ MPSoC EV Blockdiagramm}.
+\newline\harvardurl{https://www.xilinx.com/content/dam/xilinx/imgs/products/zynq/zynq-ev-block.PNG}
+
+\harvarditem{AMD/Xilinx}{2022}{AMDXilinx.2022}
+AMD/Xilinx  \harvardyearleft 2022\harvardyearright .
+\newblock {Kria KR260 Robotics Starter Kit Produktseite}.
+\newline\harvardurl{https://www.xilinx.com/products/som/kria/kr260-robotics-starter-kit.html}
+
+\harvarditem{AMD/Xilinx}{2023a}{AMDXilinx.2023h}
+AMD/Xilinx  \harvardyearleft 2023a\harvardyearright .
+\newblock {Alveo Datacenter Karten Produktliste}.
+\newline\harvardurl{https://www.xilinx.com/products/boards-and-kits/alveo.html}
+
+\harvarditem{AMD/Xilinx}{2023b}{AMDXilinx.2023g}
+AMD/Xilinx  \harvardyearleft 2023b\harvardyearright .
+\newblock {How do I port KRS to a new board?}
+\newline\harvardurl{https://xilinx.github.io/KRS/sphinx/build/html/docs/howto.html\#how-do-i-port-krs-to-a-new-board}
+
+\harvarditem{AMD/Xilinx}{2023c}{AMDXilinx.2023e}
+AMD/Xilinx  \harvardyearleft 2023c\harvardyearright .
+\newblock {Kria KR260 Robotics Starter Kit User Guide (UG1092)}.
+
+\harvarditem{AMD/Xilinx}{2023d}{AMDXilinx.2023f}
+AMD/Xilinx  \harvardyearleft 2023d\harvardyearright .
+\newblock {Software Emulation Debug for Alveo Accelerators}.
+\newline\harvardurl{https://docs.xilinx.com/r/en-US/ug1393-vitis-application-acceleration/Software-Emulation-Debug-for-Alveo-Accelerators}
+
+\harvarditem{AMD/Xilinx}{2023e}{AMDXilinx.2023}
+AMD/Xilinx  \harvardyearleft 2023e\harvardyearright .
+\newblock {Vitis AI User Guide (UG1414)}.
+\newline\harvardurl{https://docs.xilinx.com/r/en-US/ug1414-vitis-ai}
+
+\harvarditem{AMD/Xilinx}{2023f}{AMDXilinx.2023b}
+AMD/Xilinx  \harvardyearleft 2023f\harvardyearright .
+\newblock {Vitis Unified Software Platform Documentation: Application
+  Acceleration Development (UG1393)}.
+\newline\harvardurl{https://docs.xilinx.com/r/en-US/ug1393-vitis-application-acceleration}
+
+\harvarditem{AMD/Xilinx}{2023g}{AMDXilinx.2023c}
+AMD/Xilinx  \harvardyearleft 2023g\harvardyearright .
+\newblock {Zynq UltraScale+ Device Technical Reference Manual (UG1085)}.
+
+\harvarditem{AMD/Xilinx}{2023h}{AMDXilinx.2023d}
+AMD/Xilinx  \harvardyearleft 2023h\harvardyearright .
+\newblock {Zynq UltraScale+ MPSoC Data Sheet: Overview (DS891)}.
+
+\harvarditem{{Anja Dierolf}}{27.09.2023}{AnjaDierolf.27.09.2023}
+{Anja Dierolf}  \harvardyearleft 27.09.2023\harvardyearright .
+\newblock {\em {Multi-Object-Tracking mit Partikelfilter in MATLAB/Simulink
+  f{\"u}r Mini-Auto-Drive}}, {Seminararbeit}, {Hochschule Heilbronn},
+  Heilbronn.
+
+\harvarditem{{Christie Trifelle Djeukwe
+  Kwuite}}{17.05.2020}{ChristieTrifelleDjeukweKwuite.17.05.2020}
+{Christie Trifelle Djeukwe Kwuite}  \harvardyearleft
+  17.05.2020\harvardyearright .
+\newblock {\em {Multi-Object-Tracking mit Partikelfilter auf NVIDIA Xavier}},
+  {Masterprojekt}, {Hochschule Heilbronn}, Heilbronn.
+
+\harvarditem[Gehrke et~al.]{Gehrke, Winzker, Woitowitz \harvardand\
+  Urbanski}{2017}{Gehrke.2017}
+Gehrke, W., Winzker, M., Woitowitz, R. \harvardand\ Urbanski, K.
+  \harvardyearleft 2017\harvardyearright .
+\newblock {\em {Digitaltechnik: Grundlagen, VHDL, FPGAs, Mikrocontroller}},
+  {Springer-Lehrbuch}, 7., {\"u}berarbeitete und aktualisierte auflage edn,
+  {Springer Vieweg}, Berlin.
+\newline\harvardurl{http://www.springer.com/de/book/978-3-662-49730-2}
+
+\harvarditem{{Khronos OpenCL Working
+  Group}}{2008}{KhronosOpenCLWorkingGroup.2008}
+{Khronos OpenCL Working Group}  \harvardyearleft 2008\harvardyearright .
+\newblock {The OpenCL Specification: Version 1.2}.
+
+\harvarditem{{Open Robotics}}{2022}{OpenRobotics.2022}
+{Open Robotics}  \harvardyearleft 2022\harvardyearright .
+\newblock {ROS2 Humble Dokumentation}.
+\newline\harvardurl{https://docs.ros.org/en/humble/index.html}
+
+\harvarditem{{Prof. Dr.-Ing. Frank
+  Tr{\"a}nkle}}{30.01.2023}{Prof.Dr.Ing.FrankTrankle.30.01.2023}
+{Prof. Dr.-Ing. Frank Tr{\"a}nkle}  \harvardyearleft
+  30.01.2023\harvardyearright .
+\newblock {Modellbasierte Softwareentwicklung: Band 2 -- Sensordatenfusion mit
+  Kalman-Filter: Manuskript Wintersemester 2022/23}.
+\newblock {Manuskript Wintersemester 2022/23}.
+
+\harvarditem{Scott}{2011}{Scott.2011}
+Scott, D.~W.  \harvardyearleft 2011\harvardyearright .
+\newblock {Box--Muller transformation}, {\em {WIREs Computational Statistics}}
+  {\bf 3}(2):~177--179.
+
+\harvarditem[{Sebastian Thrun} et~al.]{{Sebastian Thrun}, {Wolfram Burgard}
+  \harvardand\ {Dieter Fox}}{2005}{SebastianThrun.2005}
+{Sebastian Thrun}, {Wolfram Burgard} \harvardand\ {Dieter Fox}
+  \harvardyearleft 2005\harvardyearright .
+\newblock {Probabilistic Robotics}.
+
+\harvarditem[{Tiancheng Li} et~al.]{{Tiancheng Li}, {Miodrag Bolic}
+  \harvardand\ {Petar M. Djuric}}{n.d.}{TianchengLi.06.04.2015}
+{Tiancheng Li}, {Miodrag Bolic} \harvardand\ {Petar M. Djuric}
+  \harvardyearleft n.d.\harvardyearright .
+\newblock {Resampling Methods for Particle Filtering: Classification,
+  implementation, and strategies}.
+
+\harvarditem{{V{\'i}ctor Mayoral-Vilches}}{2021}{VictorMayoralVilches.2021}
+{V{\'i}ctor Mayoral-Vilches}  \harvardyearleft 2021\harvardyearright .
+\newblock {Kria Robotics Stack: A ROS 2-centric Approach for Hardware
+  Acceleration in Robotics}.
+
+\harvarditem{{Whitney Knitter}}{2022}{WhitneyKnitter.2022}
+{Whitney Knitter}  \harvardyearleft 2022\harvardyearright .
+\newblock {Getting Started with the Kria KR260 in Vivado 2022.1}.
+\newline\harvardurl{https://www.hackster.io/whitney-knitter/getting-started-with-the-kria-kr260-in-vivado-2022-1-33746d\#toc-platform-setup-2}
+
+\harvarditem{{Xiang Tian} \harvardand\ {Khaled Benkrid}}{2009}{XiangTian.2009}
+{Xiang Tian} \harvardand\ {Khaled Benkrid}  \harvardyearleft
+  2009\harvardyearright .
+\newblock {Mersenne Twister Random Number Generation on FPGA, CPU and GPU}.
+
+\harvarditem{Xilinx-Forum-Mitglied}{2022}{XilinxForumMitglied.08.08.2022}
+Xilinx-Forum-Mitglied  \harvardyearleft 2022\harvardyearright .
+\newblock {Create Custom Kria KV260 Platform with Petalinux {\&} Software {\&}
+  Hardware Emulation?}
+\newline\harvardurl{https://support.xilinx.com/s/question/0D54U00005TFqBFSA1/create-custom-kria-kv260-platform-with-petalinux-software-hardware-emulation?language\=en\_US}
+
+\end{thebibliography}

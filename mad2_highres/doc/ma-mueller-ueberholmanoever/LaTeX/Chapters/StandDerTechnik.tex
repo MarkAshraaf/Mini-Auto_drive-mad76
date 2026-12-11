@@ -1,0 +1,392 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%Stand der Technik%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Stand der Technik}\label{sec:StandDerTechnik}
+
+In diesem Kapitel findet zunächst in Abschnitt \ref{sec:MAD} eine kurze Vorstellung des \ac{MAD}-Projekts statt. Anschließend wird in Abschnitt \ref{sec:aktuellerStand} der aktuelle Stand des Projekts und die Vorarbeiten, auf denen diese Arbeit aufbaut, präsentiert. In Abschnitt \ref{section:Poly5} wird eine ausführliche Dokumentation des \ac{P5P} vorgestellt.
+
+\section{Mini-Auto-Drive}\label{sec:MAD}
+
+\ac{MAD} ist ein Projekt zur Entwicklung aller Softwareschichten des autonomen Fahrens für Lehrveranstaltungen, Abschlussarbeiten sowie Semesterprojekte und wurde 2017 von Ansgar Meroth und Frank Tränkle an der Hochschule Heilbronn gestartet. Dabei handelt es sich um einen Labor-Aufbau, bei dem ferngesteuerte Fahrzeuge auf einer vordefinierten Strecke fahren können. Benutzt werden batteriebetriebene Mini-Z-Fahrzeuge, welche im Maßstab 1:24 zu realen Autos stehen. Die Strecke besteht aus einer flexibel konfigurierbaren Karte, die aus Geraden, Kreisbögen, Klothoiden, Verzweigungen und Parkplätzen zusammenstellbar ist und per Beamer auf die Fahrfläche projiziert wird. Während der Fahrt kommunizieren die Fahrzeuge für die Steuerung per \ac{BLE} mit einem Linux-Rechner und werden per Infrarot-Kamera an der Decke lokalisiert. \citep{Trankle.2021}
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.6\textwidth]{Abbildungen/MAD}
+	\caption{Mini-Z-Auto am MAD-Prüfstand \citep{Trankle.2019}}
+	\label{fig:Mini-Z-Auto}
+\end{figure}
+
+
+Die Entwicklung der Software findet in der Regel in MATLAB/Simulink statt. Es wird die modellbasierte Softwareentwicklung nach dem Rapid-Prototyping-Verfahren angewendet, bei dem neue Softwarefunktionen durch Simulationen schnell ausgetestet werden können, bevor sie im realen Fahrzeug implementiert werden. Dementsprechend wird der Code nach erfolgreichen \acp{MiL-Test} in Simulink per Embebbed-Coder von Mathworks in C/C++-Code transformiert.
+
+\section{Aktueller Stand des Projekts}\label{sec:aktuellerStand}
+
+Diese Arbeit baut direkt auf der Bachelorarbeit \glqq Modellierung und Inbetriebnahme der sicheren Abstandsregelung und Aktivierung von Überholmanöver für Mini-Auto-Drive\grqq\ von Mirhad Hasanovic \citep{Hasanovic.2022} auf. Mirhad Hasanovic implementierte in seiner Arbeit für \ac{MAD} eine \ac{ACC}-Funktion mittels eines Zustandsautomaten, welcher unabhängig des aktuellen Fahrmanövers funktioniert. Außerdem wurde ein endlicher Zustandsautomat zum Wechsel in ein Überholmanöver entwickelt, sofern ein stillstehendes Auto erkannt wird. Die Planung des Überhol\hyp{}manövers findet mittel des von Frank Tränkle entwickelten \ac{P5P} \citep{Yan.2022b} statt, welcher die Bahnkurve des Überholvorgangs berechnet. Aktuell bietet dieser nur die Funktionalität zum Überholen von stehenden Fahrzeugen. Der genaue, funktionale Aufbau des \ac{P5P} wird im folgenden Kapitel \ref{section:Poly5} im Detail erläutert.
+
+Dank dieser Vorarbeiten kann ein Fahrzeug im \ac{MAD} durch \ac{ACC} seine Geschwindigkeit an ein fremdes Fahrzeug anpassen, sofern die eigene Soll-Geschwindigkeit größer als die des vorausfahrenden Fahrzeugs ist. Sobald ein stehendes Fahrzeug vor dem eigenen Fahrzeug (Ego-Fahrzeug) erkannt wird oder ein vorausfahrendes Fahrzeug zum Stillstand kommt, wird ein Überholmanöver initiiert. Sofern das zu überholende Fahrzeug eine Geschwindigkeit größer null besitzt oder während des Manöver aus dem Stillstand losfährt, kann das Überholmanöver nicht abgeschlossen werden. In Abbildung \ref{fig:ueberholmanoever_stehend} ist das aktuell mögliche Überholmanöver eines stehenden, zweiten Fahrzeugs (rot) dargestellt.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.7\textwidth]{Abbildungen/ueberholmanoever_stehend_hasanovic}
+	\caption{Überholmanöver eines stehenden Fahrzeugs in Simulink \citep{Hasanovic.2022}}
+	\label{fig:ueberholmanoever_stehend}
+\end{figure}
+
+
+
+
+\section{Poly5-Planner}\label{section:Poly5}
+
+\subsection{Allgemeiner Aufbau}\label{section:P5Allgemein}
+Beim Poly5-Planner (\ac{P5P}) oder auch Poly5LaneChangePlanner, handelt es sich um einen von Frank Tränkle entwickelten Algorithmus zur Berechnung von Bahnkurven bei \"Uberholman\"overn im \ac{MAD}. Namensgebend für den Algorithmus sind Polynome 5. Grades (kurz. Poly5), durch die der Bahnverlauf des Überholmanövers berechnet wird. Neben den Polynomen ist ein sogenanntes \glqq Occupancy Grid\grqq eine weitere elementare Grundlage für die Funktionsweise . Bei diesem handelt es sich um ein Raster, das zur Überprüfung von Kollisionen auf den Bahnkurven benutzt wird. In \ref{section:Occupancy_Grid} und \ref{section:Trajetorienberechnung} wird auf diese beiden Grundlagen genauer eingegangen.
+
+Allgemein besteht der Algorithmus aus vier MATLAB-Skripten, die jeweils eine Klasse mit gleichem Namen enthalten.
+
+\begin{table}[ht]
+	\begin{tabularx}{1\textwidth}{l|l}
+		\hline
+		Klasse                          & Funktionen                                                                      \\ \midrule
+		\texttt{Grid}                   & \tabitem Erzeugen des Occupancy Grid                                            \\
+		                                & \tabitem Aufnahme der Hindernisse in das Grid                                   \\
+		                                & \tabitem Kollisionserkennung                                                    \\ \hline
+		\texttt{Poly5LaneChangePlanner} & \tabitem Oberste Ebene des Algorithmus                                          \\
+		                                & \tabitem Initialisierung des Planers                                            \\
+		                                & \tabitem Funktion zum Start der Planung eines Überholmanövers                   \\ \hline
+		\texttt{Poly5PathPlanner}       & \tabitem Planung der zu fahrenden Bahnkurve in Abhängigkeit der \\
+		& \quad Bogenlänge $\vec{s}(x)$                                   \\
+		                                & \tabitem Berechnung der Wegpunkte                                               \\
+		                                & \tabitem Validierung der Bahnkurve                                            \\ \hline
+		\texttt{Poly5TrajPlanner}       & \tabitem Berechnung der quintischen Polynome $\vec{s}(t)$ für den Spurwechsel   \\
+		                                & \tabitem Ausgabe des Endpunkts des Spurwechsels                                 \\
+		                                & \tabitem Speicherung aller Wegpunkte des Spurwechsels                           \\ \hline
+	\end{tabularx}
+	\caption{Klassen des \ac{P5P}}
+	\label{tab:KlassenP5P}
+\end{table}
+
+Wie in Tabelle \ref{tab:KlassenP5P} beschrieben wird, muss für die Verwendung des \ac{P5P} zunächst die \linebreak\texttt{Poly5LaneChangePlanner}-Klasse, die als oberste Ebene fungiert, initialisiert werden. Für die Initialisierung der Klasse werden fünf verschiedene Inputs benötigt. Diese werden in Tabelle \ref{tab:InputsP5P} vorgestellt. 
+
+\begin{table} [H]
+	\centering
+	\begin{tabular}{l|l}
+		Inputvariable          & Beschreibung                         \\ \midrule
+		\texttt{ds}            & Größe der Zellen des Occupancy Grids \\
+		\texttt{track}         & Struct der Strecke                   \\
+		\texttt{P\_p\_rear\_1} & Position der Hinterachse des Autos   \\
+		\texttt{P\_p\_c\_1 }   & Länge des Autos                      \\
+		\texttt{P\_p\_c\_2}    & Breite des Autos
+	\end{tabular}
+	\caption{Inputs der Initialisierung des Poly5LaneChangePlanner}
+	\label{tab:InputsP5P}
+\end{table}
+
+Um  mit dem Planer eine Überholmanöver zu berechnen, wird die Funktion \linebreak\texttt{Poly5LaneChangePlanner.plan()} aufgerufen. Diese benötigt sechs verschieden Inputs, die in Tabelle \ref{tab:InputsP5Pplan} beschrieben werden. Zusätzlich zu diesen Inputs kommen bei der Weiterentwicklung des Planers neue, optionale Inputs hinzu, welche bei der Beschreibung der Entwicklung entsprechend vorgestellt werden.
+
+\begin{table} [H]
+	\centering
+	\begin{tabular}{l|l}
+		Inputvariable  & Beschreibung                                                 \\ \midrule
+		\texttt{carid}          & ID des Fahrzeugs, für welches das Manöver geplant werden soll \\
+		\texttt{poses}          & Positionen und Geschwindigkeiten der Fahrzeuge               \\
+		\texttt{laneid0}        & ID der Startspur                                             \\
+		\texttt{laneide}        & ID der Überholspur                                           \\
+		\texttt{kappaLimit}     & Begrenzung des Lenkwinkels für die Validierung der Bahnkurve          \\
+		\texttt{lookbackLength} & Bogenlänge, die für die Positionierung zurückgeschaut wird
+	\end{tabular}
+	\caption{Inputs der Funktion Poly5LaneChangePlanner.plan()}
+	\label{tab:InputsP5Pplan}
+\end{table}
+
+\clearpage
+\subsection{Occupancy Grid}\label{section:Occupancy_Grid}
+
+Wie in Kapitel \ref{section:P5Allgemein} bereits erklärt, handelt es sich beim sogenannten \glqq Occupancy Grid\grqq\ um ein zentrales Element des \ac{P5P}. Es ist eine Methode, um die Position von Objekten auf einer Art Karte darzustellen. Die darzustellende Umgebung wird dafür in viele gleich große Pixel aufgeteilt. Jedes Feld besitzt dabei eine binäre Variable, die angibt, ob der Ort, welchen das Pixel widerspiegelt, aktuell von einem Objekt besetzt ist. Im belegten Zustand nimmt die Variable den Wert \glqq 1\grqq\ an und im freien Zustand den Wert \glqq 0\grqq. Das Grid wird dafür als Nullmatrix initialisiert, wobei Hindernisse später durch integrierte Funktionen hinzugefügt werden können. Die Größe der Matrix ist dabei abhängig von der Größe der abzubildenden Strecke und der definierten Größe eines Pixels. Alle Funktionen, die das Occupancy Grid direkt beeinflussen oder benutzen, befinden sich in dem Skript \texttt{+Mbc/Grid.m}, das die Klasse \texttt{Grid} enthält.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=1.0\textwidth]{Abbildungen/OccupancyGrid}
+	\caption{Darstellung der Strecke im Occupancy Grid}
+	\label{fig:OccupancyGrid}
+\end{figure} 
+
+Da das Auto die Streckenbegrenzungen nicht überfahren soll, werden diese im Occupancy Grid auch als Hindernisse gehandhabt, mit denen nicht kollidiert werden soll. In Abbildung \ref{fig:OccupancyGrid} ist die Matrix des Occupancy Grids für eine leere Strecke als Bild dargestellt. Besetzte Pixel, also hier die Streckenbegrenzungen, werden weiß dargestellt und alle freien Pixel schwarz.
+
+Nachdem das Grid einmal initialisiert wurde, kann mit der Funktion \texttt{Grid.path} eine beliebige Stre\hyp{}cke übergeben werden. Die Strecke wird bereits bei der Initialisierung des Planers übergeben und dementsprechend sofort nach der Initialisierung des Grids in dieses integriert. Das Occupancy Grid inklusive Strecke wird als \texttt{Grid.staticGrid} abgespeichert. Dieses statische Grid verändert sich während der Fahrt nicht und kann für jede Kollisionsüberprüfung als Grundlage herangezogen werden.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=1.0\textwidth]{Abbildungen/OccupancyGrid_Car}
+	\caption{Hinzufügen eines Autos als Hindernis im Occupancy Grid}
+	\label{fig:OccupancyGrid_Car}
+\end{figure} 
+
+Die dynamischen Hindernisse, also andere Fahrzeuge, müssen für jede Kollisionsberechnung aktualisiert werden. Dafür wird die Funktion \texttt{Grid.updateDynamic} verwendet. Dieser werden die Koordinaten und die Ausrichtung eines fremden Autos übergeben. Da die Länge und Breite der Autos immer gleich und bereits im Skript hinterlegt ist, reichen diese positionsbezogenen Angaben, um ein Rechteck für das Auto in das Grid einzuzeichnen. Dafür müssen zuvor die absoluten Koordinaten in die Zeilen und Spalten der Matrix umgerechnet werden. In Abbildung \ref{fig:OccupancyGrid_Car} ist ein Occupancy Grid mit einem beispielhaften Auto als Hindernis dargestellt.
+
+Für jeden berechneten Wegpunkt des Überholmanövers muss eine Kollisionsüberprüfung stattfinden. Es wird überprüft, ob das Ego-Fahrzeug mit einem Hindernis oder der Fahrbahnmarkierung in Kontakt kommt. Dafür wird für den aktuellen Zeitschritt die Position des fremden Autos mittels \texttt{Grid.updateDynamic} in das statische Grid eingetragen. Dies erfolgt über mehrere Funktionen, die sich gegenseitig aufrufen:
+
+\begin{equation*}
+	\mathtt{Grid.updateDynamic} \rightarrow \mathtt{Grid.car} \rightarrow \mathtt{Grid.rect} \rightarrow \mathtt{Grid.pixel}
+\end{equation*}
+
+Diese Funktionen führen nacheinander das Zurücksetzen aufs statische Grid, die Berechnung des Mittelpunkts der Hinterachse, die Berechnung des Rechtecks und das Eintragen der Pixel in die Matrix durch. In Abbildung \ref{fig:flowchart_Grid} ist dieses Vorgehen in einem Flussdiagramm abgebildet.
+
+
+\input{Chapters/UpdateGridFlowchart}
+\vspace{0.5cm}
+
+Nach dem Update des dynamischen Grids wird erneut die Funktion \texttt{Grid.car} verwendet. Im Falle der Kollisionsüberprüfung wird der Funktion, zusätzlich zur Pose des Ego-Fahrzeugs, eine boolesche Variable übergeben, mit der gesteuert werden kann, dass keine Pixel platziert werden sollen. In diesem Fall erfolgt der Ablauf wie in Abbildung \ref{fig:flowchart_Grid} beschrieben. Der einzige Unterschied ist, dass in diesem Fall \texttt{Grid.pixel} keine Variablen der Matrix ändert, sondern nur ausgibt, ob der betrachtete Pixel aktuell leer ist. Sofern alle Pixel des Rechtecks des Ego-Fahrzeugs leer sind, ist die Kollisionsprüfung erfolgreich und ein positiver Rückgabewert wird von \texttt{Grid.car} ausgegeben. Auch wenn nur ein Pixel bereits besetzt ist, wird bei der Kollisionsüberprüfung von \texttt{Grid.car} ein \texttt{False} ausgegeben. Zum besseren Verständnis ist die Kollisionsüberprüfung in Abbildung \ref{fig:MatrixUeberlagerung} in vereinfachter Form grafisch dargestellt. In dieser sind sowohl das Ego-Fahrzeug, als auch das dynamische Grid in Matrix-Form dargestellt. Durch Überlagerung beider Matrizen wird die Kollision schließlich überprüft.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=1.0\textwidth]{Abbildungen/MatrixUeberlagerung}
+	\caption{Vereinfachte Matrixüberlagerung bei der Kollisionsüberprüfung}
+	\label{fig:MatrixUeberlagerung}
+\end{figure}
+\clearpage
+
+\subsection{Trajektorienberechnung}\label{section:Trajetorienberechnung}
+Die Berechnung der Bahnkurve des Überholmanövers wird auf die zwei Spurwechsel aufgeteilt. Das heißt, dass der Spurwechsel von der Ursprungsspur zur Überholspur und der Wechsel zurück auf die ursprüngliche Spur separat betrachtet werden. Die Bahnkurven werden jeweils durch zwei Polynome 5. Grades definiert. Die Verwendung dieser quintalen Polynomse bringt drei wesentliche Vorteile mit sich:
+
+\begin{enumerate}
+	\item \textbf{stetige Differenzierbarkeit} \\
+	Ein Polynom 5. Grades, sowie seine ersten vier Ableitungen, sind stetig differenzierbar. Das bedeutet, wenn die Position des Autos durch ein Polynome 5. Grades abgebildet wird, sind die Funktionen der Geschwindigkeit, der Beschleunigung und des Rucks des Fahrzeugs stetig differenzierbar. Deshalb sind keine unerwünschten Sprünge in deren Funktionsverlauf vorhanden.
+	\item \textbf{Randbedingungen} \\
+	Ein Polynom n. Ordnung besitzt immer $n+1$ variable Koeffizienten und kann damit auch $n+1$ Bedingungen erfüllen. Ein Polynom 5. Grades besitzt dementsprechend $5+1=6$ Koeffizienten ($c_{0},c_{1},c_{2},c_{3},c_{4},c_{5}$), die es definieren. Das bedeutet, dass sechs Bedingungen vorgegeben werden können, die das zu berechnende Polynom erfüllen muss. Dadurch kann also die Position, die Geschwindigkeit und die Beschleunigung des Auto,s sowohl beim Start als auch beim Ende des Spurwechsels, vorgegeben werden.
+	\item \textbf{Optimierung des Rucks} \\
+	In \cite{Takahashi.1989} wird hergeleitet, dass ein Polynom der 5. Ordnung optimal ist, um plötzliche Beschleunigungsänderungen zu verhindern. Für die Optimierung wird als Kostenfunktion, die minimiert werden soll, das Integral der Ruckquadrate definiert. Durch die Euler-Lagrange-Gleichung lässt sich ableiten, dass diese Kostenfunktion minimal ist, sofern die 6. Ableitung gleich null ist. Da dies der Fall bei Polynomen 5. Grades ist, sind diese ruckoptimiert und dementsprechend ideal für die Bahnplanung.
+\end{enumerate}
+
+\textbf{Berechnung Polynom 5. Grades}
+
+Die Position des Autos wird im MAD über die kartesischen Koordinaten $s_{1}$ und $s_{2}$ dargestellt. Um nun eine Trajektorie für den Bahnverlauf zu definieren muss zusätzlich die Position 
+\begin{equation}
+	\centering
+	\mathbf{s} = \left( \begin{array}{c}
+		s_{1}\\
+		s_{2}
+	\end{array}\right)
+\end{equation}
+in Abhängigkeit zum aktuellen Zeitpunkt $t$ gesetzt werden: 
+\begin{equation}
+	\centering
+	s(t) = \left( \begin{array}{c}
+		s_{1}(t)\\
+		s_{2}(t)
+	\end{array}\right);\quad t\in\left[t_{0}, t_{e}\right]
+\end{equation}
+
+Ein Polynom 5. Grades besitzt die allgemeine Form:
+\begin{equation}
+	\centering
+	s_i(t) = c_{5}t^5 + c_{4}t^4 + c_{3}t^3 + c_{2}t^2 + c_{1}t + c_{0}, \quad mit\ i \in{1,2}
+	\label{eq:Pol5}
+\end{equation}
+Um einen Bahnverlauf zu bekommen, müssen die Koeffizienten $a_{5},a_{4},a_{3},a_{2},a_{1},a_{0}$ bestimmt werden. Um sechs Koeffizienten zu bestimmen, müssen sechs Bedingungen vorgegeben werden. Im \ac{P5P} werden dafür Position, Geschwindigkeit und Beschleunigung zum Start und Ende des Spurwechsels vorgegeben: $\left[s_{0},\dot{s}_{0},\ddot{s}_{0},s_{e},\dot{s}_{e},\ddot{s}_{e}\right]$. Um mit diesen Bedingungen ein Gleichungsystem aufstellen zu können, muss die Funktion der Position (\ref{eq:Pol5}) zweimal abgeleitet werden, sodass man die Funktionen für Geschwindigkeit und Beschleunigung erhält:
+\begin{align}
+	\dot{s}_i(t) &= 5c_{5}t^4 + 4c_{4}t^3 + 3c_{3}t^2 + 2c_{2}t + c_{1}, \quad mit\ i \in{1,2}\\
+	\ddot{s}_i(t) &= 20c_{5}t^3 + 12c_{4}t^2 + 6c_{3}t + 2c_{2}, \quad mit\ i \in{1,2}
+\end{align}
+
+Für den Zeitraum $\left[t_{0}, t_{e}\right]$ lässt sich mit $t_{0} = 0$ folgendes Gleichungssystem aufstellen:
+\begin{align}
+	\begin{split}
+		s_{0} &= c_{0} \\
+		\dot{s}_{0} &= c_{1} \\
+		\ddot{s}_{0} &= 2c_{2} \\
+		s_{e} &= c_{5}t_{e}^5 + c_{4}t_{e}^4 + c_{3}t_{e}^3 + c_{2}t_{e}^2 + c_{1}t_{e} + c_{0}\\ 
+		\dot{s}_{e} &= 5c_{5}t_{e}^4 + 4c_{4}t_{e}^3 + 3c_{3}t_{e}^2 + 2c_{2}t_{e} + c_{1} \\
+		\ddot{s}_{e} &= 20c_{5}t_{e}^3 + 12c_{4}t_{e}^2 + 6c_{3}t_{e} + 2c_{2} \\
+	\end{split}	
+\end{align}
+in Matrix-Schreibweise:
+\begin{equation}
+	\left[\begin{array}{c}
+		s_{0}\\ \dot{s}_{0}\\ \ddot{s}_{0}\\ s_{e}\\ \dot{s}_{e}\\ \ddot{s}_{e}
+	\end{array}\right] = \left[\begin{array}{cccccc}
+		0         & 0         & 0        & 0       & 0     & 1 \\
+		0         & 0         & 0        & 0       & 1     & 0 \\
+		0         & 0         & 0        & 2       & 0     & 0 \\
+		t_{e}^5   & t_{e}^4   & t_{e}^3  & t_{e}^2 & t_{e} & 1 \\
+		5t_{e}^4  & 4t_{e}^3  & 3t_{e}^2 & t_{e}   & 1     & 0 \\
+		20t_{e}^3 & 12t_{e}^2 & 6t_{e}   & 2       & 0     & 0
+	\end{array}\right]\cdot\left[\begin{array}{c}
+	c_{5}\\c_{4}\\c_{3}\\c_{2}\\c_{1}\\c_{0}
+	\end{array}\right]
+\end{equation}
+
+Durch Umstellung nach den Koeffizienten erhält man den Koeffizientenarray \textbf{c}:
+
+\begin{equation}
+	\mathbf{c}=\left( \begin{array}{c}
+		a_{5}\\
+		a_{4}\\
+		a_{3}\\
+		a_{2}\\
+		a_{1}
+	\end{array}\right)= \left(\begin{array}{c}
+	-\frac{(12s_{0} - 12s_{e} + 6\dot{s}_{0}t_e + 6\dot{s}_{e}t_{e} + \ddot{s}_{0}t_{e}^2 - \ddot{s}_{e}t_{e}^2)}{2t_{e}^5}\\
+	-\frac{(30s_{0} - 30s_{e} + 16\dot{s}_{0}t_e + 14\dot{s}_{e}t_{e} + 3\ddot{s}_{0}t_{e}^2 - 2\ddot{s}_{e}t_{e}^2)}{2t_{e}^4}\\
+	-\frac{(20s_{0} - 20s_{e} + 12\dot{s}_{0}t_e + 8\dot{s}_{e}t_{e} + 3\ddot{s}_{0}t_{e}^2 - \ddot{s}_{e}t_{e}^2)}{2t_{e}^3}\\
+	\frac{\ddot{s}_{0}}{2}\\
+	\dot{s}_{0}\\
+	s_{0}
+	\end{array}\right)
+	\label{eq:coeffcalc}
+\end{equation}
+
+\textbf{Umsetzung im Poly5-Planer}
+
+Beim \ac{P5P} läuft die Berechnung der Polynome der Trajektorie im Skript \texttt{Poly5TrajPlanner.m} ab. Nachdem der Trajektorienplaner einmal initialisiert wurde, können mit der Funktion \linebreak\texttt{Poly5TrajPlanner.plan()} die Koeffizienten des Polynom für einen Spurwechsel berechnet werden. Der genaue Ablauf dieser Funktion wird im Algorithmus \ref{alg:TrajPlan} dargestellt. Bei Betrachtung der Funktion erkennt man, dass sich der Ablauf nach der Hälfte fast identisch wiederholt. Das ist nötig, da die erste Berechnung von $t_{e}$ (Zeile 2) zu ungenau ist, weil der verwendete Weg eine gerade Linie von $s_{0}$ nach $s_{e}$ ist. Nachdem erst für dieses sehr ungenau $t_{e}$ das Polynom 5. Grades bestimmt wird, kann eine bessere Abschätzung des Weges durch das Integral des Geschwindigkeitspolynom stattfinden. Mit dieser besseren Abschätzung wird dann das eigentliche Polynom für den Spurwechsel berechnet.
+
+\begin{algorithm}
+	\caption{\texttt{Poly5TrajPlanner.plan()}}\label{alg:TrajPlan}
+ 	\hspace*{\algorithmicindent} \textbf{Input} $s_{0},\dot{s}_{0},\ddot{s}_{0},s_{e},\dot{s}_{e},\ddot{s}_{e}, v_{ref}$\\
+	\hspace*{\algorithmicindent} \textbf{Output} $x_{e}$
+	\begin{algorithmic}[1]
+		\State $n_{steps} \gets 20$
+		\State $t_{e} \gets \frac{s_{e}-s_{0}}{v_{ref}}$
+		\State $\textbf{planPolys}(s_{0},\dot{s}_{0},\ddot{s}_{0},s_{e},\dot{s}_{e},\ddot{s}_{e},t_{e})$ \Comment{Funktion zur Berechnung der Polynome nach \ref{eq:coeffcalc}}
+		\State $t \gets linspace(0,t_{e},n_{steps})$
+		\State $v \gets \sqrt{\dot{s}_{1}(t)^2+\dot{s}_{2}(t)^2}$
+		\State $x_{e} \gets$ \textbf{integrate} $v(t)$ 		
+		\Statex
+		\State $t_{e} \gets \frac{x_{e}}{v_{ref}}$
+		\State $\textbf{planPolys}(s_{0},\dot{s}_{0},\ddot{s}_{0},s_{e},\dot{s}_{e},\ddot{s}_{e},t_{e})$
+		\State $t \gets linspace(0,t_{e},n_{steps})$
+		\State $v \gets \sqrt{\dot{s}_{1}(t)^2+\dot{s}_{2}(t)^2}$
+		\State $x_{e} \gets$ \textbf{integrate} $v(t)$
+	\end{algorithmic}
+\end{algorithm}
+
+Anzumerken ist, dass der Output der Funktion nicht das Polynom ist, sondern die Bogenlänge, die beim Spurwechsel zurückgelegt wird. Diese Bogenlänge ist für die Planung des gesamten \linebreak Überholmanövers wichtig. Das Polynom selbst wird in der \texttt{Poly5TrajPlanner}-Klasse in Form der Koeffizienten gespeichert. Aufgrund der Zweidimensionalität der Position werden die Koeffizienten auch in einem zweidimensionalen Array gespeichert. Dementsprechend ergeben sich für zwei Koordinaten $s_{1}$ und $s_{2}$ zwei verschiedene Polynome. Die genauen Wegpunkte des Spurwechsels können anschließend durch die Funktion \texttt{Poly5TrajPlanne.val()} für beliebige Bogenlängen ausgelesen werden. 
+
+\clearpage
+\subsection{Gesamtablauf}\label{sec:P5PGesamtablauf}
+
+In diesem Kapitel soll ein Verständnis dafür geschaffen werden, wie der \ac{P5P} funktioniert. Die Umsetzung des Occupancy Grid und der Trajektorienberechnung werden bereits in Abschnitt \ref{section:Occupancy_Grid} und \ref{section:Trajetorienberechnung} erklärt und deshalb in diesem Abschnitt nicht weiter ausgeführt. Der Fokus im Folgenden soll auf den Klassen \texttt{Poly5LaneChangePlanner} und \texttt{Poly5PathPlanner} liegen, die im Vorherigen nur oberflächlich betrachtet werden.
+
+\textbf{Poly5LaneChangePlanner}
+
+Um den \ac{P5P} verwenden zu können, muss zunächst die \texttt{Poly5LaneChangePlanner}-Klasse initialisiert werden. Die benötigten Inputs werden bereits in Tabelle \ref{tab:InputsP5P} erklärt. Bei der Initialisierung werden zusätzlich zu den privaten Klassenvariablen auch das statische Occupancy Grid mit Spurbegrenzungen initialisiert. Außerdem werden für neun Bahnkurven die \texttt{Poly5PathPlanner}-Klasse im \linebreak Array \texttt{paths} initialisiert, sodass verschiedene Bahnkurven für das Überholmanöver berechnet werden können.
+
+\begin{algorithm}[h]
+	\caption{\texttt{Poly5LaneChangePlanner.plan()}}\label{alg:P5Pplan}
+	\hspace*{\algorithmicindent} \textbf{Input} $carid, poses, landeid0, laneide, kappaLimit$\\
+	\hspace*{\algorithmicindent} \textbf{Output} $points, coefs, valid$
+	\begin{algorithmic}[1]
+		\State $dxStarts \gets linspace(2,0,8)$
+		\If{$currentPath \neq defaultPath$} \Comment{Überprüfung, ob aktuelle Bahnkurve noch valide ist}
+		\State $valid \gets currentPath.\textbf{validate()}$
+		\If{$valid$}
+		\State \textbf{return} $currentPath$
+		\EndIf
+		\EndIf
+		\State $xpose \gets \textbf{mbc\_spline\_get\_nearest()}$ \Comment{Detektion des nächsten Punkts auf dem Streckenspline}
+		\State $i \gets 1$
+		\State $paths\left\{1\right\} \gets \textbf{planNoLaneChange()}$
+		\For{$dxStarts$}
+		\State $i \gets i+1$
+		\State $paths\left\{i\right\}.\textbf{plan()}$ \Comment{Funktion zur Planung der Bahnkurve des Überholmanövers}
+		\EndFor
+		\For{$i=1:nPaths$}
+		\State $valid \gets paths\left\{i\right\}.\textbf{validate()}$
+		\If{$valid$}
+		\State \textbf{return} $paths\left\{i\right\}$
+		\EndIf
+		\EndFor
+	\end{algorithmic}
+\end{algorithm}
+
+Nach der Initialisierung kann sofort durch die \texttt{Poly5LaneChangePlanner.plan()}-Funktion ein Überholmanöver geplant werden. Auch hier sind die benötigten Inputs bereits in Tabelle \ref{tab:InputsP5Pplan} aufgelistet. Der wesentliche Ablauf der Funktion wird im Algorithmus \ref{alg:P5Pplan} dargestellt. In der Funktion wird zunächst überprüft, ob beim letzten Aufruf der Funktion bereits eine Bahnkurve berechnet wurde und wenn ja, ob diese noch verwendet werden kann. Ist dies der Fall, wird dieser ausgegeben und die Funktion beendet. Falls keine valide Bahnkurve vorhanden ist, werden neue Bahnkurven berechnet. Da die Berechnung dieser, bei unveränderten Inputs, immer gleich abläuft, müssen unterschiedliche Startpunkte für die Bahnkurven vorgegeben werden. Dies passiert über den gleich verteilten Array \texttt{dxStarts}, welcher unterschiedliche Distanzen zum Start des Überholmanöver vorgibt. Zuerst wird der ersten Bahnkurve die Strecke ohne Spurwechsel zugeteilt, anschließend werden die unterschiedlichen Startpunkte \texttt{dxStarts} in einer For-Schleife durchlaufen und jeweils eine zugehörige Bahnkurve für ein Überholmanöver berechnet. Diese Berechnung findet innerhalb der \texttt{Poly5PathPlanner.plan()}-Funktion statt, die für jede Bahnkurve einzeln aufgerufen wird. Am Ende der Funktionen werden die Bahnkurven per \texttt{Poly5PathPlanner.validate()}-Funktion auf Kollision und maximalen Lenkwinkel überprüft. Sobald eine passende Bahnkurve gefunden wird, wird diese ausgegeben und die Funktion beendet. Sofern keine geplante Bahnkurve valide ist, wird die Bahnkurve ohne Spurwechsel ausgegeben. Wenn die Funktion eine Bahnkurve ausgibt, handelt es sich um einen dreiteiligen Output:
+\begin{enumerate}
+	\item \texttt{points}: Stützpunkte der Bahnkurve des Überholmanöver
+	\item \texttt{coeffs}: Koeffizienten des Polynoms der Bahnkurve
+	\item \texttt{valid}: boolesche Variable, die aussagt, ob eine valide Bahnkurve gefunden wurde
+\end{enumerate}
+
+\textbf{Poly5PathPlanner}
+
+Die \texttt{Poly5PathPlanner}-Klasse ist verantwortlich für die genaue Planung der Bahnkurve des Über\hyp{}holmanövers. Jede Instanziierung der Klasse steht für eine eigene, neue Bahnkurve. Das bedeutet, dass für jede zu planende Bahnkurve die Klasse neu instanziiert wird. 
+
+Die Bahnkurve jedes Überholmanövers ist allgemein aus 4 Teilen aufgebaut:
+\begin{enumerate}
+	\item Fahrt bis zum Spurwechsel
+	\item erster Spurwechsel auf die Überholspur
+	\item zweiter Spurwechsel zurück auf die Ursprungsspur
+	\item Fahrt bis zum des Ende des Manövers
+\end{enumerate}
+Die Länge dieser Abschnitte wird durch die Klasse \texttt{Poly5LaneChangePlanner} definiert und an die \texttt{Poly5PathPlanner}-Klasse übergeben. Zur Definition der einzelnen Abschnitte wird zunächst ein Array \texttt{x} zum Abtasten der Bogenlänge erstellt. Für die übergebene Länge wird für jeden Abschnitt die passenden Bogenlängen aus \texttt{x} verwendet. Beim ersten und vierten Abschnitt wird für die zugehörigen Bogenlängenschritte die Punkte auf der Spurmittellinie der Strecke mit der Funktion \texttt{mbc\_ppval()} durch Spline-Interpolation bestimmt.
+
+Beim zweiten und dritten Abschnitt ist das nicht ganz so einfach, da bei diesen ein Spurwechsel stattfindet. Für diese Abschnitte wird jeweils an den Bogenlängen, an denen der Spurwechsel startet und endet, per \texttt{mbc\_ppval()}-Funktion die Position, die Geschwindigkeit und Beschleunigung des Autos berechnet. Mit diesen Variablen sind alle Randbedingungen für die Berechnung des Polynom des Spurwechsel mit der Funktion \texttt{Poly5TrajPlanner.plan()} vorhanden. Diese Funktion wird in Kapitel \ref{section:Trajetorienberechnung} genau erklärt. Durch diese Funktion erhält man zunächst eine genauere Länge des Spurwechsels, sodass der Beginn des Nächsten genau definiert ist. Außerdem werden durch den \texttt{Poly5TrajPlanner} die Stützpunkte des Bahnverlaufs beim Spurwechsel berechnet.
+Die bestimmten Stützpunkte werden alle der Reihe nach im Array \texttt{pp} gespeichert, sodass am Ende mit der \texttt{spline()}-Funktion von MATLAB eine Bahnkurve für das ganze Überholmanöver berechnet wird.
+
+Der genaue Ablauf der Bahnkurvenplanung ist im Algorithmus \ref{alg:P5PPathPlanner} dargestellt. Zum besseren Ver\hyp{}ständnis sind in Tabelle \ref{tab:VariablenPathPlanning} die unterschiedlichen Variablen des Algorithmus erklärt.
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{m{0.2\textwidth}|m{0.75\textwidth}}
+		Variable                & Beschreibung                                                                       \\ \midrule
+		\texttt{x}              & Array mit Bogenlängen für die Stützpunkte der Abschnitte                           \\
+		\texttt{idxs}           & Indizes des Bogenlängenarrays \texttt{x}                                                      \\
+		\texttt{xlane0, xlanee} & Array der Bogenlängen der Stützpunkte des aktuellen Abschnitts                     \\
+		\texttt{slane0, slanee} & Array der Koordinate der Stüzpunkte des aktuellen Abschnitts                       \\
+		\texttt{xtraj}          & Array der Bogenlängen der Stützpunkte der Bahnkurve beim Spurwechsel             \\
+		\texttt{straj}          & Array der Koordinaten der Stützpunkte der Bahnkurve beim Spurwechsel             \\
+		\texttt{x0}             & aktuelle Bogenlänge in Bezug auf die Strecke (0-Punkt resultiert aus Streckendefinition) \\
+		\texttt{xreal0}         & aktuelle Bogenlänge in Bezug auf das Manöver (0-Punkt ist Start des Manövers)                \\
+		\texttt{pps}            & Array, der die Stützpunkte aller Abschnitte beinhaltet                               \\
+		\texttt{pp}             & Spline durch die Punkte in \texttt{pps}
+	\end{tabular}
+	\caption{Beschreibung der Variablen der Funktion \texttt{Poly5PathPlanner.plan()}}
+	\label{tab:VariablenPathPlanning}
+\end{table}
+
+\begin{algorithm}[h]
+	\caption{\texttt{Poly5PathPlanner.plan()}}\label{alg:P5PPathPlanner}
+	\hspace*{\algorithmicindent} \textbf{Input} $laneidArr, dxArr, track, xpose$\\
+	\hspace*{\algorithmicindent} \textbf{Output} $-$
+	\begin{algorithmic}[1]
+		\State $traj \gets Mbc.Poly5TrajPlanner$ \Comment{Initialisierung des Trajektorienplaners}
+		\Statex
+		\State $idxs = x > xreal0$ \Comment{Planung des ersten Abschnitts}
+		\State $xlane0 = x(idxs)$ 
+		\State $slane0= \textbf{mbc\_ppval}()$ at $laneidArr(1)$ 
+		\State $pps(:,idxs) = slanee$
+ 		\State $x0 = xpose + dxArr(1) $
+		\State $xreal0 = dxArr(1)$
+		\Statex
+ 		\For{$i=1:2$} \Comment{Planung der beiden Spurwechsel}
+ 		\State $[s0, sd0, sdd0] = \textbf{mbc\_ppval}()$ at $laneidArr(i)$ 
+ 		\State $[se, sde, sdde] = \textbf{mbc\_ppval}()$ at $laneidArr(i+1)$
+ 		\State $dxtraj = \textbf{traj.plan}(s0, sd0, sdd0,se, sde, sdde,vref)$
+ 		\State $idxs = x > xreal0\ \&\ x \leq xreal + dxtraj$
+ 		\State $xtraj = x(idxs)$
+ 		\State $straj = \textbf{traj.val}(xtraj-xreal0)$ \Comment{Bestimmung der Stützpunkte der Bahnkurve}
+ 		\State $pps(:,idxs) = straj$
+ 		\State $x0 = x0 + dxArr(i+1)$
+ 		\State $xreal0 = xreal0 + dxtraje$
+ 		\EndFor
+ 		\State $idxs = x > xreal0$ \Comment{Planung des vierten Abschnitts}
+ 		\State $xlanee = x(idxs) - xreal0 + x0$ 
+ 		\If{$xlanee$ is not empty}
+ 		\State $slanee= \textbf{mbc\_ppval}()$ at $laneidArr(end)$ 
+ 		\State $pps(:,idxs) = slanee$
+ 		\EndIf
+ 		\State $pp = \textbf{spline}(x,pps)$ \Comment{Bestimmung der Gesamtbahnkurve}
+ 		\State $points = [x;pps]$
+	\end{algorithmic}
+\end{algorithm}
+
+In Zeile 12 des Algorithmus \ref{alg:P5PPathPlanner} werden die Indizes des Bogenlängenarrays \texttt{x}, die für den Spurwechsel relevant sind, bestimmt. Diese werden benötigt, um die Stützpunkte der Bahnkurve des Spurwechsel zu bestimmen. Dafür werden alle Bogenlängen bestimmt, die größer als die Endbogenlänge \texttt{xreal0} des vorherigen Abschnitts und kleiner als diese Bogenlänge plus die geplante Bogenlänge der Bahnkurve des Spurwechsels \texttt{dxtraj} sind. Dementsprechend werden die Stützpunkte eines Abschnitt mit vorgegebener Bogenlänge ab dem Endpunkt des vorherigen Abschnitts aus dem Array \texttt{x} ausgewählt.
+
+
+
+
+
+
+
+
+
+
+
+

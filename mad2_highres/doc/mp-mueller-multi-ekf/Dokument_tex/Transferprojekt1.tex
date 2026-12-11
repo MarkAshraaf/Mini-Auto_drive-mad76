@@ -1,0 +1,79 @@
+%set document style
+\documentclass[a4paper,oneside,11pt]{report}
+%include bibliography to table of contents
+\usepackage[nottoc]{tocbibind}
+%set language
+\usepackage[english,ngerman]{babel}
+%create hyperliinks in PDF document
+\usepackage{hyperref}
+\hypersetup{colorlinks,%
+	citecolor=black,%
+	filecolor=black,%
+	linkcolor=black,%
+	urlcolor=black}
+%use APA citation style
+\usepackage{apacite}
+%use Harvard citation style
+\usepackage[authoryear]{natbib}
+%Abkürzungsverzeichnis
+\usepackage{acronym}
+%Seitenformat
+\usepackage[a4paper,width=150mm,top=20mm,bottom=20mm,headheight=22mm,includeheadfoot,margin=2cm]{geometry}
+%Für Abbildungen
+\usepackage{graphicx}
+%für Formeln
+\usepackage{amsmath}
+%Anpassen Zeilenabstand
+\usepackage[onehalfspacing]{setspace}
+%Überschriften anpassen
+\usepackage{titlesec}
+\titleformat{\chapter}[hang]{\huge\bfseries}{\thechapter}{10pt}{}
+\titlespacing*{\chapter}{0pt}{10pt}{10pt}
+%Kopf- und Fußzeile
+\usepackage{fancyhdr}
+\fancypagestyle{plain}{} %lässt Kopfzeile auf allen Seiten anzeigen
+\pagestyle{fancy}
+\fancyhf{} %alle Kopf- und Fußzeilenfelder bereinigen
+\fancyhead[L]{\includegraphics[width=3cm]{Logo-Esslingen}} %Kopfzeile links
+\fancyhead[C]{} %zentrierte Kopfzeile
+\fancyhead[R]{\includegraphics[width=3cm]{Logo-HfSW}} %Kopfzeile rechts
+\renewcommand{\headrulewidth}{0.4pt} %obere Trennlinie
+\fancyfoot[C]{\thepage} %Seitennummer
+\renewcommand{\footrulewidth}{0.4pt} %untere Trennlinie
+
+\begin{document}
+	%Titelseite
+	\include{Input/Titelseite}
+	%Inhaltsverzeichnis
+	\tableofcontents
+	%Abkürzungsverzeichnis
+	\chapter*{Abkürzungsverzeichnis}
+	\addcontentsline{toc}{chapter}{\protect\numberline{}Abkürzungsverzeichnis}%
+	\begin{acronym}[ROSE]
+		\acro{ACC}[ACC]{Adaptive-Cruise-Control}
+		\acro{AKF}[AKF]{Adaptive-Kalman-Filter}
+		\acro{EKF}[EKF]{Extended-Kalman-Filter}
+		\acro{MAD}[MAD]{Mini-Auto-Drive}
+		\acro{MIL}[MIL]{Model-in-the-Loop}
+		\acro{ROSE}[ROSE]{Rapid-Ongoing-Stochastic-Covariance-Estimation}
+		\acro{SGF}[SGF]{Savitzky-Golay-Filter}
+		\acro{VCE}[VCE]{Variant-Component-Estimation}
+	\end{acronym}
+	%Kapitel Einleitung
+	\include{Input/Einleitung}
+	%Kapitel Stand der Technik
+	\include{Input/Stand_der_Technik}
+	%Kapitel Entwicklung
+	\include{Input/Entwicklung}
+	%Kapitel Diskussion der Ergebnisse
+	\include{Input/Ergebnis}
+	%Kapitel Zusammenfassung
+	\include{Input/Zusammenfassung}
+	%Literaturverzeichnis
+	\bibliographystyle{apacite} %APA
+	%\bibliographystyle{dcu} %Harvard
+	\bibliography{mybib}
+	%Anhang
+	\appendix
+	\include{Input/Deliverables}
+\end{document}

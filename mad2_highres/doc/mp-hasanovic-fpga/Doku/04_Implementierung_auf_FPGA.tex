@@ -1,0 +1,57 @@
+\chapter{Implementierung auf FPGA}
+
+In diesem Kapitel soll auf die Implementierung des Object-Trackings auf dem Kria KR260 eingegangen werden. Als erstes wird erklärt, wie die Parallelisierung auf FPGA umgesetzt wird und anschließend wird auf die Softwarearchitektur eingegangen. Zuletzt soll erläutert werden, welche Aspekte dazu führten, dass der Partikelfilter nicht erfolgreich auf dem Kria KR260 platziert werden konnte.
+
+\section{Parallelisierung}
+
+Parallelisierung auf dem FPGA funktioniert anders als auf einer Multi-Core-CPU oder einer GPU. Da es nur eine begrenzte Anzahl von Schnittstellen zum Datenaustausch zwischen der PS und der PL gibt, können nicht alle Daten gleichzeitig verarbeitet werden, wie beispielsweise bei der Parallelisierung auf der GPU. Eine sequentielle Verarbeitung würde hier auch keinen Sinn machen, zumal der FPGA eine geringere Taktfrequenz hat als die CPU. Aus diesen Gründen bedient man sich des sogenannten \textit{Pipelinings}. 
+
+\begin{figure}[h]
+\begin{center}
+	\includegraphics[scale=0.6]{images/pipelining.png} 
+	\caption{Parallelisierung durch Pipelining}
+	\label{fig:pipelining}
+\end{center}
+\end{figure}
+
+In der oberen Abbildung lässt sich erkennen, wie das Pipelining funktionieren soll. Der Kernel wird in drei Bereiche aufgeteilt: Lesen, Rechnen, Schreiben. Das bedeutet, der Kernel liest zuerst alle Daten vom globalen Speicher (DDR) in den lokalen Speicher (Block-RAM), führt dann alle Rechenoperationen aus und schreibt die Ergebnisse anschließend wieder in den globalen Speicher. Sobald der erste Lesevorgang abgeschlossen ist und der Rechenvorgang starten soll, kann parallel der nächste Lesevorgang starten. So entsteht die Pipelinestruktur in Bild \ref{fig:pipelining}. Der zeitliche Abstand zwischen dem Start zweier aufeinanderfolgender Lesevorgänge nennt sich \textit{Initiation Interval} (II). Im Idealfall erreicht man ein II von 1. Das bedeutet, nach einem Lesezugriff auf den globalen Speicher kann in der Pipeline der nächste gestartet werden. \\
+
+Beim Pipelining kann niemals eine Kernellaufzeit von $l$ erreicht werden, wobei $l$ die Zeit beschreibt, die vom Beginn des Lesevorgangs bis zum Ende des Schreibvorgangs vergeht (siehe Abbildung \ref{fig:pipelining}). Unter Berücksichtigung des II aus Abbildung \ref{fig:pipelining} und der Anzahl der Partikel $n$ liegt die theoretische Kernellaufzeit bei 
+
+\begin{align}
+    t_{kernel} = (n - 1) \cdot II + l
+\end{align} 
+
+Im Hinblick auf die Parallelisierung des Partikelfilters ist bekannt, dass jedes Partikel insgesamt sechs Zustände des Fahrzeugs beschreibt. Das bedeutet, vor jedem Rechenzyklus müssen sechs Speicherzugriffe stattfinden. Somit ist liegt das beste II, das beim Partikelfilter erreicht werden kann, bei sechs (II=6).
+
+\section{Softwarearchitektur}
+
+\begin{figure}[h]
+\begin{center}
+	\includegraphics[scale=0.75]{images/architekur_fpga.png} 
+	\caption{Softwarearchitektur des Partikelfilter mit FPGA-Anteil}
+	\label{fig:architecture_fpga}
+\end{center}
+\end{figure}
+
+Die obere Abbildung stellt den Programmablauf als Flussdiagramm dar. Die im roten, gestrichelten Kästchen befindlichen blauen Boxen beinhalten die auf dem FPGA (Device) ausgeführten Anteile des Partikelfilters. Diese sind die Zufallszahlengenerierung, wie in Kapitel 2.3 beschrieben, und das Samplen der Partikel samt Gewichtung. Trotz der Probleme, die die Kernel-Implementierung des Zufallsgenerators im CPU-Code machte, soll untersucht werden, ob sich der Sachverhalt aus Kapitel 3.3 auf dem FPGA anders verhält. Beide Funktionen sind als OpenCL-Kernel implementiert und werden durch den Aufruf der \texttt{enqueueTaskKernel()} OpenCL-C++-API getriggert. Im Block \glqq Datenübertragung nach Device\grqq{} werden die zur Berechnung benötigten Daten, mithilfe der OpenCL-C++-API \texttt{enqueueWriteBuffer()} von Host (ARM-CPU) nach Device (FPGA) übertragen. Zu diesen gehören Messungen in der \texttt{CAROUTPUTS}-Message, die Partikel des vorherigen Zeitschrittes und der Gewichtsvektor. Nach erfolgter Ausführung der Kernel werden die neuen Partikel, die zugehörigen Gewichte sowie das totale Gewicht (also die Summe aller Einzelgewichte) mithilfe der OpenCL-C++-API \texttt{enqueueReadBuffer()} ausgelesen. Im Anschluss wird der Resampling-Algorithmus (hier: Low-Variance-Resampling) auf der ARM-CPU durchgeführt. Die ganze Prozedur wird beim nächsten Empfang der \texttt{CAROUTPUTS}-Message wiederholt. 
+
+\begin{figure}[h]
+\begin{center}
+	\includegraphics[scale=0.5]{images/präzedenzgraph_fpga.png} 
+	\caption{Präzedenzgraph der OpenCL-API-Aufrufe für Algorithmus mit FPGA-Anteil}
+	\label{fig:praezedenzgraph_fpga}
+\end{center}
+\end{figure} 
+
+Wie auch im Falle der CPU-Implementierung werden die OpenCL-API-Aufrufe mithilfe der OpenCL-Events synchronisiert. Sowohl die WriteBuffer- und ReadBuffer-APIs sind wie zuvor nicht blockierend implementiert worden. Abbildung \ref{fig:praezedenzgraph_fpga} zeigt die Reihenfolge der API-Aufrufe in Form eines Präzedenzgraphen. Da so eine Art Präzedenzgraph bereits im Kapitel zur CPU-Implementierung gezeigt wurde, wird dieser hier nicht näher erläutert.
+
+\section{Hindernisse}
+
+Der Workflow in der Entwicklung FPGA-beschleunigter Applikationen mit Vitis ermöglicht es dem Entwickler vor der Platzierung auf dem Target mithilfe von Emulationen die Funktionsweise der Applikation zu verifizieren. Dazu muss jedoch auch die Targetplatform emulierfähig sein. Das Emulationstool, das in der Vitis Unified Software Platform für Embedded-Systeme verwendet wird, ist QEMU. Der Kria KR260 hat einen besonderen Bootprozess, der ihn von anderen AMD/Xilinx-Boards mit selbem SoC unterscheidet. Das KR260 besitzt zwei Boot Devices, die als \textit{Primary Boot Device} und \textit{Secondary Boot Device} bekannt sind. Das Primary Boot Device ist ein QSPI-Device, das sich auf dem SOM befindet. Es beinhaltet eine Datei, die sich \texttt{BOOT.BIN} nennt, welche unter anderem den U-Bootloader beinhaltet. Der gestartete U-Bootloader startet wiederum das Linux-Image, dass sich auf dem Secondary Boot Device befindet, in diesem Fall eine SD-Karte \cite{AMDXilinx.2023e}. \\
+
+Im Laufe des Projekts stellte sich heraus, dass die Emulation des QSPI-Device unter QEMU nicht möglich ist \cite{WhitneyKnitter.2022,XilinxForumMitglied.08.08.2022}. Die offiziellen KR260 Dokumente von AMD/Xilinx geben diese Information leider nicht her. Erst durch eigene Recherchen in Internetforen kann man zu dieser Erkenntnis kommen. Somit kann keine SW- und HW-Emulation durchgeführt werden und der Bitstream muss direkt für das physikalische Target synthetisiert werden. Debugging, Tracing und Optimierung können demnach nicht durchgeführt werden. Es wurde versucht das Problem der nicht möglichen SW-Emulation durch Ausführung des HLS-Codes auf der Intel-i7-CPU zu umgehen, jedoch reichte dieser Workaround nicht aus, um den HLS-Code auf dem FPGA zu platzieren. OpenCL-Code der einwandfrei auf der x86-CPU funktionierte, konnte nur zu einem Teil auf dem FPGA zum Laufen gebracht werden. Ohne die Möglichkeit den HLS-Code durch HW-Emulation zu debuggen, arbeitet man mit einer Art \glqq Blackbox\grqq{}, wodurch man als Entwickler keine Chance hat zu erfassen, was in den Kernels zur Laufzeit passiert.\\
+
+Eine Möglichkeit den Partikelfilter trotz allem auf dem KR260 zu platzieren wäre, für die Emulation ein anderes Board mit gleichem SoC zu verwenden, wie zum Beispiel dem ZCU104 oder ZCU102\footnote{siehe: \url{https://www.xilinx.com/products/boards-and-kits/device-family/nav-zynq-ultrascale-mpsoc.html}}, zu verwenden. Theoretisch sollte der Partikelfilter dann auch auf dem KR260 laufen, da sie wie erwähnt den gleichen SoC besitzen. Hier ist jedoch das Problem, dass KRS für Vitis 2022.1 momentan nur ohne Weiteres für die Kria Boards verfügbar ist. Möchte man es für andere Boards verwenden, muss es erst portiert werden. Da die Entwickler keine bzw. nur eine unvollständige Anleitung für diesen Prozess liefern, ist auch diese Maßnahme nicht möglich \cite{AMDXilinx.2023g}.  \\
+
+Die nur begrenzte Unterstützung des Vitis-Workflows durch das KR260 brachte die Platzierung des Object-Tracking-Algorithmus auf dem FPGA letztendlich, zumindest für dieses Projekt, zum scheitern. Im Kapitel \glqq Ausblick\grqq{} soll auf mögliche Wege eingegangen werden, den Object-Tracking-Algorithmus letztendlich doch noch auf Xilinx-Hardware, vielleicht sogar auf dem KR260, erfolgreich zu platzieren.

@@ -1,0 +1,338 @@
+\chapter{Aktueller Stand für die Entwicklung eines Rust-Nodes in ROS2}
+\label{sdt:StandderTechnik}
+
+Für die Implementierung des \code{carctrlrustnode} wird eine Rust Entwicklungsumgebung benötigt sowie eine Möglichkeit, dass der in Rust programmierte Node mit weiteren \ac{ROS2}-Nodes kommunizieren kann. \ac{ROS2} stellt in der verwendeten Version \grqq Galactic\glqq{} Bibliotheken für die Programmiersprachen C/C++, Python und MATLAB zu Verfügung. Aufgrund der aktuellen Inkompatibilität zu Rust wird ein \ac{FFI} benötigt, der es Rust erlaubt auf eine der bestehenden Bibliotheken zuzugreifen. Hierzu erfolgt im Weiteren ein Überblick über die Programmiersprache Rust sowie eine Übersicht der Verwendeten externen Bibliotheken.
+
+%############################
+%        Neues Kapitel
+%############################
+
+\section{Rust}
+\label{sdt:Rust}
+Rust ist eine von der Open-Source-Community entwickelte Programmiersprache und ist syntaktisch an die Hochsprache C angelehnt. Die Programmiersprache existiert in der aktuellen Version \code{1.56.1}. Neben dem Compiler \code{rustc} besitzt Rust einen eigenen Toolchain-Manager \code{rustup} als auch einen eigenen Package-Manager Cargo welcher auf der TOML Syntax basiert. Im Weiteren erfolgt ein Überblick zu den Punkten Rust Crate, Rust Speicherverwaltung und Rust Fehlerbehandlung.
+\subsection{Rust Crate} 
+\label{subsecsdt:Rust_Crate}
+Ein Rust Crate ist gleichzusetzen mit einem Package und entspricht einer Binärdatei oder einer Bibliothek mit folgender generischen Struktur:
+\begin{figure}[H] 
+	\centering
+	\begin{minipage}{5cm}
+		\dirtree{%
+		.1 /Crate.
+		.2 /src.
+		.3 main.rs.
+		.3 lib.rs.
+		.2 build.rs.
+		.2 Cargo.toml.
+		}
+	\end{minipage}
+	\caption{Rust Crate Standard Datei- und Ordnerstruktur}
+	\label{fig:Rust_std_structure}
+\end{figure}
+
+Die Manifestdatei \code{Cargo.toml} beinhaltet alle notwendigen Informationen über das Crate, vgl. \cite{MISC:RUSTCARGO}. Die Paketinformationen, Versionierung und Lizenzierung erfolgt in der Sektion \code{[package]}. Externe Abhängigkeiten zu weiteren Crates werden in den Sektionen \code{[dependencies]} und \code{[build-dependencies]} definiert. Cargo bietet die Möglichkeit einen kompletten Crate zu kompilieren mit integriertem Download der externen Abhängigkeiten von \url{https://crates.io/}.
+
+Die Datei \code{build.rs} existiert im Root-Verzeichnis des Crates und wird zur Compile-Zeit von dem Rust Compiler \code{rustc} ausgeführt. Externe Abhängigkeiten zu Crates innerhalb \code{build.rs} müssen in \code{Cargo.toml} innerhalb der Sektion \code{[build-dependencies]} aufgelistet werden.
+
+Die Datei \code{lib.rs} repräsentiert eine Bibliothek für die gemeinsame Nutzung von Funktionen, Traits und Strukturen innerhalb des Crates. Die darin als öffentlich gekennzeichneten Implementierungen können in \code{main.rs} als auch in weiteren Sourcen verwendet werden.
+
+Die Datei \code{main.rs} beinhaltet den Programmcode inklusive dem Inkludieren von externen Abhängigkeiten welche nicht zur Standard Rust Bibliothek gehören.
+
+Zwei Besonderheiten von Rust sind die sichere Speicherverwaltung realisiert durch ein Ownership-Konzept sowie die Rust Fehlerbehandlung, die zwischen behebbaren und nicht behebbaren Fehlern unterscheidet.
+
+\subsection{Rust Speicherverwaltung} 
+\label{subsecsdt:Rust_Speicherverwaltung}
+Rust kommt mit Hilfe des Ownership-Konzepts ohne einen Garbage Collector aus für eine sichere Speicherverwaltung. Unter dem Ownership-Konzept versteht sich ein Mechanismus der sicherstellt, dass jeder Wert im Speicher im Besitz der Variable ist, dem er zum Zeitpunkt der Erstellung zugewiesen wird. Das Ownership Konzept wird mithilfe von Regeln, die bei der Programmierung beachtet werden müssen, realisiert und erlaubt es dem Compiler Speicherzugriffsfehler während der Compile-Zeit zu überprüfen. (vgl. \cite{MISC:RUSTBOOK} Kapitel Ownership)
+
+Die wichtigsten Regeln sind im Weiteren aufgelistet:
+
+\begin{itemize}[leftmargin=*]
+	\item \textbf{Mutability \frqq \code{mut}\flqq:} Variablen sind in Rust standardmäßig unveränderlich und müssen explizit als veränderlich gekennzeichnet werden. Darüber hinaus bietet Rust die Möglichkeit Konstanten zu definieren, die im Gegensatz zu den Variablen auch im globalen Gültigkeitsbereich deklariert werden können. (vgl. \cite{MISC:RUSTBOOK} Kapitel Variables and Mutability)
+\begin{figure}[H] 
+	\centering
+	\begin{lstlisting}
+const A: u32 = 0;     // A als uint32 und global
+fn main () {
+   let x:i32 = 5;     // x als int32 ist nicht veränderlich
+   let mut y:i32 = 6; // y als int32 ist veränderlich
+   x = 7;             // Fehler während der Compile-Zeit
+}\end{lstlisting}
+	\caption{Code Beispiel: Veränderbare Variablen}
+	\label{fig:Rust_Mutability}
+\end{figure}
+
+	\item \textbf{Referencing, Borrowing \frqq \code{\&}\flqq:} Jeder Wert in Rust besitzt einen Owner, die Variable. Dieser Wert kann mit Hilfe des \code{\&} Befehls einer weiteren Variable ausgeliehen werden mit der Einschränkung, dass die neue Variable keine Wertänderung vornehmen kann. Die Rust Referenzfunktion kann auch für die Datenübergabe an Funktionen verwendet werden, hierdurch wird speicherineffizientes anlegen von Kopien vermieden. (vgl. \cite{MISC:RUSTBOOK} Kapitel References and Borrowing)
+\begin{figure}[H] 
+	\centering
+	\begin{lstlisting}
+fn main () {
+   let mut x:i32 = 5; // x als int32 und veränderlich
+   change(&x);        // Referenz zu x, jedoch ohne Ownership
+   let mut z = x;     // z wird neuer Owner von x
+}
+fn change(y: &i32){   // y erhält die Referenz zu x
+   y = 2;             // Fehler während der Compile-Zeit
+}// Ende der Code Area, nichts passiert, da y keine Ownership hat\end{lstlisting}
+	\caption{Code Beispiel: Ownership und Referenzierung}
+	\label{fig:Rust_Referencing_and_Borrowing}
+\end{figure}
+
+	\item \textbf{Mutable References \frqq \code{\&mut}\flqq:} Die veränderbare Referenz \code{\&mut} ermöglicht der Empfängervariable eine Abänderung des Variablenwerts durch die Referenzierung. (vgl. \cite{MISC:RUSTBOOK} Kapitel References and Borrowing)
+\begin{figure}[H] 
+	\centering
+\begin{lstlisting}
+fn main () {
+   let mut x:i32 = 1;           // x als int32 und veränderlich
+   let ref_x:&mut i32 = &mut x; // ref_x erhält eine veränderliche Referenz zu x
+   *ref_x = 2;  // ref_x bekommt den Wert 2 zugewiesen
+   x = 3;       // Fehler während der Compile-Zeit, da x an ref_x ausgeliehen wird
+}\end{lstlisting}
+	\caption{Code Beispiel: Veränderbare Referenzierungen}
+	\label{fig:Rust_Mutable_References}
+\end{figure}
+	
+	\item \textbf{Variable Scope \frqq \code{\{...\}}\flqq:} Variablen existieren aufgrund des Ownership Konzepts nur in einem während der Programmierung festgelegten Gültigkeitsbereichs \code{\{...\}}. Der Rust Compiler \code{rustc} fügt am Ende einer jeden Code Area, in Abhängigkeit der Referenzierung, eine \code{drop} Anweisung automatisch hinzu, die dafür sorgt, dass der Speicher wieder freigegeben wird. (vgl. \cite{MISC:RUSTBOOK} Kapitel What Is Ownership?)
+\begin{figure}[H] 
+	\centering	
+\begin{lstlisting}
+fn main () {
+   let mut y:i32 = 6; // y als int32 in einer Code Area
+   {                  // Start Code Area
+      let x = &mut y;	// x referenz zu y
+   } 		              // Ende Code Area, Speicherfreigabe x
+   x = 2;             // Fehler während der Compile-Zeit
+}\end{lstlisting}
+	\caption{Code Beispiel: Gültigkeitsbereich von Variablen und Speicherfreigabe}
+	\label{fig:Rust_Variable_Scope}
+\end{figure}
+
+	\item \textbf{\frqq \code{move}\flqq:} Mit Hilfe des \code{move} Befehls können in Rust Variablen inklusive deren Wert und Ownership verschoben werden. In diesem Fall kann die Elternvariable im weiteren nicht mehr verwendet werden. (vgl. \cite{MISC:RUSTBOOK} Kapitel Using move Closures with Threads)
+\begin{figure}[H] 
+	\centering	
+\begin{lstlisting}
+fn main () {
+   let data = vec![4,5,6];  // data als Vektor
+   let handle = std::thread::spawn(move || {
+      let closure = data;   // data wurde in den thread verschoben
+   }); // data ist auserhalb des threads nicht mehr verfügbar
+}\end{lstlisting}
+	\caption{Code Beispiel: Verschieben von Variablen mit Ownership}
+	\label{fig:Rust_Move}
+\end{figure}
+\end{itemize}
+
+\subsection{Rust Fehlerbehandlung} 
+\label{subsecsdt:Rust_Fehlerbehandlung}
+Die Programmiersprache Rust unterscheidet bei Fehlern zwischen zwei Hauptgruppen, den behebbaren und nicht behebbaren Fehlern. Für die behebbaren Fehler verzichtet Rust auf Exceptions, die beispielhaft in der Programmiersprache C++ vorkommen, und bewältigt stattdessen die Fehlerbehandlung durch Typen. In Rust bilden der Typ \code{Option} und der Typ \code{Result} den zentralen Kern des Fehlerbehandlungskonzepts. Beide Tpyen sind Enumerationen. Die nicht behebbaren Fehlern werden in Rust durch das Makro \code{panic!} abgearbeitet. (vgl. \cite{MISC:RUSTBOOK} Kapitel Error Handling)
+
+\begin{itemize}[leftmargin=*]
+	\item \textbf{Fehlerbehandlung mit \code{Option}:} Der Typ \code{Option} kommt bei Funktionen zum Einsatz, welche einen optionalen Rückgabewert implementiert haben.
+\begin{figure}[H] 
+	\centering	
+\begin{lstlisting}
+pub enum Option<T> {
+   None,
+   Some(T),
+}\end{lstlisting}
+	\caption{Code Beispiel: \code{Option} vgl. \cite{MISC:RUSTSTD} Enum Option}
+	\label{fig:Rust_Option}
+\end{figure}
+\code{Option} verwendet einen generischen Typ \code{<T>} zur Kapselung einer Variable. Soll die Funktion signalisieren, dass ein Wert zurückgeben wird, so erfolgt die Kapselung in \code{Some(T)}. Soll die Funktion stattdessen signalisieren, dass kein Wert zurückgegeben wird, so wird \code{None} zurückgegeben. Der Typ \code{Option} besitzt eine implementierte Methode \code{unwrap()}. Ist der Rückgabewert einer Funktion \code{Some(T)}, so liefert die Methode \code{unwrap()} die gekapselte Instanz. Wird stattdessen die Variante \code{None} zurückgegeben, so ruft die Methode \code{unwrap()} das Makro \code{panic!} auf, das die Ausführung des Threads, in dem das Makro aufgerufen wurde, stoppt. (vgl. \cite{MISC:RUSTBOOK} Kapitel Enums and Pattern Matching)
+
+	\item \textbf{Fehlerbehandlung mit \code{Result}:} Der Typ \code{Result} bietet im Vergleich zu \code{Option} die zusätzliche Möglichkeit zu signalisieren, ob es während der Ausführung zu einem Fehler gekommen ist, der dann an die überliegende Instanz zurückgegeben werden kann.	
+\begin{figure}[H] 
+	\centering	
+\begin{lstlisting}
+pub enum Result<T, E> {
+   Ok(T),
+   Err(E),
+}\end{lstlisting}
+	\caption{Code Beispiel: \code{Result} vgl. \cite{MISC:RUSTSTD} Enum Result}
+	\label{fig:Rust_Result}
+\end{figure}	
+\code{Result} verwendet im Gegensatz zu \code{Option} zwei generische Typen \code{<T,E>}. Der Typ \code{<T>} wird analog zur \code{Option} für die Kapselung einer Variable verwendet. Ist eine Funktion ohne Fehler gelaufen erfolgt die Rückgabe durch \code{Ok(T)}. Kam es in der Funktion zu einem Fehler erfolgt die Rückgabe durch den Typ \code{<E>} in \code{Err(E)}. Mit Hilfe des Befehls \code{match} können so Rückgabewerte von Funktionen, die \code{Result<T,E>} als Rückgabewert definiert haben, auf \code{Ok()} und \code{Err()} überprüft werden. (vgl. \cite{MISC:RUSTBOOK} Kapitel Recoverable Errors with Result)
+\begin{figure}[H] 
+	\centering	
+\begin{lstlisting}
+let version = parse_version(&[1, 2, 3, 4]); // parce_version gibt Result<T,E> zurück
+match version { // match überprüft ob Ok(T) oder Err(E) zurückgegeben wurde
+   Ok(v) => println!("working with version: {:?}", v), // v ersetzt gen. Typ <T>
+   Err(e) => println!("error parsing header: {:?}", e), //e ersetzt gen Typ <E>
+}\end{lstlisting}
+	\caption{Code Beispiel: Methode \code{match} angewendet auf \code{Result} \cite{MISC:RUSTSTD}}
+	\label{fig:Rust_Methode_Result}
+\end{figure}
+Um die Fehlerweiterleitung effizient zu betreiben gibt es in Rust den Befehl \code{?}. Hierbei muss die \code{match} Abfrage auf den Rückgabewert \code{Result<T,E>} nicht in jeder Subfunktionen mit implementiert werden, sondern der Fehlerzustand wird von einer tieferen Subfunktion so lange propagiert, bis eine Abfrage mit \code{match} erfolgt in welcher die Fehlerbehandlung codiert werden kann. (vgl. \cite{MISC:RUSTBOOK} Kapitel Recoverable Errors with Result)
+\begin{figure}[H] 
+	\centering	
+\begin{lstlisting}
+fn open_file() -> Result<(), Error> {
+   let file = File::open("hello.txt")?; // Fehler in File:open werden durch ? in der Rückgabe von open_file() ersichtlich
+   Ok(())
+}\end{lstlisting}
+	\caption{Code Beispiel: Fehler Propagation mit \code{?}}
+	\label{fig:Rust_Err_Propagation}
+\end{figure}
+\end{itemize}
+%############################
+%        Neues Kapitel
+%############################
+
+\section{Bibliotheken}
+\label{sdt:Libraries}
+Für die Implementierung des \code{carctrlrustnode} wird ein \ac{FFI} benötigt um die \ac{ROS2} eigene Bibliothek \code{rcl.h} in Rust verwenden zu können. Die \code{rcl.h} Bibliothek stellt Funktionen zu Verfügung mit denen Nodes mit Publisher und Subscriber Eigenschaften für \ac{ROS2} sichtbar erstellt werden können. Rust erlaubt es hierbei die generierten Schnittstellen aus C Code direkt im Rust-Code auszuführen, auch wenn die in C geschriebenen Funktionen nicht den in Kapitel \ref{sdt:Rust} vorgestellten Regeln der abgesicherten Speicherverwaltung entsprechen. Ermöglicht wird dies durch eine zweite in Rust implementierte Sprache \code{unsafe Rust} mit dem Nachteil, dass durch deren Anwendung die Speichersicherheitsgarantie zur Compile-Zeit für den in \code{unsafe\{...\}} gekapselten Code verloren geht. (vgl. \cite{MISC:RUSTBOOK} Kapitel Unsafe Rust)
+
+Für die Bereitstellung des \ac{FFI} wird das Git-Repository \frqq ros2\_rust \flqq in der Version \#51 verwendet. (vgl. \cite{MISC:ROS2RUST})
+
+Die Laufzeitmessung mittels \ac{LTTNG} soll unter Zuhilfenahme des Git-Rpository \code{lttng-ust-rs} erfolgen. (vgl. \cite{MISC:LTTNG})
+
+\subsection{Repository: ros2\_rust} 
+\label{subsecsdt:ros2rust}
+
+Das Repository ros2\_rust ermöglicht es \ac{ROS2} Anwendungen in Rust zu programmieren und besitzt abstrahiert folgende Struktur ohne eine detailliertere Darstellung aller Sourcen:
+\begin{figure}[H] 
+	\centering
+	\begin{minipage}{5cm}
+		\dirtree{%
+		.1 /ros2\_rust.
+		.2 /ament\_cmake\_export\_crates.
+		.2 /rclrs.
+		.3 /src.
+		.4 /node.
+		.3 lib.rs.
+		.3 Cargo.toml.
+		.2 /rclrs\_common.
+	  .3 /src.
+		.3 lib.rs.
+		.3 Cargo.toml.
+		.2 /rosidl\_generator\_rs.
+		}
+	\end{minipage}
+	\caption{Aufbau Git-Repository ros2\_rust}
+	\label{fig:Aufbau_ros2_rust}
+\end{figure}
+
+Die Inhalte der einzelnen Ordnerpfade werden im Weiteren kurz erläutert:
+\begin{itemize}[leftmargin=*]
+\item \textbf{ament\_cmake\_export\_crates:} Aufgrund der Abhängigkeit von ros2\_rust zu den auf CMake basierenden Core-Packages von \ac{ROS2} baut das Repository auf dem \ac{ROS2} Buildsystem \code{ament\_cmake} auf. Hiermit ist es möglich die \ac{ROS2} Core-Packages zum Zeitpunkt des Kompilierens zu verwenden. Das Kompilieren des Rust-Codes erfolgt in diesem Fall durch den CMake Befehl \code{COMMAND cargo build --release}. Die zusätzliche Optionen \code{--release} ermöglicht es Optimierungsprofile in \code{Cargo.toml} zu definieren mittels der Sektion \code{[profile.release]}. Wird kein Profil in \code{Cargo.toml} definiert so wird beim Build-Befehl \code{cargo build --release} die Optimierungsstufe 3 ausgeführt, was der höchsten Stufe für den auf die Laufzeit optimierten Code entspricht jedoch mit einer verlängerten Compile-Zeit verbunden ist. (vgl. \cite{MISC:RUSTCARGO} Kapitel Profiles)
+
+\item \textbf{rclrs:} Der Ordnerpfad rclrs beinhaltet mit den implementierten Traits für Node, Publisher und Subscriber sowie der Fehlerbehandlung das Herzstück des ros2\_rust Repositories. Mit dem externen Crate bindgen in der Version 0.59.2 und dem in rclrs/src enthaltenen Wrapper \code{rcl\_wrapper.h} sowie den zugehörigen Dateien \code{build.rs} (vgl. Kapitel \ref{subsecsdt:Rust_Crate}) und \code{rcl\_bindings.rs} im /src Verzeichnis kann das \ac{FFI} für \code{rcl.h} generiert werden. Die zu generierenden Schnittstellen werden hierbei über \code{rcl\_wrapper.h} inkludiert:
+
+\begin{figure}[H] 
+	\centering	
+\begin{lstlisting}[language=C]
+#include <rcl/rcl.h>
+#include <rcutils/error_handling.h>\end{lstlisting}
+	\caption{C Wrapper für die \ac{FFI} Generierung \cite{MISC:ROS2RUST}}
+	\label{fig:rclrs_wrapper}
+\end{figure}
+
+Über die in /src enthaltene \code{lib.rs} werden folgende Funktionen bereitgestellt:
+
+\begin{figure}[H] 
+	\centering	
+\begin{lstlisting}
+// Erstellung des Context
+let context = rclrs::Context::default();
+// Erstellung eines Nodes
+let mut node = context.create_node("node_name")?;
+// Erstellung eines Publishers mit angepasster Nachricht "msg_pub" für ein "pub_topic"'
+let publisher = node.create_publisher::<msg_pub>("pub_topic", rclrs::QOS_PROFILE_DEFAULT)?;
+// Senden einer angepasster Nachricht "msg_pub" in message
+publisher.publish(&message)?;
+// Erstellen eines Subscribes mit angepasster Nachricht "msg_sub" für ein "sub_topic"'
+let subscription = node.create_subscription::<msg_sub, _>(
+   "sub_topic",
+	 rclrs::QOS_PROFILE_DEFAULT,
+   move |msg_sub_definition| { println!("Impl. Callback here");},)?;
+// Nachrichten empfangen und Ausführen der Callback Funktionen
+spin(&node)?;
+spin_once(&node, timeout)?;
+\end{lstlisting}
+	\caption{Verfügbare Funktionen von \code{lib.rs} aus rclrs vgl. \cite{MISC:ROS2RUST}}
+	\label{fig:rclrs_functions}
+\end{figure}
+
+Für die tiefergehende Beschreibung der zuvor gelisteten Funktionen wird auf die Dokumentation von \code{rcl.h} \cite{MISC:RCL} und auf die \ac{ROS2} Dokumentation \cite{MISC:ROS2} verwiesen. Aufgrund einer eigenen \code{Cargo.toml} Datei kann rclrs als Crate inkludiert werden über den Befehl \code{use rclrs}. (vgl. \cite{MISC:ROS2RUST} Ordner rclrs)
+	
+\item \textbf{rclrs\_common:} Der Ordnerpfad rclrs\_common beinhaltet die Rust Bibliothek \code{lib.rs} mit einer spezifischen Definition eines eigenen Fehlertyps \code{RclError}. Unter Zuhilfenahme der in \code{lib.rs} implementierten Funktion \code{to\_rcl\_result(error\_id: i32)} werden die Fehler-IDs der \ac{ROS2} eigenen Struktur \code{rcl\_ret\_t} aus den verwendeten Funktionen von \code{rcl.h} auf den Fehlertypen \code{RclError} übersetzt. Durch die Trait-Implementierung \code{ToResult} für die Struktur \code{rcl\_ret\_t} in dem Ordnerpfad rclrs \code{error.rs} stehen für den angepassten Fehlertyp die aus Kapitel \ref{subsecsdt:Rust_Fehlerbehandlung} vorgestellten Fehlerbehandlung mit \code{unwrap()} und \code{ok()} zu Verfügung. Aufgrund einer eigenen \code{Cargo.toml} Datei kann rclrs\_common als Crate inkludiert werden über den Befehl \code{pub use rclrs\_common}. (vgl. \cite{MISC:ROS2RUST} Ordner rclrs\_common)
+	
+\item \textbf{rosidle\_generator\_rs:} ros2\_rust beinhaltet neben dem Erstellen eines \ac{FFI} für \code{rcl.h} auch einen in Python programmierten Parser \code{rosidl\_generator\_rs} für die Bereitstellung von Nachrichten \code{*.msg} und Services \code{*.srv} als inkludierbares Modul in Rust. Das C Code-Generieren aus den \code{*.msg} und \code{*.srv} Dateien erfolgt mit Hilfe der \ac{ROS2} Core-Packages \code{ros\_idl} und den darin befindlichen Paketen \code{rosidl\_generator\_c}, \code{rosidl\_typesupport\_interface} und  \code{rosidl\_typesupport\_introspection\_c}. (vgl. \cite{MISC:ROS2RUST} Ordner rosidle\_generator\_rs)
+\end{itemize}
+
+\subsection{Repository: lttng-ust-rs}
+\label{subsecsdt:LTTNG}
+
+Die Laufzeitmessung des in Rust implementierten Geschwindigkeitsreglers soll mit \ac{LTTNG} erfolgen. Hierzu steht das Git-Repository lttng-ust-rs zu Verfügung. Es unterteilt sich in die drei Crates lttng-ust-generate, lttng-ust und lttng-ust-log. Alle drei Crates sind unter \url{https://crates.io/} gelistet und können somit über die Manifestdatei \code{Cargo.toml} als externe Abhängigkeit einbezogen werden. Für die Laufzeitmessung wird lttng-ust-generate und lttng-ust benötigt, vgl. Abb. \ref{fig:lttng_cargo}. \cite{MISC:LTTNG}
+
+\begin{figure}[H] 
+	\centering	
+\begin{lstlisting}
+[dependencies]
+lttng-ust = "0.1.0"
+[build-dependencies]
+lttng-ust-generate = "0.1.1"\end{lstlisting}
+	\caption{Definition der Abhängigkeiten für die Verwendung der Crates lttng\_ust\_generate und lttng\_ust}
+	\label{fig:lttng_cargo}
+\end{figure}
+
+Der Crate lttng-ust-generate muss innerhalb der Sektion \code{[build-denpendenies]} gelistet werden, da dieser unter anderem ein \ac{FFI} erstellt zu einem vorab definierten Tracepoint in \code{build.rs}. Der Source-Code aus \code{build.rs} wurde der Dokumentation von \cite{MISC:LTTNG} entnommen. Mit diesem Crate wird der notwendige Code zum Bereitstellen eines Tracepoint-Interfaces in der Programmiersprache C autogeneriert und im Verzeichnis \code{build/mbmadcar\_rust/build/.../lttng-tracepoints/...} unter dem Dateiname \code{tracepoint.rs} abgespeichert. \code{tracepoint.rs} besitzt hierbei ein Funktions-Interface zu der vorab generierten Bibliothek \code{libtracepoint\_library\_link\_name.a}. Der Name des Tracepoints, sowie dessen \code{*.rs} Dateiname wird über \code{build.rs} definiert, vgl. Abb. \ref{fig:lttng_build_rs}. (vgl. \cite{MISC:LTTNG})
+
+\begin{figure}[H] 
+\centering	
+\begin{lstlisting}
+use std::env;
+use std::path::PathBuf;
+
+use lttng_ust_generate::{Provider, Generator, CTFType, CIntegerType};
+fn main() {
+let mut provider = Provider::new("my_first_rust_provider"); // stage 1
+   provider.create_class("my_first_class") //stage 2
+      .add_field("my_integer_field", CTFType::Integer(CIntegerType::I32))
+      .add_field("my_string_field", CTFType::SequenceText)
+      .instantiate("my_first_tracepoint"); // stage 3
+   Generator::default()
+      .generated_lib_name("tracepoint_library_link_name")
+      .register_provider(provider)
+      .output_file_name(PathBuf::from(env::var("OUT_DIR").unwrap()).join("tracepoints.rs"))
+      .generate()
+      .expect("Unable to generate tracepoint bindings");
+}\end{lstlisting}
+\caption{Definition Tracepoint-Interface über \code{build.rs}}
+	\label{fig:lttng_build_rs}
+\end{figure}
+
+Der Crate lttng-ust-generator in der aktuell verfügbaren Version 0.1.1 basiert noch auf der bindgen Version 0.32.3. Das in Kapitel \ref{subsecsdt:ros2rust} vorgestellte Repository verwendet eine aktuellere Version des bindgen Crate, vgl. \cite{MISC:BINDGEN}. Der Crate bindgen verwendet zum Erstellen der \ac{FFI} \code{libclang}. Aufgrund der unterschiedlichen bindgen Versionen in ros2\_rust und lttng-ust-generator werden auch verschiedene Versionen von clang benötigt. Für ros2\_rust mit bindgen Version 0.59.2 wird clang 1.3.0 benötigt, dagegen bei lttng-ust-generator mit bindgen Version 0.32.3 wird clang 0.21.2 erwartet.
+
+Für die Anpassung der verwendeten Version von bindgen im Crate lttng-ust-generator wird die Sektion \code{[build-dependencies]} abgeändert gemäß Abb. \ref{fig:lttng_build_dependencies}.
+
+\begin{figure}[H] 
+\centering	
+\begin{lstlisting}
+[build-dependencies]
+lttng-ust-generate = { git = 'https://github.com/dylanede/lttng-ust-rs.git'}\end{lstlisting}
+\caption{Anpassung \code{Cargo.toml} Sektion \code{[build-dependencies]}}
+\label{fig:lttng_build_dependencies}
+\end{figure}
+
+Über den Cargo-Befehl \code{\{ git = 'https://github.com/.../*.git'\}} können Git-Repositories mittels Cargo heruntergeladen und verwaltet werden. Das in diesem Fall heruntergeladene Git-Repository entspricht dem lttng-ust-generate Crate in der Version 0.1.1. Im Weiteren wird, im Sinne der Kompatibilität, die definierte Version von bindgen auf die Version 0.59.2 erhöht. Mit diesem Update kann lttng-ust-generate das \ac{FFI} erstellen.
+
+Für die Anwendung des generierten Tracepoints im späteren Source-Code müssen folgende Implementierungen in \code{main.rs} erfolgen, vgl. Abb. \ref{fig:lttng_impl}.
+\begin{figure}[H] 
+\centering	
+\begin{lstlisting}
+extern crate lttng_ust;
+lttng_ust::import_tracepoints!(
+    concat!(env!("OUT_DIR"), "/tracepoints.rs"),
+    tracepoints
+);
+fn main() {
+   ...
+	 tracepoints::my_first_rust_provider::my_first_tracepoint(42, "Test");
+   ...
+}\end{lstlisting}
+\caption{Implementierungen in den ausführbaren Soure-Code für die Laufzeitmesseung mittels lttng-ust}
+\label{fig:lttng_impl}
+\end{figure}
+
+In Zeile 1-4 erfolgt das Einbinden des externen Crate lttng\_ust sowie der darin enthaltene Funktionsaufruf zum Importieren der autogenerierten Datei \code{tracepoint.rs} als \code{tracepoints}. Für die notwendigen Kommandozeilenbefehle zum Start und Ende der Trace-Aufzeichnung wird auf den \ac{MAD} Workspace verwiesen und dem darin enthaltenen Verzeichnis \code{src/mbsafe/scripts/lttng.sh}.
+\newpage

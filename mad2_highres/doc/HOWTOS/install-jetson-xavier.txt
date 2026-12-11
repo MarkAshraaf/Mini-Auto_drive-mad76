@@ -1,0 +1,13 @@
+USB3
+------------------------------
+Pointgrey Support
+https://elinux.org/Jetson/Cameras#Enabling_support_for_USB_3.0_on_the_full-sized_USB_port
+
+Kernel Parameters with flash.sh
+https://devtalk.nvidia.com/default/topic/1049581/jetson-agx-xavier/change-usbcore-usbfs_memory_mb-solved-/
+
+Kernel Parameters complete
+https://devtalk.nvidia.com/default/topic/1063102/jetson-nano-usb-3-0-bandwidth-issue/
+
+New USB firmware for Intel Realsense
+https://devtalk.nvidia.com/default/topic/1048804/jetson-agx-xavier/realsense-camera-unstable/post/5364499/#5364499

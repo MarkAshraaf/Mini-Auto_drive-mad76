@@ -1,0 +1,377 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%Weiterentwicklung des Poly5Planner%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Weiterentwicklung des Poly5Planners}\label{sec:WeiterentwicklungP5P}
+
+In diesem Kapitel werden die Änderungen erläutert, die im Laufe dieser Arbeit am \ac{P5P} durchgeführt werden, um das Überholen fahrender Fahrzeuge zu ermöglichen. In Kapitel \ref{sec:5.Abschnitt} wird die Einführung eines fünften Abschnitts in das Überholmanöver erläutert. Kapitel \ref{sec:einfacherSpurwechsel} behandelt die Möglichkeit eines einfachen Spurwechsel, anstatt eines Überholmanövers mit zwei Spurwechseln. In Unterkapitel \ref{sec:prediction} wird die Prädiktion des fremden, fahrenden Autos erklärt, sodass eine passende Kollisionsprüfung stattfinden kann. Abschließend werden in \ref{sec:MatlabTests} die vorgestellten Änderungen des \ac{P5P} in Tests per Matlab-Skript überprüft und ein Verständnis geschaffen, wie diese Tests reproduziert werden können.
+
+
+\section{Fünfter Abschnitt des Überholmanövers}\label{sec:5.Abschnitt}
+
+Der Hauptgrund dafür, warum aktuell noch keine fahrende Autos überholt werden können, ist, dass die während des Manövers zurückgelegte Strecke des fremden Autos nicht berücksichtigt wird. Das zu überholende Fahrzeug wird im \ac{P5P} als \glqq foreign Car\grqq\ bezeichnet und wird dementsprechend im Folgenden auch so genannt. Beim aktuellen Überholmanöver, das aus vier Abschnitten besteht (vgl. Abbildung \ref{fig:4Abschnitte}), wird nach dem abgeschlossenen Wechsel auf die Überholspur direkt wieder auf die ursprüngliche Spur zurück gewechselt. Bei einem stehenden Hindernis genügt dieses Vorgehen, um das Hindernis zu umfahren. Wenn das Hindernis sich jedoch fortbewegt, wird, unabhängig davon wo sich das foreign Car am Ende des ersten Spurwechsels befindet, zurück auf die Ursprungsspur gewechselt. Das bedeutet, dass ab bestimmten Geschwindigkeiten des foreign Cars Kollisionen nicht vermeidbar sind und dementsprechend keine valide Bahnkurven gefunden werden können.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=1.0\textwidth]{Abbildungen/4Abschnitte}
+	\caption{aktueller Aufbau des Überholmanövers mit vier Abschnitten}
+	\label{fig:4Abschnitte}
+\end{figure}
+
+Die Lösung für dieses Problem ist die Einführung eines fünften Abschnitts in das Überholmanöver. Der neue Abschnitt soll zwischen den beiden Spurwechseln eingefügt werden und eine Fahrt auf der Überholspur darstellen. Während dieser Fahrt auf der zweiten Spur soll die Distanz ausgeglichen werden, die das foreign Car während des Manövers zurücklegt. Der Aufbau des Überholmanövers mit fünf Abschnitten ist in Abbildung \ref{fig:5.Abschnitt} dargestellt. Die Abbildung lässt erkennen, dass durch den neu eingefügten Abschnitt (orange), die Fahrt des foreign Car (cyan) ausgeglichen wird. Dadurch soll ein kollisionsfreies Zurückwechseln auf die eigentlich Fahrbahn ermöglicht werden. Die Länge des neuen Abschnitts soll dabei nicht, wie bei den anderen Abschnitten, fest vorgeben, sondern abhängig von der Geschwindigkeit beider Autos definiert werden. Je nach Geschwindigkeitsdifferenz muss eine andere Distanz für den Ausgleich zurückgelegt werden. So ist zum Beispiel bei hoher Geschwindigkeit des Ego-Fahrzeugs und niedriger Geschwindigkeit des foreign Cars die auszugleichende Strecke deutlich kleiner, als wenn die beiden Geschwindigkeiten eine geringere Differenz besitzen.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=1.0\textwidth]{Abbildungen/5.Abschnitt}
+	\caption{Einführung eines 5. Abschnitts zum Ausgleich der Fahrt des foreign Car}
+	\label{fig:5.Abschnitt}
+\end{figure}
+
+Wie zuvor erwähnt, ist die Länge des neuen Abschnitts abhängig von der Geschwindigkeitsdifferenz beider Fahrzeuge. Dementsprechend soll zunächst die Zeit \texttt{t} berechnet werden, die benötigt wird, bis das Ego-Fahrzeug die zusätzliche Distanz zum foreign Car zurückgelegt hat. Diese Sicherheitsdistanz soll drei Fahrzeuglängen, also $3\cdot C_1$, betragen. 
+
+\begin{equation}
+	t = \frac{3\cdot C_1}{v_{ego}-v_{foreign}}
+\end{equation}
+
+Nachdem die Zeit bekannt ist, die das Ego-Fahrzeug bei gegebenen Geschwindigkeiten für den Abschnitt benötigt, kann mittels der eigenen Geschwindigkeit die gesamte zurückgelegte Strecke des neuen Abschnitts $\delta_{x,m}$ berechnet werden.
+
+\begin{equation}
+	\delta_{x,m} = t \cdot v_{ego}
+\end{equation}
+
+Diese neu berechnetet Länge wird zusätzlich im Array der Längen der anderen Abschnitte \texttt{dxArr} der Funktion \texttt{Poly5PathPlanner.plan()} übergeben. Da die Planung aller Abschnitte in dieser Funktion stattfindet, muss diese angepasst werden, sodass auch der neue, fünfte Abschnitt geplant und in die gesamte Bahnkurve implementiert werden kann. Der neue Aufbau der Funktion ist im Algorithmus \ref{alg:P5P5terAbschnitt} beschrieben, der eine direkte Erweiterung des in Kapitel \ref{sec:P5PGesamtablauf} vorgestellten Ablaufs im Algorithmus \ref{alg:P5PPathPlanner} darstellt. Die Neuerungen, also die Planung des neuen Abschnitts, sind in \color{red}rot \color{black} gefärbt. Veränderungen des Algorithmus, wie die Auflösung der For-Schleife in einzelne Planungen der Spurwechsel, sind in \color{orange} orange \color{black} gefärbt. Alles Unveränderte, ist in schwarz geschrieben.
+
+\begin{algorithm}[H]
+	\caption{\texttt{Poly5PathPlanner.plan()}}\label{alg:P5P5terAbschnitt}
+	\hspace*{\algorithmicindent} \textbf{Input} $laneidArr, dxArr, track, xpose$\\
+	\hspace*{\algorithmicindent} \textbf{Output} $-$
+	\begin{algorithmic}[1]
+		\State $traj \gets Mbc.Poly5TrajPlanner$ \Comment{Initialisierung des Trajektorienplaners}
+		\Statex
+		\State $idxs = x > xreal0$ \Comment{Planung des ersten Abschnitts}
+		\State $xlane0 = x(idxs)$ 
+		\State $slane0= \textbf{mbc\_ppval}()$ at $laneidArr(1)$ 
+		\State $pps(:,idxs) = slanee$
+		\State $x0 = xpose + dxArr(1) $
+		\State $xreal0 = dxArr(1)$
+		\Statex 
+		\color{orange}
+		\State $[s0, sd0, sdd0] = \textbf{mbc\_ppval}()$ at $laneidArr(1)$ \Comment{Planung des ersten Spurwechsels}
+		\State $[se, sde, sdde] = \textbf{mbc\_ppval}()$ at $laneidArr(2)$
+		\State $dxtraj = \textbf{traj.plan}(s0, sd0, sdd0,se, sde, sdde,vref)$
+		\State $idxs = x > xreal0\ \&\ x \leq xreal + dxtraj$
+		\State $xtraj = x(idxs)$
+		\State $straj = \textbf{traj.val}(xtraj-xreal0)$
+		\State $pps(:,idxs) = straj$
+		\State $x0 = x0 + dxArr(i+1)$
+		\State $xreal0 = xreal0 + dxtraje$
+		\Statex
+		\color{red}
+		\State $idxs = x > xreal0$ \Comment{Planung des neuen Abschnitts auf der Überholspur}
+		\State $xlanem = x(idxs)$ 
+		\State $slanem= \textbf{mbc\_ppval}()$ at $laneidArr(2)$ 
+		\State $pps(:,idxs) = slanem$
+		\State $x0 = xpose + dxArr(3) $
+		\State $xreal0 = dxArr(1)$
+		\color{orange}
+		\Statex 
+		\State $[s0, sd0, sdd0] = \textbf{mbc\_ppval}()$ at $laneidArr(2)$ \Comment{Planung des zweiten Spurwechsels}
+		\State $[se, sde, sdde] = \textbf{mbc\_ppval}()$ at $laneidArr(3)$
+		\State $dxtraj = \textbf{traj.plan}(s0, sd0, sdd0,se, sde, sdde,vref)$
+		\State $idxs = x > xreal0\ \&\ x \leq xreal + dxtraj$
+		\State $xtraj = x(idxs)$
+		\State $straj = \textbf{traj.val}(xtraj-xreal0)$
+		\State $pps(:,idxs) = straj$
+		\State $x0 = x0 + dxArr(i+1)$
+		\State $xreal0 = xreal0 + dxtraje$
+		\Statex
+		\color{black}
+		\State $idxs = x > xreal0$ \Comment{Planung des letzten Abschnitts}
+		\State $xlanee = x(idxs) - xreal0 + x0$ 
+		\If{$xlanee$ is not empty}
+		\State $slanee= \textbf{mbc\_ppval}()$ at $laneidArr(end)$ 
+		\State $pps(:,idxs) = slanee$
+		\EndIf
+		\State $pp = \textbf{spline}(x,pps)$ \Comment{Bestimmung der Gesamtbahnkurve}
+		\State $points = [x;pps]$
+	\end{algorithmic}
+\end{algorithm}
+
+Die Auflösung der For-Schleife ist notwendig, da der Beginn der Abschnitte immer über das Ende des vorherigen Abschnitts definiert wird. Genauer gesagt wird für die Bestimmung der Streckenpunkte mittels \texttt{mbc\_ppval()} die aktuelle Bogenlänge im Bezug auf die Strecke \texttt{x0} benötigt. Da sich diese nach der Planung jedes Abschnitts ändert, müssen die Abschnitte in der richtigen Reihenfolge geplant werden. Folglich muss der neue Abschnitt zwischen die beiden Spurwechsel eingefügt und die For-Schleife aufgelöst werden. Die Planung des neuen Abschnitts (Zeilen 17-22) ist gleich aufgebaut wie die Planung der beiden anderen, geraden Abschnitte (Zeilen 2-7 \& 32-36). Der Hauptunterschied ist dabei die Bezeichnung der Variablen \texttt{xlanem} und \texttt{slanem}, die für den mittleren Abschnitt mit \texttt{m} enden, im Vergleich zu den Endungen \texttt{0} und \texttt{e} vom ersten und letzen Abschnitt. 
+
+\textbf{Alternative Definition des Überholmanövers}
+
+Eine Alternative in der Umsetzung des Überholmanövers fahrender Autos wäre die Aufteilung in mehrere kleinere Manöver. Aktuell wird bei Erkennen eines Hindernisses und dem Vorliegen passender Kriterien das Manöver \texttt{ManeuverTypeLaneChange} durchgeführt, das erst endet, wenn das Ego-Fahrzeug das vollständige Überholmanöver abgeschlossen hat oder es zum Abbruch kommt. Eine alternative Idee dazu ist, das Überholmanöver in einzelne Manöver, wie Spurwechsel und Fahrt auf der Überholspur, aufzuteilen. Dadurch kann die Fahrt auf der Überholspur variabler gestaltet werden. Aktuell wird die zu fahrende Bahnkurve zu Beginn des Überholmanövers bestimmt und das Überholmanöver wird abgebrochen, sofern die Fahrt wie vorgegeben nicht mehr durchgeführt werden kann. Wenn jedoch ein Zwischenmanöver eingeführt wird, welches nur vorgibt, dass der linken Spur gefolgt werden soll, kann man den nächsten Spurwechsel dann einleiten, wenn alle Voraussetzungen dafür erfüllt sind. So könnte während des Manövers das foreign Car hinsichtlich Abstand und dessen Geschwindigkeit beobachtet werden. Durch diese Informationen kann der Start des zweiten Spurwechsels verzögert werden, bis ein nötiger Sicherheitsabstand zwischen den Fahrzeugen vorhanden ist und die Restriktion der statischen Geschwindigkeit bei der Prädiktion kann umgangen werden.
+
+Der Nachteil an dieser Lösung ist, dass  trotzdem zu Beginn des Überholmanövers einmal eine ganze Bahnkurve berechnet werden muss. Dies ist notwendig, um beurteilen zu können, ob ein Überhol\hyp{}manöver in der aktuellen Situation überhaupt möglich ist. Ohne dieses Wissen würde das Auto bei Wahrnehmung eines Hindernisses einfach auf die Überholspur wechseln und müsste das Manöver möglicherweise wieder abbrechen, wenn der zweite Spurwechsel, auf Grund einer neuen Fahrsituation, nicht möglich ist. Da dieses unnötige Spurwechseln vermieden werden soll, ist eine Berechnung der gesamten Bahnkurve und folglich die in diesem Kapitel besprochene Lösung mit fünf Abschnitten notwendig. Diese Alternative wäre also nur ein Zusatz, um mehr Variabilität beim Überholmanöver zu erlangen.
+
+\pagebreak
+\section{Einfacher Spurwechsel}\label{sec:einfacherSpurwechsel}
+
+Während der Entwicklung und den ersten Tests des Planers ist festzustellen, dass die Möglichkeit eines einfachen Spurwechsels hilfreich für den Planer ist. Bisher kann der \ac{P5P} nur das gesamte Überhol\hyp{}manöver mit zwei Spurwechseln auf einmal planen. Die Planung eines einfachen Spurwechsel bringt mehrere Vorteile mit sich:
+
+\begin{itemize}
+	\item \textbf{Neuplanung des Überholmanövers} \\
+	Ein einfacher Spurwechsel ermöglicht die Fortsetzung des Überholmanövers, auch wenn die aktuelle Bahnkurve nicht mehr kollisionsfrei durchgeführt werden kann. So kann die Bahnkurve des zweiten Spurwechsels, zurück auf die rechte Spur, neu berechnet werden. Dieses Vorgehen ist eine abgewandelte Art, der in Kapitel \ref{sec:5.Abschnitt} vorgestellten Alternative zur Aufteilung des Manövers in neue, kleinere Manövertypen. Durch die Möglichkeit den zweiten Spurwechsel separat zu planen, erhält man Flexibilität, da auf Veränderungen der Situation, wie zum Beispiel Änderungen der Geschwindigkeiten, reagiert werden kann.  
+	\item \textbf{Kollisionsfreier Spurwechsel bei Manöverabbruch} \\
+	Sofern die im ersten Punkt angesprochene Fortsetzung des Manövers durch einen zweiten Spurwechsel nicht mehr möglich ist, weil sich die Situation geändert hat, soll das Ego-Fahrzeug wieder auf die originale Spur zurückwechseln. Bisher ist die Umsetzung so, dass bei einem Abbruch des Überholmanövers das Fahrzeug stehen bleibt und nach kurzer Zeit die normale Spur als Vorgabe zur Fahrt bekommt. Der Spurwechsel wird durch den Pfadfolge-Regler umgesetzt, der das Fahrzeug wieder auf die richtige Spur lenkt. Bei realem Verkehr könnte ein Stehenbleiben auf der Gegenspur fatal sein. Daher sollte das Ego-Fahrzeug auch einen einzelnen Spurwechsel planen können.
+	\item \textbf{Spurwechsel bei Fahrt auf mehrspuriger Fahrbahn} \\
+	Die Planung eines einzelnen Spurwechsels ermöglicht die Umsetzung eines mehrspurigen Verkehrs. Bisher kann das Ego-Fahrzeug durch den Pfadfolge-Regler die Spur wechseln, nimmt dabei jedoch keine Rücksicht auf andere Fahrzeuge. Wenn dieser Spurwechsel durch den \ac{P5P} umgesetzt wird, kann mittels des Occupancy Grid ein kollisionsfreier Spurwechsel geplant werden.
+\end{itemize} 
+
+Für die Umsetzung eines einfachen Spurwechsels im \ac{P5P} benötigt die Funktion \linebreak\texttt{Poly5LaneChangePlanner.plan()} einen neuen Input. Dieser gibt vor, ob das komplette \linebreak Überholmanöver mit zwei Spurwechseln oder ein einfacher Spurwechsel geplant werden soll. Dafür wird dem Planer die boolesche Variable \texttt{oneLaneChange} übergeben. Ist diese \texttt{true} soll nur ein einfacher Spurwechsel geplant werden. Bei \texttt{false} soll das vollständige Überholmanöver mit zwei Spurwechseln geplant werden. Falls der Planer keinen Input für die Variable erhält, wird diese automatisch auf \texttt{false} gesetzt, sodass das Überholmanöver mit zwei Spurwechseln geplant wird.
+
+Im Algorithmus \ref{alg:P5PoneLaneChange} ist der modifizierte Pseudo-Code der Funktion \texttt{Poly5PathPlanner.plan()} dargestellt. Für die Übersichtlichkeit wird nur die Reihenfolge der Planungen aufgezeigt. Der Ablauf der einzelnen Planungsschritte hat sich im Vergleich zu Algorithmus \ref{alg:P5P5terAbschnitt} nicht geändert. Falls nur ein Spurwechsel per Input gefordert wird, wird die Fahrt auf der Überholspur und der zweite Spurwechsel durch eine If-Bedingung übersprungen. Die Auflösung der For-Schleife beider Spurwechsel in Kapitel \ref{sec:5.Abschnitt} hat die Implementierung der Unterscheidung vereinfacht, da die Spurwechsel getrennt voneinander berechnet werden und dadurch ein einzelner leichter übersprungen werden kann. Eine weitere Änderung erfolgt bei der Planung des letzten Abschnitts. Da die Spur des letzten Abschnitts abhängig davon ist, ob ein oder zwei Spurwechsel durchgeführt werden, muss auch hier eine Unterscheidung per If-Bedingung stattfinden.    
+
+\begin{algorithm}[h]
+	\caption{\texttt{Poly5PathPlanner.plan()}}\label{alg:P5PoneLaneChange}
+	\hspace*{\algorithmicindent} \textbf{Input} $laneidArr, dxArr, track, xpose, oneLaneChange$\\
+	\hspace*{\algorithmicindent} \textbf{Output} $-$
+	\begin{algorithmic}[1]
+		\State \textbf{Planung} des ersten Abschnitts
+		\State \textbf{Planung} des ersten Spurwechsels
+		\If{$oneLaneChange = false$} \Comment{Bei einfachem Spurwechsel werden 2 Abschnitte übersprungen}
+		\State \textbf{Planung} der Fahrt auf der Überholspur
+		\State \textbf{Planung} des zweiten Spurwechsels
+		\EndIf
+		\If{$oneLaneChange$} \Comment{Spur des letzten Abschnitts ändert sich bei einfachem Spurwechsel}
+		\State \textbf{Planung} des letzten Abschnitts auf der Überholspur
+		\Else
+		\State \textbf{Planung} des letzten Abschnitts auf der Ursprungsspur		
+		\EndIf
+	\end{algorithmic}
+\end{algorithm}
+
+Zusätzlich zur eigentlichen Planung des Manövers muss auch die Reihenfolge der Validierung der Bahnkurven verändert werden. Die einzelnen Bahnkurven sind im Array \linebreak\texttt{Poly5LaneChangePlanner.paths} der Länge des ersten Abschnitts nach, von lang nach kurz, geordnet. Die Bahnkurve ohne Spurwechsel befindet sich an erster Stelle. Bei der Validierung werden die Bahnkurven der Reihe nach durchlaufen, bis eine valide Bahnkurve gefunden wird. Für das normale Überholmanöver ist dieses Vorgehen korrekt, da der erste Spurwechsel so nah wie möglich am foreign Car stattfinden soll, um die Fahrt auf der Überholspur zu minimieren. Dementsprechend soll der erste Abschnitt so lang wie möglich sein. Beim einfachen Spurwechsel muss jedoch der erste Abschnitt so klein wie möglich sein, um die Fahrt auf der Überholspur zu minimieren. Daher müssen in diesem Fall die Bahnkurven in falscher Reihenfolge bei der Validierung durchlaufen werden. Ein weiter Grund für die Umkehrung der Reihenfolge ist, dass die Default-Bahnkurve ohne Spurwechsel als letztes validiert werden soll. Da sich auf der Startspur beim einfachen Spurwechsel kein anderes Fahrzeug befindet, kann dieser immer ohne Kollision durchgeführt werden und er wird immer ausgegeben. Daher muss diese Bahnkurve zuletzt validiert werden, sodass diese erst ausgegeben wird, wenn keine andere Bahnkurve valide ist.
+
+Dafür wird der Array \texttt{validateOrder} eingeführt, der die Reihenfolge der Validierung angibt. Per If-Bedingung wird unterschieden, ob ein einfacher Spurwechsel validiert werden soll. In diesem Fall zählt \texttt{validateOrder} von der Anzahl der Bahnkurven \texttt{nPaths} rückwärts. Wenn ein vollständiges Überholmanöver mit zwei Spurwechseln geplant wurde, soll die normale Reihenfolge für die Validierung benutzt werden. In der For-Schleife für die Validierung wird die Indizierung von \texttt{paths} auf Basis der neu eingeführten \texttt{validateOrder} durchgeführt. Im Algorithmus \ref{alg:ValidateOneLaneChange} ist der neue Aufbau der Validierung in verkürzter Form dargestellt.
+
+\begin{algorithm}[h]
+	\caption{\texttt{Validierung einfacher Spurwechsel}}\label{alg:ValidateOneLaneChange}
+	\begin{algorithmic}[1]
+		\If{oneLaneChange}
+		\State $validateOrder = nPaths:-1:1$
+		\Else
+		\State $validateOrder = 1:nPaths$
+		\EndIf
+		\For{$ii=1:nPaths$}
+		\State $i = validateOrder(ii)$
+		\State $ valid = paths\left\{i\right\}.\textbf{validate()}$
+		\If{$valid$}
+		\State \textbf{return}
+		\EndIf
+		\EndFor
+	\end{algorithmic}
+\end{algorithm} 
+
+
+
+\pagebreak
+\section{Prädiktion des fremden Fahrzeugs}\label{sec:prediction}
+
+Für die Kollisionsüberprüfung per Occupancy Grid ist es notwendig die Position des zu überholenden Autos zu kennen. Wenn dieses sich während des Überholmanövers bewegt, muss eine Prädiktion gemacht werden, an welcher Position sich das Auto zum jeweiligen Zeitpunkt befindet. Da diese Vorhersage zu Beginn der Planung stattfindet, wird eine konstante Geschwindigkeit während des ganzen Überholmanöver angenommen. Außerdem wird für die Prädiktion angenommen, dass das foreign Car auf seiner Fahrbahn bleibt und nicht von dieser abweicht. Aus der Prädiktion soll ein Struct \texttt{poses} resultieren, das die Zeitschritte \texttt{t}, die Koordinaten \texttt{s} und die Orientierung \texttt{psi} enthält.
+
+Zu Berechnung der Stützpunkte der Bahn des foreign Car müssen zunächst die Zeitschritte definiert werden. Um ein besseres Verständnis für den Code zu ermöglichen, wird in den Formeln der folgenden Herleitung die MATLAB-Variablen und keine mathematischen Symbole verwendet. Für die Berechnung wird die Gesamtzeit \texttt{te} des Überholmanövers mit der Gesamtstrecke \texttt{x(end)} und der Geschwindigkeit des Ego-Fahrzeugs \texttt{poses(1).v} berechnet:
+
+\begin{equation}
+	\mathtt{te} = \frac{\texttt{x(end)}}{\mathtt{poses(1).v}} 
+\end{equation}
+
+Für diese Gesamtzeit wird ein Array \texttt{t} für alle Zeitschritte definiert. Die Schrittgröße \texttt{dxt = 0.05} ist standardmäßig in der Klasse \texttt{Poly5LaneChangePlanner} definiert.
+
+\begin{equation}
+	\mathtt{t = 0:dxt:te}
+\end{equation}
+
+Mit dem Array \texttt{t}, der Startbogenlänge \texttt{startX} und der Geschwindigkeit des foreign Car \texttt{poses(2).v} können die einzelnen Bogenlängenschritte für das foreign Car berechnet werden.
+
+\begin{equation}
+	\mathtt{x = startX + poses(2).v \cdot t}
+\end{equation}
+
+Dieser Array \texttt{x} kann anschließend der Funktion \texttt{mbc\_ppval()} übergeben werden, woraus die Positionen \textbf{s} und Geschwindigkeiten \texttt{sd} des foreign Cars resultieren. Durch die Geschwindigkeit, die in die beiden Koordinatenrichtungen aufgeteilt ist, kann für alle Zeitpunkte der Ausrichtungswinkel des Autos \texttt{psi} mittels $\atantwo$ berechnet werden. 
+
+\begin{equation}
+	\mathtt{psi = \atantwo (sd(2), sd(1))}
+\end{equation}
+
+Im \ac{P5P} findet die Berechnung der Prädiktion in der Funktion \texttt{predictForeignCar()} innerhalb der Klasse \texttt{Poly5LaneChangePlanner} statt. Der Ablauf der Funktion ist im Algorithmus \ref{alg:predictForeignCar} dargestellt.
+
+Die Prädiktion des foreign Cars wird, wie zuvor erwähnt, für die Kollisionsprüfung und somit für die Validierung der Bahnkurven verwendet. Diese findet nicht nur am Ende der Planung statt, sondern auch einmal zu Beginn des Algorithmus zur Überprüfung, ob das Überholmanöver des letzten Aufrufs noch valide ist (Vgl. Algorithmus \ref{alg:P5Pplan}, Z. 2-7). Während der Validierung der Bahnkurve bei erneutem Aufruf der Funktion sind nur die aktuellen Posen der Autos und die Bahnkurve der vorherigen Planung bekannt. Das bedeutet, dass der Algorithmus bei der Prädiktion nicht weiß wie viel von der Gesamtzeit des Überholmanövers bereits vergangen ist. Die Prädiktion nimmt die aktuelle Position der beiden Fahrzeuge als Startpunkt an und berechnet trotzdem die Bahnkurve für die Gesamtdauer. Das Ergebnis ist eine Endposition des foreign Car, die nicht die Realität widerspiegelt, da das Auto in Wirklichkeit nicht so weit fährt. Da bisher nur stehende Fahrzeuge überholt wurden, war dieses Problem nicht von Bedeutung. In Abbildung \ref{fig:Prädiktion} ist das Problem grafisch dargestellt. 
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=1.0\textwidth]{Abbildungen/Prädiktion}
+	\caption{Validierung der Bahnkurve nach Planung und beim erneuten Aufruf}
+	\label{fig:Prädiktion}
+\end{figure}
+
+Als Lösung für dieses Problem wird dem Algorithmus beim Aufruf von \linebreak\texttt{Poly5LaneChangePlanner.plan()} die Dauer des aktuellen Manövers mittels \texttt{maneuvertime} über\hyp{}geben. Durch das Wissen wie viel Zeit vergangen ist, kann eine angepasste Prädiktion stattfinden. Dafür wird die Prädiktion und damit \texttt{t, s} und \texttt{psi} in zwei Zeitabschnitte aufgeteilt. Der erste Teil ist für die bereits vergangene Zeit und beinhaltet nur die aktuelle Pose für die Position und Orientierung. Der zweite Teil ist die neue Prädiktion ab dem übergebenen Zeitpunkt \texttt{maneuvertime} bis zum Ende des Manövers \texttt{te}. Diese Aufteilung der Arrays ist auch im Algorithmus \ref{alg:predictForeignCar} dargestellt.
+
+
+\begin{algorithm}[h]
+	\caption{\texttt{Poly5LaneChangePlanner.predictForeignCar()}}\label{alg:predictForeignCar}
+	\hspace*{\algorithmicindent} \textbf{Input} $startPose, laneid0, te, startTime$\\
+	\hspace*{\algorithmicindent} \textbf{Output} $poses$
+	\begin{algorithmic}[1]
+		\State $startX = \textbf{mbc\_splie\_get\_nearest}()$ of $startPose$
+		\State $startTime = floor(\frac{startTime}{dxt})\cdot dxt$ \Comment{Rundung der Startzeit auf nächst tieferen Abtastschritts \texttt{dxt}}
+		\If{$starttime == 0$}
+		\State $t1 = [\ ]$
+		\Else
+		\State $t1 = 0:dxt:startTime-dxt$
+		\EndIf
+		\If{$rem(te,dxt)$} \Comment{Wenn Gesamtzeit nicht durch die Schrittweite teilbar ist: extra Schritt}
+		\State $t2 = startTime:dxt:te+dxt$
+		\Else
+		\State $t2 = startTime:dxt:te$
+		\EndIf
+		\State $t(\ :\ ) = \left[t1, t2\right]$
+		\Statex
+		\State $y1(\ :\ ) = startPose.s$
+		\State $psi1(\ :\ ) = startPose.psi$
+		\State $x = startX + startPose.v \cdot t2$
+		\State $\left[y2 , yd2\right] = \textbf{mbc\_ppval}(x)$
+		\State $y(\ :\ ) = \left[t1, t2\right]$
+		\State $psi2 = atan2(yd2(2,:), yd2(1,:))$
+		\State $psi(\ :\ ) = \left[psi1, psi2\right]$
+		\State $poses = struct(t, s, psi)$
+	\end{algorithmic}
+\end{algorithm}
+
+Zusätzlich zum neuen Input von \texttt{Poly5LaneChangePlanner.plan()} erhält die Funktion eine neue boolesche Variable \texttt{newPath} als Output. Diese gibt an, ob eine neue Bahnkurve geplant wurde oder ob die aktuelle Bahnkurve wiederverwendet wird. Dieser Output ist notwendig, damit im Simulink-Planer die Manöverzeit gemessen werden kann.
+
+\pagebreak
+\section{Tests des Planers in Matlab}\label{sec:MatlabTests}
+
+Nach den Änderungen der \ac{P5P}-Skripte sollen diese in MATLAB getestet werden. Das .m-File für die \ac{P5P}-Tests befindet sich im Verzeichnis \texttt{/mad2/matlab/vertical/vertical} unter dem Namen \texttt{test\_poly5planner.m}. Dieses wird verwendet, um für eine vorgegebene Fahrsituation ein \linebreak Überholmanöver zu planen und dieses anschließend grafisch darzustellen. 
+
+Im Skript werden zunächst allgemeine Parameter, wie die der Strecke und Fahrzeuge, aus dem .m-File \texttt{s01\_data.m} geladen und ein Planer mittels dieser Parametern definiert. Für die Planung wird ein Array \texttt{poses} erstellt, der den Zustand beider Fahrzeuge, also 
+\begin{equation*}
+	\left[s_{ego}, v_{ego}, \psi_{ego}; s_{foreign},v_{foreign}, \psi_{foreign}\right], 
+\end{equation*}
+beinhaltet. Nach den Definitionen kann der Planer über die Funktion planner.plan() gestartet werden.
+\begin{multline*}
+	[ points, coefs, valid, foreignPoses, newPath ] = planner.plan \\
+	(carid, poses, laneid0, laneide, kappaLimit, lookbackLength, maneuvertime, oneLaneChange)
+\end{multline*}
+
+Die Beschreibung der Inputs ist bereits in Tabelle \ref{tab:InputsP5P} festgehalten. Welche Werte die Inputs des Planers für die Tests haben sollen, ist in Tabelle \ref{tab:InputsP5PplanTest} aufgeführt. Die Hauptänderung, die zwischen den einzelnen Tests gemacht werden muss, ist die Änderung des Arrays \texttt{poses}, um andere Ausgangssituationen für das Überholmanöver zu schaffen. Falls ein einfacher Spurwechsel getestet werden soll, müssen zusätzlich die Inputs \texttt{laneid0, laneide} und \texttt{oneLaneChange} angepasst werden.
+\begin{table} [H]
+	\centering
+	\begin{tabular}{l|l l}
+		Inputvariable           & Wert                    &                                    \\ \midrule
+		\texttt{carid}          & \texttt{uint8(0)}       & (ID des ersten Fhahrzeugs)         \\
+		\texttt{poses}          & \texttt{poses}          & (zuvor definierter Array)          \\
+		\texttt{laneid0}        & \texttt{uint8(0)}       & (ID der Startspur; 0: Außenspur)   \\
+		\texttt{laneide}        & \texttt{uint8(1)}       & (ID der Überholspur; 1: Innenspur) \\
+		\texttt{kappaLimit}     & \texttt{single(5.2217)} & (maximaler Winkel der Innenspur)   \\
+		\texttt{lookbackLength} & $3\cdot P\_p\_c\_1 $    & (3mal die Fahrzeuglänge)           \\
+		\texttt{maneuvertime}   & 0                       & (beliebige Zeitangabe)             \\
+		\texttt{oneLaneChange}  & \texttt{false}          & (vollständiges Überholmanöver)
+	\end{tabular}
+	\caption{Werte für die Inputs der Funktion Poly5LaneChangePlanner.plan()}
+	\label{tab:InputsP5PplanTest}
+\end{table}
+
+Der Output \texttt{foreignPoses} der Funktion ist hauptsächlich für die Tests relevant. Dieser beinhaltet die Prädiktion des foreign Cars, sodass dieses grafisch dargestellt werden kann. Für die eigentliche Anwendung des Planers kann dieser Output ignoriert werden. Nach der Planung wird das Überholmanöver in einer Abbildung  gezeichnet. Dafür werden per For-Schleife alle Positionen des Ego-Fahrzeugs (\texttt{points}) und des foreign Cars (\texttt{foreignPoses}) durchlaufen und nacheinander dargestellt. Durch eine kleine Verzögerung in der Schleife entsteht eine Animation des Überholmanövers. Nach Abschluss der Animation werden für die finale Abbildung alle Stützpunkte auf einmal angezeigt, sodass die Bahnkurven beider Fahrzeuge erkennbar sind.
+
+Standardmäßig wird nur die ausgewählte Bahnkurve des Überholmanövers in der Abbildung festgehalten. Der \ac{P5P} berechnet jedoch acht weitere Bahnkurven, die nicht ausgewählt werden. Alle Bahnkurven können im Test angezeigt werden, indem man den Plot-Befehl dazu aktiviert. Diese auskommentierten Zeilen befinden sich am Ende der \texttt{Poly5LaneChangePlanner.plan()}-Funktion in Zeilen 149-157. Diese sollten jedoch für die normale Anwendung außerhalb der MATLAB-Tets kommentiert bleiben, da sonst die Ausführung des Algorithmus sehr langsam wird. 
+
+\clearpage
+\textbf{Durchführung verschiedener Testcases}
+
+Um den \ac{P5P} zu testen, müssen zunächst verschiedene Testszenarien definiert werden. Diese sollen unterschiedliche Fahrszenarien abdecken. Die getesteten Fälle sind in Tabelle \ref{tab:TestcasesMatlab} aufgezählt.
+
+\begin{table} [H]
+	\centering
+	\begin{tabular}{m{0.05\textwidth}|p{0.5\textwidth}|m{0.1\textwidth}|m{0.1\textwidth}}
+		\multirow{2}{*}{\textbf{Nr.}} & \multirow{2}{*}{\textbf{Beschreibung}}                                     & \multicolumn{2}{c}{\textbf{Geschwindigkeiten}} \\
+		                              &                                                                            & Car0    & Car1                                 \\ \midrule
+		1                             & Überholen eines langsamen Fahrzeugs                                        & 1,0 m/s & 0,2m/s                               \\ \hline
+		2                             & Überholen eines langsamen Fahrzeugs bei geringer Geschwindigkeitsdifferenz & 0,3 m/s & 0,2m/s                               \\ \hline
+		3                             & Überholen eines Fahrzeugs mit moderater Geschwindigkeit                                & 1,0 m/s & 0,5m/s                               \\ \hline
+		4                             & Überholen eines schnellen Fahrzeugs                                        & 1,0 m/s & 0,75m/s                              \\ \hline
+		5                             & einfacher Spurwechsel (langsameres foreign Car)                            & 1,0 m/s & 0,2m/s                               \\ \hline
+		6                             & einfacher Spurwechsel (schnelles foreign Car)                              & 1,0 m/s & 1,0m/s                               \\ \hline
+	\end{tabular}
+	\caption{Testcases des \ac{P5P} für verschiedene Überholmanöver in MATLAB}
+	\label{tab:TestcasesMatlab}
+\end{table}
+
+Bei den Testcases wird jeweils ein Manöver für eine ganze Runde auf der Strecke geplant. Eine Runde entspricht einer Bogenlänge von $x = 6,3246$. Es wird eine vollständige Runde geplant, um auch Testcases mit geringem Geschwindigkeitsunterschied abbilden zu können, da in diesen Fällen ein längeres Überholmanöver nötig ist. Die Länge des Manövers kann in \texttt{Poly5PathPlanner.m} durch den Array der diskretisierten Bogenlänge \texttt{x} geändert werden. Falls die vorgegebene Länge nicht vollständig für das Überholmanöver benötigt wird, wird entsprechend die Länge des letzten Abschnitts angepasst. Außerdem ist der Input \texttt{maneuverTime} in allen Testcases \texttt{0}, da nur eine einmalige Planung des Überholmanövers stattfindet und dieses nicht erneut überprüft wird. Die Strecke ist gegen den Uhrzeigersinn definiert und folglich ist dies auch die Fahrtrichtung beider Autos. Die Startpositionen, wenn nicht weiter angegeben, sind für alle Testcases identisch:
+\begin{equation*}
+	s_{Car0} = \left(\begin{array}{c}
+		s_1 =0.15 \\
+		s_2 = 0.6
+	\end{array}\right) \qquad\qquad s_{Car1} = \left(\begin{array}{c}
+		s_1 = 1.0 \\
+		s_2 = 0.15
+	\end{array}\right)
+\end{equation*}
+
+Die Ergebnisse der Testcases werden im Folgenden jeweils mittels der von \texttt{test\_poly5planner.m} generierten Abbildungen präsentiert. Dabei ist das Ego-Car, inklusive Bahnkurve, in \color{red} rot \color{black} dargestellt. Das zu überholende foreign Car und die Prädiktion von diesem ist jeweils in \color{cyan} cyan \color{black}dargestellt.
+
+\clearpage
+\subsection*{Testcases 1 \& 2}
+
+\vspace{1cm}
+
+\begin{minipage}[t]{0.5\textwidth}
+	\centering
+	\includegraphics[width=1.0\textwidth]{Abbildungen/TC1Matlab}
+	\captionof{figure}{Ergebnis des Testcase Nr. 1}
+	\label{fig:TC1Matlab}
+\end{minipage}
+\begin{minipage}[t]{0.5\textwidth}
+	\centering
+	\includegraphics[width=1.0\textwidth]{Abbildungen/TC2Matlab}
+	\captionof{figure}{Ergebnis des Testcase Nr. 2}
+	\label{fig:TC2Matlab}
+\end{minipage}
+\vspace{1cm}
+
+In den Testcases 1 \& 2 wird ein Überholmanöver an einem langsamen Fahrzeug ($v=0.2\ m/s$) getestet. Beim Testcase 1 besitzt das Ego-Fahrzeug eine hohe Geschwindigkeit von $v=1.0\ m/s$, sodass eine hohe Geschwindigkeitsdifferenz vorhanden ist. Beim Testcase 2 wird die Ego-Geschwindkeit auf $v=0.3\ m/s$ verringert, sodass nur ein niedriger Geschwindigkeitsunterschied gegeben ist. Man erkennt, dass in beiden Fällen ein erfolgreiches Überholmanöver durchgeführt werden kann. Außerdem sieht man im Vergleich den Einfluss der Geschwindigkeitsdifferenz auf die Länge der Fahrt auf der linken Spur. So ist dieser Abschnitt beim Testcase 2 deutlicher länger als beim Testcase 1. Dieses Verhalten ist zu erwarten, da bei geringerem Geschwindigkeitsunterschied mehr Strecke, die das foreign Car während des Überholmanövers zurücklegt, ausgeglichen werden muss, um den Sicherheitsabstand zu erreichen, bevor die Spur wieder gewechselt wird.
+
+\clearpage
+\subsection*{Testcases 3 \& 4}
+
+\vspace{1cm}
+
+\begin{minipage}[t]{0.5\textwidth}
+	\centering
+	\includegraphics[width=1.0\textwidth]{Abbildungen/TC3Matlab}
+	\captionof{figure}{Ergebnis des Testcase Nr. 3}
+	\label{fig:TC3Matlab}
+\end{minipage}
+\begin{minipage}[t]{0.5\textwidth}
+	\centering
+	\includegraphics[width=1.0\textwidth]{Abbildungen/TC4Matlab}
+	\captionof{figure}{Ergebnis des Testcase Nr. 4}
+	\label{fig:TC4Matlab}
+\end{minipage}
+\vspace{1cm}
+
+In den Testcases 3 \& 4 werden Überholmanöver betrachtet, bei denen das zu überholende foreign Car mit höheren Geschwindigkeiten fährt. So beträgt diese beim Testcase 3 $v=0.5\ m/s$ und beim Testcase 4 $v=0.75\ m/s$. Auch bei diesen Geschwindigkeiten kann ein kollisionsfreies Überholmanöver geplant werden. Auch in diesem Vergleich ist deutlich zu sehen, dass je kleiner der Geschwindigkeitsunterschied zwischen den beiden Fahrzeugen wird, desto länger das Überholmanöver gestaltet werden muss. Der Testcase 4 zeigt aus den definierten Testcases mit $v=0.75\ m/s$ die höchste Geschwindigkeit des foreign Car. Dies ist der Fall, da bei noch höheren Geschwindigkeiten der \ac{P5P} innerhalb einer Runde keine passende Bahnkurve finden kann. Da in diesen Fällen nur die Default-Spur ausgegeben wird, ist die Darstellung des Ergebnisses nicht von Interesse, da keine Erkenntnis daraus gewonnen werden kann. 
+
+\clearpage
+\subsection*{Testcases 5 \& 6}
+
+\vspace{1cm}
+
+\begin{minipage}[t]{0.5\textwidth}
+	\centering
+	\includegraphics[width=1.0\textwidth]{Abbildungen/TC5Matlab}
+	\captionof{figure}{Ergebnis des Testcase Nr. 5}
+	\label{fig:TC5Matlab}
+\end{minipage}
+\begin{minipage}[t]{0.5\textwidth}
+	\centering
+	\includegraphics[width=1.0\textwidth]{Abbildungen/TC6Matlab}
+	\captionof{figure}{Ergebnis des Testcase Nr. 6}
+	\label{fig:TC6Matlab}
+\end{minipage}
+\vspace{1cm}
+
+In den Testcases 5 \& 6 wird der neu implementierte einfache Spurwechsel getestet. Dafür wird die Startposition des Ego-Cars auf die innere linke Spur gesetzt. Diese Neupositionierung wird durch die Änderung der Inputs \texttt{laneid0} und \texttt{laneide} umgesetzt. Durch die Änderung der Spur wird von der vorgegebenen Startposition $s_{Car0}=(0.15;0.6)$ aus der nächste Punkt auf der inneren, linken Spur gesucht und als Startpunkt definiert. Beim Testcase 5 ist die Geschwindigkeit des foreign Cars mit $v=0.5\ m/s$ niedriger als die Geschwindigkeit des Ego-Cars $v=1.0\ m/s$. Das bedeutet, der Spurwechsel soll erst erfolgen, nachdem das foreign Car überholt wurde. Im Vergleich dazu sind die Geschwindigkeiten beim Testcase 6 mit $v=1.0\ m/s$ identisch. Das Ego-Fahrzeug kann also das foreign Car nicht überholen und soll hinter diesem auf die rechte Spur wechseln. In beiden Testcases wird der Spurwechsel entsprechend den Erwartungen erfolgreich abgeschlossen. Man kann erkennen, dass der Spurwechsel jeweils zum frühst möglichen Zeitpunkt durchgeführt wird. Beim Testcase 5 wird die Spur gewechselt sobald das foreign Car überholt wird. Es wird nur auf der linken Spur weitergefahren, falls diese Fahrt ein Nutzen erbringt. Beim Testcase 6 wird der Spurwechsel sofort eingeleitet. Da das foreign Car aufgrund der gleichen Geschwindigkeit nie eingeholt werden kann, kann sofort die Spur gewechselt werden, ohne dass es auf der rechten Spur zu Kollision kommt.
+
+

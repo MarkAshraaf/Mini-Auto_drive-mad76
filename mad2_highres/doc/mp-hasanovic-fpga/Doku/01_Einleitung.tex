@@ -1,0 +1,37 @@
+\chapter{Einleitung}
+
+In diesem Kapitel soll in ein paar Worten der Hintergrund dieser Arbeit erläutert sowie eine kurze Übersicht über die Inhalte aller Kapitel gegeben werden.
+
+\section{Motivation}
+
+Für das autonome Fahren ist es notwendig, dass Systeme zur Verfügung gestellt werden, die die Umgebung des Fahrzeuges erkennen und auch interpretieren können. Die funktionale Kette ím autonomen Fahren teilt sich in die Blöcke \textit{Perception}, \textit{Fusion}, \textit{Behavior/Planning} und \textit{Motion Control} auf (abgesehen von Sensoren und Aktoren). Während für die Motion Control meist einfache Regler implementiert sind, werden für die Perception oft sogar KI- oder Machine-Learning-basierte Algorithmen verwendet. Ein weiterer möglicher Perception-Algorithmus ist der sogenannte \textit{Partikelfilter}. Partikelfilter sind in der Lage, mithilfe von Sensordaten den Zustandsvektor eines dynamischen Systems zu schätzen. Bei einem autonomen Fahrzeug können dadurch zum Beispiel mithilfe von GPS die gemessene Position und Orientierung des Fahrzeugs auf einer Karte, die Geschwindigkeit und der Schwimmwinkel bestimmt werden. Nach ISO26262 müssen alle Level-4 und Level-5-Systeme ASIL-D-konform sein. Das bedeutet auch, dass harte Echtzeitanforderungen unbedingt erfüllt werden müssen, um den Safety-Anforderungen nach ASIL-D gerecht zu werden. Da die aktuell erhältlichen Embedded-CPUs die nötige Performance nicht zur Verfügung stellen können, müssen alternative Plattformen verwendet werden. Eine Möglichkeit wären FPGAs, da bei diesen durch die wegfallende Befehlsdecodierzeiten extrem geringe Latenzen entstehen, sie hochgradig deterministisch sind und Algorithmen auf ihnen parallelisierbar sind. Sollten die Timing-Anforderungen zuverlässig erfüllt werden können, würde ein Meilenstein in der Entwicklung der Perception für das autonome Fahren erreicht werden.
+
+\section{Kapitelübersicht}
+
+In Kapitel 2 \glqq Stand der Technik\grqq{} sollen die grundlegenden Themengebiete erläutert werden, die zum Verständnis dieser Arbeit notwendig sind. Dazu gehören die Grundlagen zum Partikelfilter, das Framework OpenCL, normalverteilte Pseudozufallszahlen, High-Level-Synthese, eine kurze Einführung in die verwendete Targetplattform und dem Kria Robotics Stack. Der Kria Robotics Stack baut auf ROS2 auf und erweitert sowohl die Buildumgebung \texttt{ament} als auch das Buildtool \texttt{colcon}, sodass der Workflow der Vitis Unified Software Platform in den ROS2-Workflow eingebunden werden kann. Kria SOMs (System-on-Modules) sind eine Low-Cost-Produktfamilie von AMD/Xilinx, die es unter anderem Embedded-Softwareentwicklern ohne FPGA-Expertise ermöglichen, hardwarebeschleunigte Applikationen zu entwickeln und auf diesen zu platzieren.\\
+
+In Kapitel 3 \glqq Implementierung auf CPU\grqq{} wird gezeigt, wie das Object-Tracking mithilfe von OpenCL auf der CPU implementiert wurde. Anfangs wird erklärt, wie die Parallelisierung funktioniert und im Anschluss wird auf die Softwarearchitektur eingegangen. Zuletzt findet eine Auswertung der Ergebnisse statt. \\
+
+Kapitel 4 \glqq Implementierung auf FPGA\grqq{} ist ähnlich aufgebaut wie das vorherige Kapitel. Es wird erklärt, wie die Parallelisierung auf dem FPGA stattfindet und wie die Software strukturiert wurde. Zuletzt wird detailliert erklärt, aus welchen Gründen die Platzierung des Object-Trackings fehlschlug.\\
+
+In Kapitel 5 \glqq Fazit\grqq{} werden die Kapitel 3 und 4 noch einmal zusammengefasst und eine Brücke zur Aufgabenstellung geschlagen. Zuletzt soll in Kapitel 6 \glqq Ausblick\grqq{} erklärt werden, welche Schritte unternommen werden können, um das Object-Tracking auf dem FPGA lauffähig zu machen und inwiefern auch die Laufzeitmessungen optimiert werden können.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,54 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%Diskussion der Ergebnisse%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Diskussion der Ergebnisse}\label{Diskussion}
+Die im vorherigen Kapitel entwickelten Funktionen sollen nun in der \ac{MIL}-Simulation in Simulink getestet und die Resultate bewertet werden. Dafür ist zunächst die Funktionsweise der Varianzschätzung für die Fehlererkennung zu bestätigen. Anschließend werden verschiedene Fehlermodelle ausgewählt, um die einzelnen Funktionen genauer betrachten zu können.
+
+\section{Validierung VCE}
+Ein wichtiges Kriterium für die Varianzschätzung ist, dass diese konvergiert. So kann gezeigt werden, dass die Annahmen, die in Kapitel \ref{VCE} getroffen wurden, zulässig sind und das mathematische Modell korrekt hergeleitet wurde. Dazu wird im Subsystem \textit{Measurement Outputs} für das Messsignal der Kamera ein konstanter Wert für die Varianz vorgegeben und das Ergebnis der Schätzung im normalen Betrieb beobachtet.
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.9\textwidth]{Konvergenzvergleich}
+	\caption{Konvergenzverhalten der Varianzschätzung}
+	\label{fig:Konvergenzvergleich}
+\end{figure}
+In Abbildung \ref{fig:Konvergenzvergleich} ist die Schätzung der Varianz für die beiden Positionskoordinaten in der Ebene exemplarisch, durch das Ausgangssignal \textit{sigma\_z} des \ac{EKF}, für ein Fahrzeug dargestellt. Anhand der grünen Kurven ist zu sehen, dass nach der Initialisierung, die Schätzung für beide Koordinaten zu konvergieren beginnt. Mit den blauen Kurven ist dargestellt, wie das Einschwingverhalten, bei optimierten Startwerten für den Fahrzeugzustand, verbessert werden kann. Beide Kurven konvergieren auf den selben Wert. Die Schätzung der blauen Kurve liegt von Beginn an bereits sehr nah am Zielwert und es kann dadurch auch von Anfang an mit dieser Genauigkeit im \ac{EKF} gerechnet werden und die Verwendung einer konstanten Varianz ist nicht notwendig. Hier wird die Bedeutung der optimalen Startwerte hervorgehoben, da anhand der grünen Kurve zu sehen ist, dass sonst der Einschwingvorgang sehr lange dauert. Zudem wird in Abbildung \ref{fig:Varianzanpassung} das Verhalten der Schätzung bei einer Änderung der Messsignalvarianz während des Betriebs gezeigt. Eindeutig zu sehen ist, dass die Schätzung der Varianz des aktuellen Zeitschritts, dargestellt durch das Messsignal \textit{sigma\_z\_act}, die Änderung ab Sekunde Zwei erkennt und die Gesamtvarianz auf den neuen Varianzwert konvergiert. Wie stark eine Varianzänderung in der Schätzung berücksichtigt werden soll und ab wann diese größere Varianz als Fehler erkannt wird, kann mit den Methoden, die während der Entwicklung beschrieben wurden, eingestellt werden. Auf diese wird bei der Auswertung der Fehlermodelle in den Folgekapiteln noch weiter eingegangen. Durch diese Beobachtungen kann die Gültigkeit des mathematischen Modells der \ac{VCE} bestätigt werden und lässt dadurch eine Nutzung zur Fehlererkennung zu.
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=0.9\textwidth]{Varianzanpassung}
+	\caption{Varianzanpassung der VCE}
+	\label{fig:Varianzanpassung}
+\end{figure}
+
+\section{Übersicht der Fehlermodelle}
+Zuerst soll hier ein kurzer Überblick über die Fehlermodelle gegeben werden, die zur Bewertung der Funktionen genutzt werden. Das erste Fehlermodell kommt aus der Messtechnik und stellt ungenaue, beziehungsweise verrauschte Signale dar. Aus der praktischen Anwendung ist bekannt, dass unter bestimmten Umständen die Signalqualität abnehmen kann und dies zu ungenauerer Messsignalen, mit einer deutlich größeren Varianz, führt. Das zweite Fehlermodell kommt auch aus der Praxis und sollte bei der Entwicklung explizit berücksichtigt werden. Die Modellfahrzeuge im realen System besitzen Kacheln mit einem Schwarz-Weißen Code auf ihrer Oberseite, der von der Top-View-Kamera genutzt wird, um diese eindeutig zu identifizieren. Bei schlechten Lichtverhältnissen oder höheren Geschwindigkeiten kann es dazu kommen, dass die Kamera diese Codes nicht mehr eindeutig interpretieren kann und dadurch Fahrzeuge verwechselt und somit falsche Positionssignale übermittelt werden. Das letzte Fehlermodell beschreibt den Zustand von Fahrzeugen, die im realen System von der Strecke genommen und wieder darauf gesetzt werden. Hierbei verschwinden die Positionssignale und die Anzahl der aktiven Fahrzeuge wird reduziert beziehungsweise erhöht.
+
+\subsection{Fehlermodell 1: verrauschtes Signal}
+Im ersten Fehlermodell wird die Varianzschätzung dazu genutzt bei stark verrauschten Signalen Ausreißer zu erkennen. Dadurch können diese ausgeblendet werden und haben keine Einfluss auf die Geschwindigkeitsschätzung und verschlechtern dadurch nicht die Fahrzeugregelung. Wichtig ist hierbei vor allem die Häufigkeit der als Ausreißer deklarierten Messsignale. Wie in der Entwicklung beschrieben wird ein Konfidenzintervall von $2\sigma$ um den Erwartungswert gelegt. Liegt ein Messsignal außerhalb dieses Intervalls, wird der Korrekturschritt ausgesetzt und der Fehlerzähler inkrementiert. Liegt der Ausreißer jedoch innerhalb des Bereichs ist, wie zuvor bei der Validierung, zu sehen, dass dieser Einfluss auf die Schätzung nimmt weshalb, die Fehlerschwelle mit Bedacht zu wählen ist. Ein einmaliges Auftreten führt aber zu keiner langfristigen Auswirkung.
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.9\textwidth]{Rauschen}
+	\caption{Fehlererkennung bei verrauschten Signalen}
+	\label{fig:Rauschen}
+\end{figure}
+Die Fehlersimulation erfolgt durch einen Schalter im \textit{Measurement Outputs} Subsystem, mit dem auf einen Rauschgenerator mit größerer Varianz umgeschaltet werden kann. In Abbildung \ref{fig:Rauschen} sind die Sollgeschwindigkeit \textit{vmax}, der Fehlerzähler \textit{time}, die geschätzte Varianz über alle Zeitschritte und die geschätzte Varianz des aktuellen Zeitschritts für ein Fahrzeug zu sehen. Beim Auftreten einer Störung im Messsignal mit Ausreißern, die außerhalb des Konfidenzintervalls liegen, ist dargestellt, wie diese erkannt werden. Der Zähler inkrementiert und ab der Fehlerschwelle wird auch die Sollgeschwindigkeit reduziert. Es ist ersichtlich, dass nach der Störung die Schätzung sich wieder zu stabilisieren beginnt. Problematisch wird es nur, wenn Ausreißer häufiger auftreten und diese nicht richtig erkannt werden, da durch das Rauschen die Schätzung an Genauigkeit verliert. Dies ist bei der Störung am Ende der Kurve zu sehen, da hier die Gesamtvarianz noch größer ist und aus diesem Grund erneut auftretenden Ausreißer möglicherweise nicht erkannt werden, wenn diese in zu kurzen Zeitabständen auftreten. Mit dem Ziel einer konstanten Schätzung mit hoher Genauigkeit ist es wichtig die Schwellen für die Erkennung der Ausreißer, entsprechend dem betrachteten System, zu wählen.
+
+\subsection{Fehlermodell 2: vertauschte Signale}
+Bei den vertauschten Signalen handelt es sich, wie bereits zuvor beschrieben, um einen UseCase aus der Praxis. Die Kamera kann Fahrzeuge nicht eindeutig identifizieren, vertauscht diese miteinander und liefert dadurch ein falsches Positionssignal. Im \textit{Vision} Subsystem werden zur Fehleraufschaltung die Signale von zwei Fahrzeugen für einen kurzen Zeitraum miteinander vertauscht. Der Use-Case und die Implementierung ist jedoch unabhängig davon ob zwei Fahrzeuge vertauschte werden oder ob nur für ein Fahrzeug eine falsche Position ermittelt wird.
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.9\textwidth]{Vertauscht}
+	\caption{Fehlererkennung bei vertauschten Signalen}
+	\label{fig:Vertauscht}
+\end{figure}
+In der Varianzschätzung äußert sich das falsche Positionssignal durch eine deutliche Abweichung und dadurch einem sehr großen Fehler. Hier sind auch sehr gut die Fehlermechanismen zu beobachten. Die Aufschaltung des Fehlers erfolgt durch das Subsystem \textit{failure simulation} innerhalb von \textit{Vision}. Darin werden für einen kurzen Zeitraum die Bussignale zweier Fahrzeuge miteinander vertauscht. In Abbildung \ref{fig:Vertauscht} ist zu Beginn nach Auftreten des Fehlers zu sehen, wie der Fehlerzähler beginnt zu inkrementieren und darauffolgend die Sollgeschwindigkeit der Fahrzeuge reduziert wird und die geschätzte Istgeschwindigkeit \textit{v} des \ac{EKF} dieser Vorgabe folgt. Je nach Länge des Fehlerzustandes würden das Fahrzeug immer weiter die Geschwindigkeit reduzieren, bis es letztendlich zum Stillstand kommt. Sobald wieder richtige Positionssignale geliefert werden, dargestellt durch die Positionssignale \textit{S1} und \textit{S2} aus den \textit{Measurement Outputs}, beginnt der Fehlerzähler zu dekrementieren. Anschließend kommt es zum Übergang vom Fail-Operational Mechanismus zum Normalbetrieb und das Fahrzeug beginnt wieder auf die ursprüngliche Geschwindigkeit zu beschleunigen. Sehr gut zu beobachten ist, dass dieser Fehler keine Auswirkung auf die Varianzschätzung hat. Durch das Ausblenden der falschen Werte steht konstant die gleiche Genauigkeit zu Verfügung.
+
+\subsection{Fehlermodell 3: verschwundenes Signal}
+Wenn ein Fahrzeug verschwindet ist es notwendig die Schätzung des Kalmanfilters zu stoppen und anschließend erneut zu initialisieren. Grund dafür ist, dass sich im realen System die Parameter, wie z.B. Position oder Orientierung, des neuen Fahrzeugs, sich im Vergleich zum vorherigen Fahrzeug, ändern können und diese dann auch bei der Schätzung berücksichtigt werden müssen. Wie zuvor beschrieben wird in der Simulation die Filterung lediglich auf dem Initialwert gehalten und nicht die Berechnung vollständig für das Fahrzug gestoppt. Für diesen Fall muss die Simulation wieder auf den \ac{SGF} umgestellt werden, da im Modell nur die Kalmanfilterung ausgesetzt wird, aber nicht die Regelung. Diese würde mit den Initialwerten aus der Schätzung nicht zurecht kommen.
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.9\textwidth, height= 50mm]{Verschwunden}
+	\caption{Fehlererkennung bei verschwundenen Signalen}
+	\label{fig:Verschwunden}
+\end{figure}
+Im Subsystem \textit{Measurement Outputs} wird zur Fehleraufschaltung die Probabilität eines Fahrzeuges durch einen Schalter auf Null reduziert. Aus Sicht des \ac{EKF} verschwindet das Fahrzeug, aber dadurch dass die Simulation weiter läuft, taucht es nach der Rücknahme der Fehlerstimulation an einer komplett anderen Stelle wieder auf. In Abbildung \ref{fig:Verschwunden} sind erneut die geschätzte Varianz des aktuellen Zeitschritts und für alle Zeitschritte für ein Fahrzeug dargestellt. Es kann beobachtet werden, dass der \ac{EKF} für den Zeitraum die Varianzschätzung nur Initialwerte ausgibt, aber nach erneutem Auftreten des Fahrzeug die Schätzung beginnt sich einzuschwingen und anfängt erneut zu konvergieren.

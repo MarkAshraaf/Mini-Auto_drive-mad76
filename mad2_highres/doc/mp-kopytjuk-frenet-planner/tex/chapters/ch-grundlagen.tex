@@ -1,0 +1,307 @@
+\chapter{Grundlagen}
+\label{chap:grundlagen}
+
+\section{Motivation}
+\label{sec:ad-motivation}
+
+Die (europäische) Automobilindustrie steckt zum Zeitpunkt des Erstellens dieser Arbeit in einem großen Wandel. Gesellschaftliche wie auch technologische Megatrends wie die Digitalisierung, Elektrifizierung, Urbanisierung und die Automatisierung erfordern ein Umdenken sowohl in den Unternehmen selbst als auch in der Gesellschaft \cite{PeterIlg.}. Geschäftsmodelle, Technologien, Entwicklungsprozesse, Gesetzgebung -- all das muss den zukünftigen Trends angepasst werden.
+
+\begin{figure} 
+  \centering
+  \includegraphics[width=0.5\textwidth]{fig/volvo-autonomes-fahren.jpg}
+  \caption{Beispielhafte Nutzung eines automatisierten Fahrzeugs (Volvo)}
+  \label{fig:ad-beispiel-volvo}
+\end{figure}
+
+Besonders die Automatisierung der Fahrfunktionen bringt große Potenziale mit sich -- sowohl für die Sicherheit als auch für die Gesellschaft und die Wirtschaft. Je nach Grad der Automatisierung prognostiziert man eine starke Reduktion der Unfallzahlen, da der menschliche Fehler als Unfallursache keine Rolle mehr spielen soll. Mithilfe autonomer Fahrzeugen soll es eingeschränkten oder älteren Menschen einfacher sein am gesellschaftlichen Leben teilzuhaben, da man nicht nur auf den öffentlichen Personenverkehr angewiesen ist und so auch weniger gut angebundene Stadtgebiete oder ländliche Räume zu jeder Tageszeit erreichen kann. Den Pendlern kann ein Autopilot (siehe Abb. \ref{fig:ad-beispiel-volvo}) die Lebensqualität durch Erholung oder durch mehr Freizeit verbessern. Die Potentiale für die Wirtschaft liegen in den reduzierten Transportkosten für die Logistik oder neuartigen Geschäftsmodellen wie dem Car-Sharing, denn speziell dieses profitiert verstärkt von der Möglichkeit die Fahrzeuge ohne Fahrer auf alle Stadtgebiete gleichmäßig verteilen zu können \cite{ADAC.2019}.
+
+
+In dieser Arbeit wird ein Aspekt des autonomen Fahrzeugs behandelt -- die lokale Trajektorienplanung. Zur besseren Einordnung des Themenfelds in das Gesamtsystem, wird dem Leser im nachfolgenden Abschnitt eine kurze Einführung in die Architektur eines automatisierten Fahrzeugs gegeben.
+
+\section{Systemübersicht}
+\label{sec:ad-overview}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.6\textwidth]{fig/udacity-av-subsystems.png}
+  \caption{Schematische Darstellung der Komponenten eines automatisierten Fahrzeugs \cite{DavidSilver.2017}}
+  \label{fig:av-subsystems}
+\end{figure}
+
+\begin{wrapfigure}{r}{0.3\textwidth}
+  \begin{center}
+    \includegraphics[width=0.28\textwidth]{fig/planning-layer-overview.png}
+  \end{center}
+  \caption{Hierarchie der Bewegungsplanung \cite{Paden.2016}}
+  \label{fig:planning-layer-overview}
+\end{wrapfigure}
+
+Die Architektur eines autonomen Fahrzeugs lässt sich auf unterschiedliche Art und Weise darlegen. In der Abb. \ref{fig:av-subsystems} werden die Komponenten in vier große Gruppen eingeordnet. Die Sensoren liefern (Roh-)Daten für die Wahrnehmungsschicht (Perception). Diese extrahiert aus den Sensormessungen Informationen über andere Verkehrsteilnehmer, Verkehrszeichen, Fahrbahnmarkierungen, Lichtsignalanlagen und andere Objekte, die in der Planungsschicht verarbeitet werden. Für die spätere Trajektorienplanung ist nicht nur die aktuelle Position der anderen Verkehrsteilnehmer entscheidend, sondern auch dessen Geschwindigkeit und die Bewegungsrichtung. Diese Extraktion der Informatonen bezeichnet man auch als Sensordatenfusion -- einem Vorgang bei dem Rohdaten unterschiedlicher Sensoren zusammengefasst werden um ein umfassendes Abbild der Umgebung zu erhalten. Darüber hinaus muss sich das Fahrzeug aus den Sensordaten zentimetergenau auf einer Karte lokalisieren (Localization), um neben der Navigation auch Fahrmanöver wie den Spurwechsel durchführen zu können.
+
+Die Planungsschicht lässt sich in mehrere Aufgabenbereiche unterteilen. In der Routenplanung wird mithilfe der Karte der globale Weg von A nach B berechnet. Die Karte enthält neben dem eigentlichen spurgenauen Straßennetz auch Verkehrsflussinformationen, die in die Routenberechnung einfließen. Die Route ist somit eine Liste an Punkten im Straßennetz, die nacheinander befahren werden müssen um das Ziel optimal (unter Berücksichtigung der Fahrtzeit, Fahrtkosten oder Energiemenge) zu erreichen.
+
+In der Prädiktion werden die Trajektorien anderer Verkehrsteilnehmer (Autos, Fußgänger) in die Zukunft prädiziert. Diese Prognosen werden verarbeitet um das qualitative ''Verhalten'' des Fahrzeugs zu bestimmen -- die Entscheidung zwischen Fahrmanövern wie dem Spurwechsel, Halten der Geschwindigkeit, Folgen einem vorausfahrendem Fahrzeug oder einem Ausweichmanöver wird hier gefällt. Daraufhin wird in der (lokalen) Trajektorienplanung die eigentliche Trajektorie (Pfad) des Fahrzeugs berechnet. Dabei werden Objekte aus der Umfeldwahrnehmung in der Berechnung berücksichtigt. Nachdem die Trajektorie definiert ist, wird sie dem Fahrdynamikregler (Control) zugeführt, der das Fahrzeug mithilfe der Aktorik (Bremsen, Motoren, Lenkung) in die gewünschte Position bringt. Diese Abfolge wird nochmal schematisch in der Abb. \ref{fig:planning-layer-overview} dargestellt.
+
+\begin{figure}[h]
+  	\centering
+  	\subfloat[Route \cite{JeffBerman.2020}]{\includegraphics[width=0.49\textwidth]{fig/route.jpg}}
+ 	\subfloat[Trajektorie (rot) \cite{DevinColdewey.2014}]{\includegraphics[width=0.49\textwidth]{fig/trajectory.jpg}}\\
+ 	\caption{Route und Trajektorie im Vergleich}
+  	\label{fig:route-trajectory}
+\end{figure}
+
+Im Schaubild \ref{fig:route-trajectory} wird der Unterschied zwischen der Trajektorie und Route noch mal herausgestellt. Die Route ist eine Abfolge von Punkten im Straßennetz, die den Weg zum Ziel beschreiben. Eine Trajektorie ist dagegen über den Ort $\mathbf{s}$ und die Zeit $t$ definiert. Sie ist eine Wegbeschreibung innerhalb der Wahrnehmungsreichweite eines Fahrzeugs, die andere Verkehrsteilnehmer, Fahrbahnmarkierungen und physikalische Grenzen des Fahrzeugs berücksichtigt.
+
+\section{Mini-Auto-Drive (MAD)}
+\label{sec:mad}
+
+\subsection{Übersicht}
+
+Um den Studenten der Hochschule Heilbronn die Funktionsweise und die Entwicklung automatisierter Fahrfunktionen aufzuzeigen, hat Prof Dr.-Ing. Frank Tränkle das Projekt Mini-Auto-Drive (Abb. \ref{fig:mad-overview}) ins Leben gerufen. Das System MAD besteht aus mehreren, über Bluetooth ferngesteuerten, Modellautos, einer über USB3 angeschlossenen Top-View Infrarotkamera und einem Linux System, auf dem die Verarbeitungs- und Steuerlogik im Robot Operating System (ROS) Framework implementiert ist. Die Anbinding zusätzlicher Peripherie zur Steuerung oder Überwachung des Gesamtsystems ist über WLAN möglich.
+
+\begin{figure} 
+  \centering
+  \includegraphics[width=0.8\textwidth]{fig/mad-overview.png}
+  \caption{Mini-Auto-Drive Übersicht \cite{Prof.Dr.Ing.FrankTrankle.21.04.2020}}
+  \label{fig:mad-overview}
+\end{figure}
+
+Über die Bluetooth Schnittstelle werden den Modellautos die Signale pedals und steering als Stellsignale gesendet. Im Rückkanal werden Health States, Batteriezustände und Error-Codes übertragen.\cite{Prof.Dr.Ing.FrankTrankle.21.04.2020}
+
+Neben dem realen, physikalischen System wurde auch eine Simulationsumgebung in MATLAB/Simulink und ROS implementiert, die das Entwickeln und das Testen von neuen Funktionen erlaubt. In dieser werden die realen Autos mit einem nichtlinearen Längs- und Querdynamik Modell (inkl. Reifenkräfte) ersetzt. Für den weiteren Verlauf dieser Arbeit nehmen wir die Lateral- und Longitudinal Regler als gegeben an.
+
+\subsection{Softwarearchitektur}
+
+Wie im vorherigen Abschnitt bereits erwähnt, wird die MAD Steuersoftware mithilfe des ROS Frameworks umgesetzt. ROS ist weniger ein Betriebssystem, wie der Name suggerieren mag, sondern mehr eine Sammlung an Werkzeugen und Software-Bibliotheken, die das Entwickeln von Projekten im Robotik Umfeld erleichtern.
+
+
+\begin{figure} 
+  \centering
+  \includegraphics[width=0.8\textwidth]{fig/mad-ros-graph.png}
+  \caption{ROS Graph Mini-Auto-Drive \cite{Prof.Dr.Ing.FrankTrankle.21.04.2020}}
+  \label{fig:mad-ros-graph}
+\end{figure}
+
+In diesem Abschnitt soll ROS(2) anhand der Softwarearchitektur (genauer, dem ROS-Graph, Abb. \ref{fig:mad-ros-graph}) vorgestellt werden.
+
+Ein ROS-Projekt besteht aus \textit{Nodes}, \textit{Topics} und \textit{Services}. Ein ROS-Node ist ein selbstständig lauffähiges Softwaremodul, welches in den meisten Fällen eine logisch definierte Aufgabe hat. Ein Beispiel hierfür wäre das Modul \lstinline{rc_node}, welches über ein USB/Bluetooth Modul mit den Modellautos kommuniziert. Das Node empfängt ROS-Messages des Typs CarInputs über das ROS-Topic \lstinline{/mad/carinputs}.
+
+Ein \textit{Topic} kann man sich als ein Nachrichten-Bus vorstellen, auf das mehrere Nodes lesend (subscribe) oder schreibend (publish) zugreifen können. Über ein Topic werden wie im Fall von \lstinline{/mad/carinputs} Stellsignale (Lenkwinkel und Pedalstellung) vom Bewegungsregler-Node \lstinline{carctrl_node} an den \lstinline{rc_node} übertragen. Die Definition einer Nachricht (Feldname und Datentyp) werden in einer ROS-Message hinterlegt.
+
+Für Aufgaben, die nicht kontinuierlich durchgeführt werden müssen, gibt es in ROS \textit{Services}, die den Nodes nur dann Daten zur Verfügung stellen, wenn sie explizit dazu aufgefordert werden. Über das Service \lstinline{mad/get_waypoints} veröffentlicht das Node \lstinline{track_node} Marker zur Visualisierung der gesamten Rennstrecke in  \lstinline{rviz}. Auch das Node \lstinline{send_maneuver} nutzt den Service um eine Solltrajektorie anhand der Definition der Rennstrecke an den Bewegungsregler weiterzugeben.
+
+%TODO hier erwähnen dass ein Neues Node hinzukommt
+
+\section{Bahnkurven und Trajektorien}
+\label{sec:math-trajectory}
+
+Der Inhalt dieses Abschnitts soll den Leser an das Thema Trajektorienplanung heranführen und wichtige Grundlagen zur mathematischen Beschreibung von Bahnkurven und Trajektorien vermitteln.
+
+Wie im Abschnitt \ref{sec:ad-overview} erläutert, konsumiert die Bewegungsplanung (Motion Planning) die Route als eine Abfolge von Punkten. Diese Folge beschreibt die Spur-genauen Positionen des Fahrzeugs auf der Karte, die durchfahren werden müssen um das Ziel zu erreichen. Die Soll-Bahnkurve $\mathbf{s}^*(x)$ (für die Fahrt in horizontalen Ebene, 2D) wird über die kartesischen Koordinaten $s_1(x)$ und $s_2(x)$ in Abhängigkeit von der Bogenlänge $x$ ($[x] = \text{m}$) definiert:
+
+\begin{align}
+    \mathbf{s}^*(x) &= \begin{pmatrix} s_1(x) \\ s_2(x) \end{pmatrix} \ \text{; } x \in [0, x_E]
+    \label{eq:path-definition}
+\end{align}
+
+%TODO hier noch ein Bild von einem Pfad
+
+Diese wird vom Fahrdynamikregler möglichst auch so durchfahren, wenn keine Hindernisse wie Baustellen oder Überhol-bzw. Einfädelmanöver durchgeführt werden. Befindet sich ein Fahrzeug in solch einer Situation, wird eine neue Bahnkurve bzw. Trajektorie geplant.
+
+Aus der Gleichung \ref{eq:path-definition} lassen sich weitere Größen ableiten, die im dreidimensionalen Fall auch \textit{Frenétsche Formeln} bekannt sind \cite{Prof.Dr.Ing.FrankTrankle.21.04.2020}.
+
+\textbf{Infinitesimale Bogenlänge}
+
+\begin{align}
+    dx = \sqrt{(ds_1)^2 + (ds_2)^2}
+\end{align}
+
+Dieser Zusammenhang beschreibt die infinitesimale Änderung der Bogenlänge $dx$ beim durchqueren des Pfades.
+
+\textbf{Tangentialvektor}
+
+Der Tangentialvektor beschreibt die jeweiligen Richtungsänderungen in $s_1$ und $s_2$ beim infinitisemal kleinen Verändern der Pfadlänge $x$.
+
+\begin{align}
+    \mathbf{t}(x) = \frac{d\mathbf{s}(x)}{dx} = \begin{pmatrix} \frac{ds_1}{dx} \\ \frac{ds_2}{dx} \end{pmatrix} = \begin{pmatrix} s'_1(x) \\ s'_2(x) \end{pmatrix}
+\end{align}
+
+Es gilt dabei  $|\mathbf{t}(x)| = 1$ (Herleitung siehe \cite[S. 144]{Prof.Dr.Ing.FrankTrankle.21.04.2020}).
+
+\textbf{Richtungswinkel}
+
+Der Richtungswinkel $\psi(x)$ ist der Winkel zwischen dem Einheitsvektor $\mathbf{s_1} = \begin{pmatrix} 1 \\ 0 \end{pmatrix}$ und dem Tangentialvektor $\mathbf{t}(x)$:
+
+\begin{align}
+    \psi(x) = \text{atan2}(s'_1(x), s'_2(x) )
+\end{align}
+
+\textbf{Normalvektor}
+
+Senkrecht zu dem Tangentialvektor (mit $\psi(x) + 90\degree$), steht der Normalvektor $\mathbf{n}(x)$:
+
+\begin{align*}
+    \mathbf{n}(x) \cdot \mathbf{t}(x) = 0
+\end{align*}
+
+Der Vektor $\mathbf{n}(x)$ zeigt links zu der Fahrtrichtung.
+
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\textwidth]{fig/path-overview.png}
+  \caption{Sollpfad $\mathbf{s}^*(x)$ Definition}
+  \label{fig:path-overview}
+\end{figure}
+
+
+In der Abbildung \ref{fig:path-overview} sind diese Größen nochmal zur Übersicht visualisiert.
+
+Eine Trajektorie ist nicht nur über den Ort, sondern gemeinsam über Ort und Zeit definiert. Deshalb wird für die Trajektorie die Pfadlänge in Abhängigkeit von der Zeit definiert:
+
+\begin{align}
+    \mathbf{s}(x(t)) &= \begin{pmatrix} s_1(x(t)) \\ s_2(x(t)) \end{pmatrix} \ \text{; } x(t) \in [0, x_E], \ t \in [t_0, t_E]
+    \label{eq:trajectory-definition}
+\end{align}
+
+\section{Frenet-Koordinatensystem}
+\label{sec:frenet-math}
+
+Die in dieser Projektarbeit behandelte Trajektorien-Generierung findet in einem vom Sollpfad abhängigen Koordinatensystem -- dem Frenet-Rahmen statt \cite[S. 988f]{Werling.2010}. Dieser ist über den Tangentialvektor $\mathbf{t}(x)$ und Normalvektor $\mathbf{n}(x)$ relativ zum Referenzpfad $\mathbf{s}^*(x)$ definiert.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\textwidth]{fig/trajectory-overview.png}
+  \caption{Ego-Fahrzeug an der kartesischen Position $\mathbf{s}(t)$ im Frenet-Rahmen. Die Skalare $x(t)$ und $d(t)$ geben die Position im Frenet Koordinatensystem an.}
+  \label{fig:trajectory-overview}
+\end{figure}
+
+Die Abbildung \ref{fig:trajectory-overview} veranschaulicht die aktuelle Position des Fahrzeugs $\vec{x}(t)$ sowohl im kartesischen als auch als ein Tupel $x(t), d(t)$ im Frenet-Koordinatensystem. Man beachte, dass das Frenet-Rahmen über den Soll-Pfad definiert ist:
+
+\begin{align}
+    \mathbf{s}(t) = \mathbf{s}^*(x(t)) + d(t)\cdot\mathbf{n}(x(t))
+\end{align}
+
+Dieser Sollpfad wird über einen, in der Software Hierarchie höher gelegenen, Navigations- bzw. Planungslayer erzeugt und dem lokalen Planner als Eingang zur Verfügung gestellt. In \cite{Werling.2010} wird der Sollpfad als ``\textit{idealer Pfad auf einer leeren Straße, im einfachsten Fall, die Mitte der Fahrspur, \dots}`` bezeichnet.
+
+Für Fahrmanöver wie das Überholen, Ausweichen oder Einordnen in einen fließenden Verkehr bringt die Frenet Darstellung mehrere Vorteile mit sich. Man bildet alle anderen Verkehrsteilnehmer oder Hindernisse entlang des Sollpfads $\mathbf{x}$ im Frenet-Rahmen ab. Jedes Objekt $O_i$ kann mit den Objekttrajektorien $d_i(t)$ und $x_i(t)$ beschrieben werden. Bei der lokalen Trajektorienplanung prüft man für jede potentielle Ego-Trajektorie, ob sie zum Zeitpunkt $t$ die anderen Objekttrajektorien schneidet - wenn das der Fall ist, wird diese Trajektorie verworfen. Ein weiterer Vorteil ist, dass die lateralen und longitudinalen Dynamiken getrennt voneinander darstellbar sind.
+
+Ein Nachteil des neu eingeführten Koordinatensystems ist, dass jedes Objekt in das Frenet-System transformiert werden muss. Das ist für nicht-Gerade Sollpfade numerisch aufwändiger als eine simple lineare Transformation in das kartesische Ego-Koordinatensystem.
+
+\section{Trajektorienbeschreibung mit quintischen Polynomen}
+\label{sec:quint-polynom}
+
+Aus \cite{planning-agv} ist bekannt, dass quintische Polynome
+
+\begin{align}
+    p(t) = a_5 t^5 + a_4 t^4 + a_3 t^3 + a_2 t^2 + a_1 t + a_0
+\end{align}
+
+eine Ruck-optimale Verbindung zwischen dem Anfangszustand $[p_0, \dot p_0, \ddot p_0]$ und Endzustand $[p_1, \dot p_1, \ddot p_1]$ im Zeitintervall $T = t_1 - t_0$ darstellen. An dieser Stelle wird $p$ als Proxy für \emph{Pose} bezeichnet. Diese kann sowohl lateral $d(t)$ als auch longitudinal $x(t)$ gemeint sein. Als \textit{Ruck} (engl. \textit{jerk}) wird die zeitliche Änderung der Beschleunigung $\dot a = \dddot p$ bezeichnet.
+
+In anderen Worten -- quintische Polynome minimieren nach \cite{planning-agv} die Kostenfunktion:
+
+\begin{align}
+    J_{\text{jerk}} := \int_{t_0}^{t_1} \dddot p^2 (\tau) \text{d}\tau
+    \label{eq:jerk-cost}
+\end{align}
+
+Ein großer Ruck soll sich für den Passagier besonders unangenehm anfühlen, deshalb sei das Ziel diesen zu minimieren.
+
+Nachfolgend soll exemplarisch gezeigt werden, wie die Koeffizienten $a_0$ bis $a_5$ bei gegebenem Start- und Endzustand ermittelt werden können. Es gilt:
+
+\begin{align}
+    p(t) &= a_5 t^5 + a_4 t^4 + a_3 t^3 + a_2 t^2 + a_1 t + a_0 \label{eq:quintic-polynom-dynamics-1} \\
+    \dot p(t) &= 5 a_5 t^4 + 4 a_4 t^3 + 3 a_3 t^2 + 2 a_2 t + a_1 \\
+    \ddot p(t) &= 20 a_5 t^3 + 12 a_4 t^2 + 6 a_3 t + 2 a_2 \label{eq:quintic-polynom-dynamics-3}
+\end{align}
+
+Der Startzustand sei bei $t_0=0$, der Endzustand bei $t_1 = T$. Damit lässt sich ein lineares Gleichungssystem mit den Bedingungen
+
+\begin{align*}
+    p(0) = p_0, & \qquad p(T) = p_1 \\
+    \dot p(0) = \dot p_0, & \qquad \dot p(T) = \dot p_1 \\
+    \ddot p(0) = \ddot p_0, & \qquad \ddot p(T) = \ddot p_1 \\
+\end{align*}
+
+aufstellen. Obige Bedingungen in \ref{eq:quintic-polynom-dynamics-1}-\ref{eq:quintic-polynom-dynamics-3} eingesetzt, ergibt sich folgender Zusammenhang
+
+\begin{align}
+    \begin{pmatrix} p_1 \\ \dot p_1 \\ \ddot p_1 \end{pmatrix} = \underbrace{\begin{pmatrix} 1 & T & T^2 \\ 0 & 1 & 2T \\ 0 & 0 & 2 \end{pmatrix}}_{A_{012}} \begin{pmatrix} a_0 \\ a_1 \\ a_2 \end{pmatrix} + \underbrace{\begin{pmatrix} T^3 & T^4 & T^5 \\ 3T^2 & 4T^3 & 5T^4 \\ 6T & 12 T^2 & 20T^3 \end{pmatrix}}_{A_{345}} \begin{pmatrix} a_3 \\ a_4 \\ a_5 \end{pmatrix}
+\end{align}
+
+Damit ist die Lösung für die Koeffizienten $a_0$ bis $a_2$ (mit dem Einsetzen des Anfangszustands):
+
+\begin{align}
+\begin{pmatrix} a_0 \\ a_1 \\ a_2 \end{pmatrix} = \begin{pmatrix} p_0 \\ \dot p_0 \\ \frac{\ddot p_0}{2} \end{pmatrix}
+\end{align}
+
+Für die verbleibenden Koeffizienten muss die nachfolgende Gleichung nach $\vec{a}_{345}$ aufgelöst werden:
+
+\begin{align}
+\underbrace{\begin{pmatrix} p_1 \\ \dot p_1 \\ \ddot p_1 \end{pmatrix} - A_{012}\begin{pmatrix} a_0 \\ a_1 \\ a_2 \end{pmatrix}}_{\vec{b}} = A_{345}\vec{a}_{345} \\
+\vec{b} = A_{345}\vec{a}_{345}
+\end{align}
+
+Dieses Gleichungssystem kann z.B. numerisch in MATLAB mit \lstinline[language=matlab]!\!-Operator gelöst werden.
+
+\section{Bewertung einer Trajektorie}
+\label{sec:traj-costs}
+
+Wie später im Abschnitt \ref{sec:traj-generation} noch ausführlicher beschrieben, wird für die Trajektoriensuche eine Menge an unterschiedlicher Trajektorien erstellt und bewertet. Für jeden Kandidaten $k$ wird ein Kostenterm $C_k$ berechnet. Dieser setzt sich additiv aus drei Komponenten zusammen \cite{Werling.2010}:
+
+\begin{align}
+C_k = \underbrace{k_j J_{\text{jerk}, k}}_{\text{Ruck-Kosten}} + \underbrace{k_t g(T)}_{\text{Laufzeit-Kosten}} + \underbrace{k_p h(p_1)}_{\text{Endpose-Kosten}}
+\end{align}
+
+Jeder Kostensummand besitzt einen Gewichtungsfaktor $k_i$, der anwendungsspezifisch festgelegt werden muss. Die Laufzeitkosten werden durch eine skalare Funktion $g(\bullet)$ berechnet, die die Gesamtdauer $T_k$ einer Kandidat-Trajektorie entgegennimmt. Analog dazu ist für die Endpose $p_1$ die Funktion $h(\bullet)$ definiert.
+
+Ein Beispiel für $g(\bullet)$ und $h(\bullet)$ könnten die Identität $g(t)=t$ bzw. $h(x)=\text{abs}(x)$ sein, die linear die Laufzeit bzw. die absolute Abweichung von 0 (dem Referenzpfad) ``bestrafen''.
+
+Man beachte, dass an dieser Stelle in den Kostenterm  nicht eingeht, ob die Trajektorie physikalisch fahrbar ist oder nicht.
+
+\section{Occupancy Grid}
+
+Die Kollisionsprüfung der Trajektorien wird mittels eines räumlich-diskreten Belegunggitters (engl. \emph{occupancy grid}) durchgeführt. Das Occupancy Grid wird über eine zwei-dimensionale Fläche definiert. Die Struktur des aufgespannte Gitters bleibt dabei konstant.
+
+In der Abb. \ref{fig:occgrid-example} wird ein Belegunggitter am Beispiel einer Wohneinheit gezeigt.
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=0.35\textwidth]{fig/occgrid-example-modified.png}
+  \caption{Beispiel eines Occupancy-Grids im Gebäude, aus \cite{Createoc5:online}}
+  \label{fig:occgrid-example}
+\end{figure}
+
+\section{Trajektoriengenerierung}
+\label{sec:traj-generation}
+
+In diesem Abschnitt soll die Idee der Suche nach der optimalen Trajektorie aus \cite{Werling.2010} beschrieben werden. Diese lässt sich grob in 6 Schritte zusammenfassen.
+
+\begin{enumerate}
+\item Generiere jeweils für die lateral und longitudinal Bewegung eine Schar an Kandidat-Trajektorien für eine bestimmte Fahrsituation. Dabei wird für jede Trajektorie der Endzustand variiert. Beispiel ``Halten an der roten Ampel in 50m`` und einer Schar aus 3 Trajektorien: man erzeugt Trajektorien für $[p_1=49m, \dot p_1 = 0, \ddot p_1 = 0]$, $[p_1=50m, \dot p_1 = 0, \ddot p_1 = 0]$, $[p_1=51m, \dot p_1 = 0, \ddot p_1 = 0]$.
+\item Für jede Kandidat-Trajektorie werden die Kosten (siehe \ref{sec:traj-costs}) berechnet
+\item Jede Trajektorie wird auf physikalische Machbarkeit geprüft (z.B. maximale Beschleunigung, maximaler Lenkwinkel, etc.) und ggfs. entfernt.
+\item Aus verbleibenden longitudinal und lateral Trajektorien wird ein kartesisches Produkt $\mathbb{T} = \mathbb{T}_{\text{lat}} \times \mathbb{T}_{\text{lon}}$ gebildet. Jedes dieser Kombinationen ist eine vollständig in der Ebene beschriebene (Gesamt-)Trajektorie.
+\item Jede Gesamttrajektorie wird nach Kollisionen (siehe Occupancy Grid) und physikalischen Fahrdynamikgrenzen geprüft und ggf. aus der Menge $\mathbb{T}$ herausgenommen.
+\item Es wird aus $\mathbb{T}$ die Trajektorie ausgewählt, bei der die Gesamtkosten $C_\text{ges} = k_\text{lon} C_\text{lon} + k_\text{lat} C_\text{lat}$ minimal sind.
+\end{enumerate}
+
+Die Durchführung der angeführten Schritte sollen anhand eines Beispiels ``Einfädeln in die Spur`` verdeutlicht werden. Das Fahrzeug fährt auf einer Geraden mit $50\text{km/h}$ auf einer Spur $4m$ links von der Zielspur. Nun soll eine Trajektorie gefunden werden, die der Bewegungsregler folgen muss, um das Fahrzeug auf die Zielspur zu bringen -- die Geschwindigkeit soll am Ende des Einfädelvorgangs die gleiche wie am Anfang sein. Die Abbildung \ref{fig:frenet-trajectory-generation-lat-lon} zeigt jeweils für die laterale und longitudinale Richtung die Trajektorienschar mit unterschiedlichen Laufzeiten $T$ und Endpositionen. In der Abb. \ref{fig:frenet-trajectory-generation-combined} werden dann die Gesamttrajektorien dargestellt. Aus diesen wird die physikalisch fahrbare mit dem kleinsten Kostenwert ausgewählt.
+
+
+\begin{figure}
+  	\centering
+  	\subfloat[lateral]{\includegraphics[width=0.7\textwidth]{fig/frenet-trajectory-generation-lat.png}}\\
+ 	\subfloat[longitudinal]{\includegraphics[width=0.7\textwidth]{fig/frenet-trajectory-generation-lon.png}}
+ 	\caption{Trajektorienschar}
+  	\label{fig:frenet-trajectory-generation-lat-lon}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \includegraphics[width=0.7\textwidth]{fig/frenet-trajectory-generation-combined.png}
+  \caption{Gesamt-Trajektorienschar im Frenet-Rahmen}
+  \label{fig:frenet-trajectory-generation-combined}
+\end{figure}
+

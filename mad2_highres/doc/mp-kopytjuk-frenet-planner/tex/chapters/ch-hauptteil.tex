@@ -1,0 +1,383 @@
+\chapter{Hauptteil}
+\label{ch:hautpteil}
+
+\section{Systemintegration}
+
+In diesem Abschnitt werden die Schnittstellen des Planners zu den restlichen Komponenten im System definiert. Man betrachtet dabei jeweils die Implementierungen in MATLAB/Simulink und in ROS2.
+
+\subsection{System in ROS2}
+\label{subsec:system-ros2}
+
+Wie in den Grundlagen bereits erläutert, generiert der Planner aus einer globalen Route und einer Menge an Hindernis-Objekten eine lokale Trajektorie bzw. Pfad. Das Systemschaubild ändert sich dabei von Abb. \ref{fig:mad-ros-graph} zur Abb. \ref{fig:mad-new-ros-graph}.
+
+\begin{figure} 
+  \centering
+  \includegraphics[width=0.7\textwidth]{fig/architecture-planner.png}
+  \caption{Integration des Planner Nodes in das MAD-Gesamtsystem}
+  \label{fig:mad-new-ros-graph}
+\end{figure}
+
+Über \lstinline[language=C]!/mad/car0/route! wird der Fahrwunsch an den Planner übergeben, darin ist die Sollgeschwindigkeit, zu befahrende (Straßen-)Segmente und bei periodischen Rundkurs-Strecken die Anzahl der Runden. Nachdem der Planner den Fahrtwunsch empfangen hat, holt er sich über das ROS-Service \lstinline[language=C]!/mad/get_waypoints! den genauen Streckenverlauf als eine Folge von kartesischen Koordinaten. Der Knoten \lstinline[language=C]!track_node! dient dabei als Navigationskomponente.
+
+Es wäre an dieser Stelle ebenfalls denkbar, den Streckenverlauf direkt an den Planner zu übergeben. Das hätte den Nachteil, dass der Planner auf die Auslieferung der Daten aus einer anderen Komponente warten müsste. Mit der vorgeschlagenen Lösung kann der Planner, ausgehend aus der Ist- und Soll-Geschwindigkeit des Ego Fahrzeugs mit einer variablen Frequenz den Streckenverlauf abfragen.
+
+Für die Planung benötigt der Frenet-Planner neben der Pose des Ego-Fahrzeugs auch die Positionen anderer Verkehrsteilnehmer. Aus den Positionen und der Streckenbegrenzungen wird eine räumlich diskrete Belegungskarte (engl. \textit{Occupancy-Grid} erstellt. Intern prüft der Algorithmus jede Trajektorie nach Kollisionen mit dem Grid.
+
+Ein alternativer Weg die Hindernisse an den Planner zu übergeben, wäre eine zusätzliche Schnittstelle (ROS-Message), die neben anderen Verkehrsteilnehmern, auch andere erkannte Objekte, wie z.B. eine menschliche Hand auf der Fahrbahn auflistet. Dies würde aber zum größeren Refactoring im System führen und den Umfang dieser Arbeit sprengen. Dennoch ist die Erweiterung um eine neue Botschaft analog zu den hier verwendeten Schnittstellen.
+
+Der berechnete lokale Pfad wird schließlich vom Fahrdynamikregler \lstinline[language=C]!carctrl_node! konsumiert. Der Pfad wird als Spline mit Stützstellen übergeben, sodass die bestehende Logik des Reglers weitgehend unangetastet ist. In der bisherigen Systembeschreibung war dem Regler die gesamte Streckenführung als Spline bekannt.
+
+Für Debugging und Visualisierung wird der Pfad zur Laufzeit in \lstinline[language=C]!rviz! dargestellt.
+
+\subsection{System in Simulink}
+
+Für die Entwicklung und Simulation in Simulink wird das im vorherigen Abschnitt vorgestellte System geringfügig angepasst.
+
+Erste Einschränkung ist dabei, dass aktuell in Simulink keine anderen Verkehrsteilnehmer modelliert sind. Aus Gründen der Einfachheit geschieht die Occupancy Grid Berechnung an dieser Stelle nur einmalig -- wir nehmen für die Modellierung in Simulink das Occupancy Grid als gegeben (vorberechnet) an. Auf diese Weise ist es möglich unterschiedliche Szenarien mit statischen Hindernissen zu simulieren.
+
+\begin{figure}
+  	\centering
+  	\subfloat[Simulationsmodell ohne Planner\label{fig:simulink-vorher}]{\includegraphics[width=0.49\textwidth]{fig/simulink-modell-vorher-unscharf.png}}\hfill
+ 	\subfloat[Simulationsmodell mit Planner\label{fig:simulink-nachher}]{\includegraphics[width=0.49\textwidth]{fig/simulink-modell-nachher-unscharf.png}}\\
+ 	\caption{Integration des Frenet-Planners in das bestehende Simulink Modell. Für das Verständnis nicht relevante Blöcke wurden weichgezeichnet.}
+  	\label{fig:simulink-vorher-nachher}
+\end{figure}
+
+In der Abbildung \ref{fig:simulink-vorher-nachher} ist das bisherige und das neue Modell gegenübergestellt. Um Änderungen am Regler \lstinline[language=C]!d1! zu vermeiden, werden die Schnittstellen des Planners so definiert, dass eine Integration möglichst einfach vonstatten geht.
+
+Ein Interface-Block (Abb. \ref{fig:simulink-nachher}) teilt die Output-Struktur des Planners (\lstinline[language=C]!MANEUVER!-Bus) in die bisher verwendeten Eingangstypen. Dieser kann künftig entfernt werden, wenn die Regler-Eingang-Schnittstelle entsprechend zu einer einzigen Struktur vereinfacht wird.
+
+\section{Verwendung der MATLAB Implementierung}
+
+In diesem Abschnitt sollen die implementierten Ein-/Ausgangsschnittstellen und die interne Funktionsweise von \lstinline[language=MATLAB]!trajectoryOptimalFrenet! erläutert werden.
+
+\subsection{Beschaltung in Simulink}
+
+In der Abbildung \ref{fig:simulink-planner-interna} wird der Inhalt des Planner-Blocks aus Abb.  \ref{fig:simulink-nachher} dargestellt. Fast alle Eingangssignale werden direkt in die \lstinline[language=MATLAB]!plan_frenet! Funktion weitergeleitet. Eine Ausnahme ist hierbei der skalierte Lenkwinkel $\delta_n$, der aus dem normierten Wertebereich $\delta_n \in [-1, 1]$ in seinen realen Wertebereich $\delta \in [-0,3766 \text{rad} ... -0,3766 \text{rad}]$ transformiert werden muss. Der Lenkwinkel $\delta_n$ ist ein Ausgabesignal des Fahrdynamikreglers, deshalb muss es nicht gemessen werden. Man beachte an dieser Stelle, dass das berechnete $\delta$ nicht exakt dem tatsächlichen entspricht -- zwischen der Stellstöße und dem Verhalten des Fahrzeugs herrscht eine gewisse Dynamik (Details im Fahrzeugsimulationsmodell).
+
+\begin{figure} 
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig/simulink-planner-interna.png}
+  \caption{Inhalt des \lstinline[language=MATLAB]!Planner! Simulink Blocks (siehe Abb. \ref{fig:simulink-nachher})}
+  \label{fig:simulink-planner-interna}
+\end{figure}
+
+Die Soll-Geschwindigkeit \lstinline[language=MATLAB]!vmax! wird direkt ohne Änderungen vom Eingang zum Ausgang des Planners weitergeleitet. Lediglich der Planner-Algorithmus selbst benötigt \lstinline[language=MATLAB]!vmax! zur Ermittlung des Initial-Zustands (siehe MATLAB-Funktion \lstinline[language=MATLAB]!cart2frenet!).
+
+\subsection{Eingangsparameter und Konfiguration der Planung}
+
+Der Planner mit folgenden Eingangsparametern instanziert werden:
+
+\begin{description}
+ \item \lstinline[language=MATLAB]!refPath!: Referenzbahnkurve $\mathbf{s}^*(x)$ als Liste von Punkten im kartesischen (2D-) Koordinatensystem. Diese werden nachfolgend als \emph{Wegpunkte} bezeichnet.
+ \item \lstinline[language=MATLAB]!validator!: Occupancy-Grid Objekt zur Überprüfung von Kollisionen
+ \end{description}
+ 
+Die Trajektorienschar-Generierung lässt sich über folgende Attribute konfigurieren:
+
+\begin{description}
+ \item \lstinline[language=MATLAB]!planner.TerminalStates.Longitudinal!: Liste an longitudinalen Endzuständen im Frenet Raum.
+\item \lstinline[language=MATLAB]!planner.TerminalStates.Lateral!: Liste an lateralen Endzuständen im Frenet Raum.
+\item \lstinline[language=MATLAB]!planner.TerminalStates.Time!: Liste an möglichen Laufzeiten.
+\item \lstinline[language=MATLAB]!planner.TerminalStates.Speed!: Geschwindigkeit am Ende der Trajektorie.
+\item \lstinline[language=MATLAB]!planner.TerminalStates.Acceleration!: Beschleunigung in Fahrtrichtung am Ende der Trajektorie.
+\item \lstinline[language=MATLAB]!planner.NumSegments!: Anzahl an Zwischensegmenten für die Trajektoriengenerierung. Bei zwei Segmenten endet das erste Zwischensegment an einem der lateralen Endzustände. Von dort aus wird nochmal ein quintisches Polynom bis zum Endzustand erzeugt. Dies ist besonders für ein Ausweichen und wieder Einfädeln interessant. Würde man lediglich \lstinline[language=MATLAB]!NumSegments=1! verwenden und sich einem Hindernis nähern, könnte der Planner nur nach rechts und links ausweichen (abhängig von lat. Terminal-States). Damit wäre der Planner in der Lage erst kurz neben dem Hindernis wieder einen Weg auf die Referenzbahnkurve zu planen. Vorher würde das Hindernis keine Trajektorien in Richtung Referenzbahnkurve zulassen. Deshalb wird in dieser Arbeit \lstinline[language=MATLAB]!NumSegments=2! verwendet.
+
+\end{description}
+ 
+Die Listen werden zusammen zur Erzeugung der Trajektorienschar $\mathbb{T} = \mathbb{T}_{\text{lat}} \times \mathbb{T}_{\text{lon}}$ verwendet (Mengenprodukt). 
+
+Die Konfiguration im nachfolgenden Snippet ergibt eine Trajektorienschar (Abb. \ref{fig:trajectory-candidates}) mit 20 Elementen:
+
+\lstinputlisting[language=MATLAB]{listings/trajectory_set_configuration.m}
+
+\begin{figure} 
+  \centering
+  \includegraphics[width=0.7\textwidth]{fig/trajectory-candidates.png}
+  \caption{Generierte Trajektorienschar. Man beachte, dass die Hälfte der Trajektorien im Bild nicht explizit sichtbar sind, da sie zwar die gleiche Bahn (räumlich) beschreiben aber in der Geschwindigkeit und Beschleunigung voneinander abweichen. In anderen Worten: hinter der nördlichsten blauen Linie (Ende bei $[2,05; 0,88]$) befinden sich zwei Trajektorien.}
+  \label{fig:trajectory-candidates}
+\end{figure}
+
+Die physikalischen (fahrdynamischen) Grenzen können über \lstinline[language=MATLAB]!planner.FeasibilityParameters.*! definiert werden:
+
+\begin{description}
+ \item \lstinline[language=MATLAB]!planner.FeasibilityParameters.MaxAcceleration!: Maximale Beschleunigung, die ein Fahrzeug in Fahrtrichtung ausführen kann.
+  \item \lstinline[language=MATLAB]!planner.FeasibilityParameters.MaxCurvature!: Maximal mögliche Bahnkrümmung, der ein Fahrzeug folgen kann.
+ \end{description}
+ 
+Ein weiterer wichtiger Parameter ist \lstinline[language=MATLAB]!planner.TimeResolution!. Dieser legt fest, in welcher zeitlicher Auflösung eine Kandidat-Trajektorie abgetastet wird, um an den jeweiligen Punkten die fahrdynamische Fahrbarkeit, Kollisionen und Kostenfunktion zu prüfen bzw. zu evaluieren. Damit wird auch die räumliche Auflösung der ausgegeben Trajektorie beeinflusst, siehe Abb. \ref{fig:timeres-planner}.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=1.0\textwidth]{fig/timeresolution-planner.png}
+  \caption{Einfluss von \lstinline[language=MATLAB]!TimeResolution! auf den Planner}
+  \label{fig:timeres-planner}
+\end{figure}
+
+Der Frenet-Planer benötigt einen Initialzustand im Frenet-Raum (\lstinline[language=MATLAB]!initFrenetState!), aus dem die o.g. Menge der Kandidat-Trajektorien ihren Ursprung haben. Dieser kann aus kartesischem Zustandsraum
+
+\begin{align}
+\mathbf{z} = \begin{pmatrix} s_1 \ s_2 \ \psi \ \kappa \ a \ v \end{pmatrix}
+\end{align}
+
+mithilfe von \lstinline[language=MATLAB]!cart2frenet! ermittelt werden. Deshalb bekommt die Planner-Komponente neben den Fahrzeugkoordinaten $s_1, s_2$ auch den Gierwinkel $\psi$, den Lenkwinkel (zur Ermittlung von Krümmung $\kappa$),  die Beschleunigung $= a$ und die Geschwindigkeit $v$ (die letzten zwei Größen in Fahrtrichtung, siehe \cite[Zeilen 144, 149]{matlab-cart2frenet}).
+
+Die Krümmung $\kappa$ lässt sich näherungsweise aus dem Lenkwinkel $\delta$ und Radstand des Fahrzeugs $l$ ermitteln. Annahme ist an dieser Stelle das Ackermann-Modell\cite{jarrodm.snider2009}:
+
+\begin{align}
+\text{tan}(\delta) = \frac{l}{R} = \kappa l \label{eq:ackerman-curvature}
+\end{align}
+
+Wir nehmen an, dass der Geschwindigkeitsregler keine Regelabweichung aufweist, deshalb wird $a = 0$ festgelegt.
+
+\subsection{Interna der MATLAB-Implementierung}
+\label{ssec:matlab-intern-implementation}
+
+In diesem Kapitel soll die von Mathworks implementierte Logik des Planners erläutert werden.
+
+Da der Planner im Frenet-Koordinatensystem plant, muss zunächst eine Referenzbahnkurve berechnet werden. Dabei wird aus \lstinline[language=MATLAB]!refPath!-Matrix eine stückweise Klothoid-Referenzbahn erstellt. Mittels dieser Kurve ist es dann möglich, Zustände aus dem Frenet-Koordinatensystem in den kartesischen zu überführen.
+
+Die Referenzbahn Approximation geschieht in drei Schritten:
+
+\begin{enumerate}
+\item Mit \lstinline[language=MATLAB]!clothoidG2fitCourse! wird eine Referenzbahnkurve mithilfe der $N$ Wegpunkte diskret (1024-facher Interpolation) approximiert. Die intern verwendete Hilfsfunktion dclothoid() liefert eine Folge an Punkten entlang der approximierten Referenzkurve zurück (Gesamtanzahl $1024N$). Jeder, auf diese Weise interpolierte Abschnitt zwischen den Wegpunkten, beschreibt näherungsweise eine Klothoidfunktion. (siehe \cite[Zeile 241]{themathworksinc2020} und das dazugehörige Paper in \cite{HAVEMANN2013764}).
+\item Aus den interpolierten Punkten wird in \lstinline[language=MATLAB]!clothoidG2fitCourse! der Richtungswinkel $\psi(x)$ an den Wegpunkten abgeschätzt. 
+\item Die Funktion \lstinline[language=MATLAB]!clothoidG1fit2! approximiert aus den Wegpunkten und den o.g. Richtungswinkeln $\psi(s)$ erneut einen Klothoiden und liefert diese neue Näherung als eine Serie von Tupeln (Bogenlänge, Start-Krümmung, End-Krümmung) zurück.
+\item Die Referenzkurve wird dann aus Integration der Bogenlänge und der Krümmung mit der räumlichen Auflösung
+\begin{lstlisting}[language=MATLAB, numbers=none]
+nav.algs.internal.FrenetReferencePath.ReferenceDiscretizationLength
+\end{lstlisting}
+erstellt. Sie wird schließlich mit \lstinline[language=MATLAB]![s_1, s_2, theta, kappa, dkappa, x]! als privates Attribut des Planners abgespeichert (Abb. \ref{fig:reference-clothoid-5cm}).
+\end{enumerate}
+
+\begin{figure} 
+  \centering
+  \includegraphics[width=0.7\textwidth]{fig/reference-clothoid-5cm.png}
+  \caption{Generierung der Referenzkurve als Basis des Frenet Rahmens aus Wegpunkten (rot). Der Abstand zwischen interpolierten Punkten beträgt $5cm$ (\lstinline[language=MATLAB]!ReferenceDiscretizationLength!). Neben den kartesischen Koordinaten wird die Krümmung $\kappa$ und die Ausrichtung $\theta$ berechnet.}
+  \label{fig:reference-clothoid-5cm}
+\end{figure}
+
+% TODO
+Wenn man nun eine im Frenet Koordinaten definierte Trajektorie in das kartesische System transformieren möchte, reicht es aus, den (auf Bogenlänge $x$ bezogenen) nächsten Punkt zu finden und anhand von $[s_1, s_2, \theta]$ den Trajektorien-Punkt in das kartesische System zu überführen. MATLAB implementiert diese Transformation mit den Funktionen \lstinline[language=MATLAB]!frenet2cart! bzw. \lstinline[language=MATLAB]!cart2frenet!.
+
+Für den Anwendungsfall MAD musste die o.g. Diskretisierungslänge in \cite[Zeile 48]{themathworksinc2020} von $5\text{cm}$ auf $5\text{mm}$ angepasst werden, um gültige Trajektorien generieren zu können:
+
+\begin{lstlisting}[language=MATLAB]
+% FrenetReferencePath.m, MATLAB 2020a
+% ...
+	properties(Constant)
+
+        %ReferenceDiscretizationLength - Discretization interval for clothoid
+        %   ReferenceDiscretizationLength is the interval in meters which
+        %   is used to discretize the interpolated clothoid based on arc
+        %   length and compute pathPoints.
+        ReferenceDiscretizationLength = 0.005 % original: 0.05
+
+        %QueryLength - Window size to search for closest pathPoint
+        %   QueryLength is length in terms of indices to which the closest
+        %   pathPoint is searched from the previous pathPoint index.
+        QueryLength = 100
+	end
+
+% ...
+\end{lstlisting}
+
+Ohne diese Anpassung wären die Kandidat-Trajektorien nicht in der Lage, die gestellte Bedingung an die maximal mögliche Beschleunigung \lstinline[language=MATLAB]!MaxAcceleration! zu erfüllen. Dies macht sich besonders in den Kurven bemerkbar (Abb. \ref{fig:frenet-planner-discretization-resolution}).
+
+\begin{figure}
+  	\centering
+  	\subfloat[grob]{\includegraphics[width=0.49\textwidth]{fig/frenet-planner-path-resolution-5cm.png}}
+ 	\subfloat[fein]{\includegraphics[width=0.49\textwidth]{fig/frenet-planner-path-resolution-1mm.png}}\\
+ 	\caption{Variation des \lstinline[language=MATLAB]!ReferenceDiscretizationLength! Parameters. Bei grober Auflösung sind alle Trajektorien aufgrund von überschrittener max. Beschleunigung ungültig. Ohne diese Anpassung ist ein Planen in den Kurven für MAD-Pfadlängen ($\approx 1m$) unmöglich.}
+  	\label{fig:frenet-planner-discretization-resolution}
+\end{figure}
+
+\subsection{Anpassung der Rückgabewerts}
+
+Nach der Algorithmus-internen Referenzkurve-Generierung wird die Trajektoriengenerierung und Bewertung (siehe Schritte aus Abschnitt \ref{sec:traj-generation}) ausgeführt. Nach einem erfolgreichen Durchlauf gibt der Planner die kostenärmste Trajektorie \lstinline[language=MATLAB]!traj! als eine Folge von Zeitschritten (\lstinline[language=MATLAB]!*.TimeResolution!) zurück:
+
+\begin{lstlisting}[language=MATLAB]
+[ traj, ~, ~, ~ ] = plan(planner, initFrenetState);
+\end{lstlisting}
+
+Jeder Punkt der Trajektorie $\mathbb{T}$ (Zeilenvektor \lstinline[language=MATLAB]!traj(i, :)!) besteht aus den kartesischen Koordinaten $s_1, s_2$, dem Richtungswinkel $\psi$, der Krümmung $\kappa$, Beschleunigung $a$, der Geschwindigkeit $v$ (ebenfalls in Fahrtrichtung) und relativen Zeit $t$:
+
+\begin{align}
+\mathbb{T}(t) = \begin{pmatrix} s_1 \ s_2 \ \psi \ \kappa \ a \ v \ t \end{pmatrix}
+\end{align}
+
+Diese Größen können prinzipiell einem nachgeschalteten Fahrdynamikregler zugeführt werden. Allerdings erwartet der Regler die Bahnkurve als ein 2D-Spline (siehe Schnittstellendiskussion im Abschnitt \ref{subsec:system-ros2}). Deshalb muss die Trajektorie \lstinline[language=MATLAB]!traj! in eine Bahnkurve (in Abh. von Bogenlänge) umgewandelt werden.
+
+Zunächst wird die Bogenlänge $x(t)$ mittels numerischer Integration der Geschwindigkeit über die Zeit berechnet:
+
+\begin{align}
+x(t) = \int_{\tau=0}^t v(\tau) \text{d}\tau
+\end{align}
+
+Programmatisch in MATLAB:
+
+\begin{lstlisting}[language=MATLAB]
+t = traj(:,7);
+v = traj(:,5);
+arc_length = cumtrapz(t, v);
+\end{lstlisting}
+
+Mit der Bogenlänge und den kartesischen Koordinaten der Trajektorie kann daraufhin eine Spline-Interpolation erfolgen:
+
+\begin{lstlisting}[language=MATLAB]
+s_1 = traj(:,1);
+s_2 = traj(:,2);
+pp = spline(arc_length(:, 1), [s_1; s_2]);
+\end{lstlisting}
+
+Aus der Spline Struktur \lstinline[language=MATLAB]!pp! werden die Spline-Koeffizienten gelesen und zusammen mit den Stützpunkten \lstinline[language=MATLAB]!arc_length, s_1, s_2! an den Regler übergeben.
+
+Das Auslesen der Koeffizienten von \lstinline[language=MATLAB]!pp! weicht in Simulink von MATLAB etwas ab. Zuerst müssen die Koeffizientmatrizen initialisiert werden:
+
+\begin{lstlisting}[language=MATLAB]
+% max. number of breaks
+P_max_breakslen = 968;
+coefs = zeros(2*P_max_breakslen, 4);
+points = zeros(3, P_max_breakslen);
+segments = uint32(zeros(1, P_max_breakslen));
+\end{lstlisting}
+
+Nun erfolgt das auslesen der Koeffizienten. Das \lstinline[language=MATLAB]!pp.coefs! Attribut ist in Simulink (an dieser Stelle der Unterschied zu MATLAB) eine 3-dimensionale Matrix - der erste Index wird für $s_1$ bzw. $s_2$ Richtung verwendet, der zweite für die Auswahl des Spline-Segments und das dritte für die Polynom-Koeffizienten $a_0$ bis $a_3$.
+
+\begin{lstlisting}[language=MATLAB]
+%% fill spline message
+breakslen = uint32(n_points_traj);
+
+num_spline_segments = size(pp.coefs, 2);
+
+% fill uneven rows (x1)
+coefs(1:2:2*num_spline_segments, :) = pp.coefs(1, :, :);
+
+% fill even rows (x2)
+coefs(2:2:2*num_spline_segments, :) = pp.coefs(2, :, :);
+\end{lstlisting}
+
+Wir speichern die Koeffizienten in einer zweidimensionalen Matrix \lstinline[language=MATLAB]!coefs! ab, bei der jede ungerade Zeile den Polynom in der $s_1$-Dimension repräsentiert.
+
+\subsection{Fehlerbehandlung}
+
+In diesem Abschnitt wird diskutiert, wie die Rückfallebene aussehen soll, wenn der Planner nicht in der Lage ist eine fahrbare Trajektorie zu finden. Das Fahrzeug muss sich in jedem Fall definiert und deterministisch verhalten.
+
+Folgende Lösungswege stehen zur Auswahl:
+
+\begin{enumerate}
+\item Einleiten eines Bremsmanövers ($v_{soll} = 0$)
+\item Spurwechsel und Stehenbleiben am rechten Fahrbahnrand
+\item Folgen der vorher geplanten Trajektorie und Stehenbleiben am Ende
+\end{enumerate}
+
+Die erste Strategie ist nicht wünschenswert, da man der, im Zeitschritt vorher geplanten, Trajektorie nicht mehr folgen würde. Man zwingt das Fahrzeug mitten auf der Fahrbahn zum Stillstand, was andere Verkehrsteilnehmer gefährden würde. 
+
+Der zweite Lösungsvorschlag ist am schwierigsten zu implementieren, denn man müsste aus jeder Fahrzeugpose einen fahrbaren Pfad Richtung Fahrbahnrand erzeugen. 
+
+Die letzte Lösung erschien deshalb am pragmatischsten, vorallem da man das Fahrzeug durch den Fahrdynamikregler über \lstinline[language=MATLAB]!type=PARK! und \lstinline[language=MATLAB]!xManeuverEnd! kontrolliert zum Stehen bringen kann. Dabei folgt der Fahrdynamikregler der letzten ihm übergebenen Pfad und hält nach gefahrenem Weg \lstinline[language=MATLAB]!xManeuverEnd! an.
+
+In \lstinline[language=MATLAB]!plan_frenet! wird dies durch Speichern der geplanten Trajektorie (\lstinline[language=MATLAB]!persistent!-Variablendefinition) und einer \lstinline[language=MATLAB]!if!-Bedingung implementiert. Ist der Planner nicht in der Lage eine Trajektorie auszugeben, wird die vorher geplante Kurve ausgegeben mit gesetztem \lstinline[language=MATLAB]!type=PARK! und \lstinline[language=MATLAB]!xManeuverEnd!.
+
+\subsection{Bewertung des Planners}
+\label{ssec:bewertung-simulnk}
+
+Um die generierten Trajektorien aus einem erfolgreichen Simulationslauf nachträglich zu bewerten, wurden die relevanten Signale des Systems mithilfe des Simulink Data Inspectors aufgezeichnet. Darauf aufbauend wurde ein Skript in MATLAB implementiert, welches die tatsächlich gefahrene Route, die Referenzroute und geplanten Pfade in einem Schaubild vereint.
+
+Der finale Stand des Modells wird in der Simulation aus Abb. \ref{fig:trajs-and-ref-path-simulink} dargestellt. Der Planner wird mit der Abtastzeit $T_{\text{plan}}=100\text{ms}$ aufgerufen und plant $1.5m$ bis $2m$ in longitudinaler Richtung nach vorne.
+
+Das Verhalten des Planners ist zufriedenstellend, auch wenn die bei $7.0s$ geplanter Pfad, sehr konservativ das Hindernis umfährt. Dieses Verhalten lässt sich bei Bedarf durch ein Applizieren des Kostenterms optimieren.
+
+%Dabei wurde folgendes beobachtet:
+
+% TODO
+%\begin{itemize}
+%\item In der aktuellen Implementierung weicht der Planner schon nach wenigen Zeitschritten von der vorher geplanten Trajektorie ab. Dass die Abweichung so groß ist, lässt sich damit erklären, dass der Fahrdynamikregler ein \emph{Bahnfolge}regler ist (Folgen von kartesischen Koordinaten mit der Referenzgeschwindigkeit $v_{ref}$. Für ein Zusammenspiel mit dem Frenet-Planner muss der Regler in lognitudinale und laterale Richtung kombiniert geregelt werden können.
+%\item Bei $7.0s$ plant der Regler das Hindernis links zu umgehen, bei $7.5s$ allerdings wieder rechts. Dies ist ein unerwünschtes Verhalten und kann zukünftig durch eine Kostenfunktion vermieden werden (z.B. Kosten für das Fahren linksseitig der Referenzlinie)  
+%\end{itemize}
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=0.9\textwidth]{fig/simulink-works-2b.png}
+  \caption{Gegenüberstellung der geplanten lokalen Pfade (farbig), der Referenzroute (grün) und des tatsächlich gefahrenen Pfads (rot). Die gleichfarbigen Punkte symbolisieren den Startpunkt des jeweiligen geplanten Pfads.}
+  \label{fig:trajs-and-ref-path-simulink}
+\end{figure}
+
+\section{Integration ins ROS2-System}
+
+\subsection{Code-Generierung}
+
+Für die Code-Generierung sind folgende Schritte notwendig. Zuerst muss im Reiter \emph{Hardware Implementation} der Simulink Modellkonfiguration ROS2, der CPU Hersteller und die Addressbreite eingestellt werden (Abb. \ref{fig:codegen-config-1}). Da der Regler zur Laufzeit eine Trajektorienschar in Abhängigkeit von den \lstinline[language=MATLAB]!planner.TerminalStates.*! Parametrierung generieren soll, muss er in der Lage sein, dynamisch Speicher für eine variable Anzahl von Trajektorien zu allokieren. Deshalb muss die dynamische Speicherallokierung aktiviert sein (Abb. \ref{fig:codegen-config-2}).
+
+\begin{figure}
+  	\centering
+  	\subfloat[\label{fig:codegen-config-1}]{\includegraphics[width=0.49\textwidth]{fig/codegen-config-1.png}}\hfill
+ 	\subfloat[\label{fig:codegen-config-2}]{\includegraphics[width=0.49\textwidth]{fig/codegen-config-2.png}}\\
+ 	\caption{Konfiguration des Simulink Modells für die ROS2 Codegenerierung}
+  	\label{fig:config-simulink-for-ros2}
+\end{figure}
+
+\begin{figure}
+  	\centering
+  	\subfloat[Einleiten des Code-Exports nach erfolgreicher Hardware-Konfiguration\label{fig:codegen-export}]{\includegraphics[width=0.48\textwidth]{fig/codegen-export.png}}\hfill
+ 	\subfloat[Dialog für den Code-Export der Konfigurationsparameter\label{fig:codegen-params-config}]{\includegraphics[width=0.48\textwidth]{fig/codegen-params-config.png}}\\
+ 	\subfloat[Ordnerstruktur nach dem Code-Export\label{fig:codegen-export-folder}]{\includegraphics[width=0.3\textwidth]{fig/codegen-export-folder.png}}\\
+ 	\caption{Durchführung der ROS2 Codegenerierung}
+  	\label{fig:config-simulink-for-ros2}
+\end{figure}
+
+Danach kann der Code über den \emph{Deploy this Subsystem to Hardware} Contextmenü-Eintrag exportiert werden (Abb. \ref{fig:codegen-export}). Daraufhin wird man von MATLAB aufgefordert für jeden Parameter des Subsystems angeben, wie er im C++ Code deklariert werden soll (Abb. \ref{fig:codegen-params-config}). Mit \emph{Inline} wird der numerische Wert aus der Simulink Simulation direkt in den Code eingefügt. Um den Planner auch nach dem Code-Export nachträglich parametrieren zu können, wird an dieser Stelle \textit{ExportedGlobal} verwendet. Damit kann man in \lstinline[language=MATLAB]!Planner.cpp! die statischen Variablen der Regelstrecke, wie z.B. der Radstand $l$ mit  \lstinline[language=MATLAB]!P_p_l! nachträglich anpassen.
+
+Nach dem erfolgreichen Export wird im aktuellen MATLAB Arbeitsverzeichnis eine ROS2-ähnliche Ordnerstruktur erstellt (Abb. \ref{fig:codegen-export-folder}). Der Ordnername \lstinline[language=C]!planner! entspricht dabei dem gleichnamigen ROS2-Package.
+
+\subsection{Node-Implementierung}
+
+Bei der Code Generierung wird ein komplettes Package, samt einem direkt kompilierbaren Node, erzeugt. Dessen Instanzierung geschieht in der generierten \lstinline[language=MATLAB]!main.cpp! Datei. Das Node implementiert einen internen Taktgeber, der den Planung-Schritt mit der konfigurierten Abtastzeit ausführt. Der Empfang und Versand von Messages ist allerdings nicht implementiert -- dafür müsste man im Simulink-Modell den Signalfluss mit ROS2-Messages statt Bussen modellieren. Um den Planner von MATLAB zu verwenden, müsste man die Schnittstellen-Befüllung zusätzlich implementieren.
+
+Aus Einfachheitsgründen wird in dieser Arbeit wird das ROS2 Planner Node in \lstinline[language=C]!FrenetPlannerNode.cpp! von Grund auf neu implementiert. Es inkludiert lediglich die von MATLAB generierte \lstinline[language=C++]!Planner! Klasse, die dann instanziert und mit \lstinline[language=C++]!Planner::step()! ausgeführt wird. Damit ist sichergestellt, in Simulink nicht modellierbare Funktionalitäten selbst implementieren und anpassen zu können.
+
+Darüber hinaus verwendet eigene Implementierung über weitere Eigenschaften:
+
+\begin{itemize}
+\item Der Taktgeber für die Ausführung des Planungs-Callbacks wird der ROS2 \lstinline[language=C++]!rclcpp::TimerBase! verwendet. Für diese Arbeit hat man im ersten Schritt entschieden, den von MATLAB exportieren Taktgeber nicht zu verwenden.
+\item Der Planner-Node Klasse werden private \emph{Subscriber} und \emph{Publisher} Attribute zur Kommunikation zu anderen Nodes hinzugefügt (siehe Übersicht im Abschnitt \ref{subsec:system-ros2})
+\item Die vom Track-Node erhaltene (globale) Route wird über den Umweg einer Spline-Interpolation an die Planner-Instanz übergeben. Dabei wird die Spline-Koeffizienten-Matrix in der \emph{column-major} Form befüllt.
+\item Nach dem Aufruf der \lstinline[language=C++]!Planner::step()! Methode wird der Sollpfad an den Regler als \lstinline[language=C++]!mbmadmsgs::msg::DriveManeuver! Message übergeben.
+\end{itemize}
+
+\subsection{Bewertung des Planners}
+\label{ssec:ros2-bewertung}
+
+Um den Planner in ROS2 zu bewerten, wurde ein weiteres Node \lstinline[language=C++]!mbmadrecorder! (gleichnamiges Package) implementiert, der die Ausgänge (Botschaften) des Fahrzeugsimulationsmodells und des Frenet-Planners in eine maschinenlesbare (JSON-Line) Datei aufzeichnet. Diese Datei kann dann in MATLAB oder Python zu Analysezwecken verwendet werden:
+
+\begin{lstlisting}
+{"t": "2020-09-17T21:02:08.667400", "message": "caroutputsext", "data": {"s1": 1.31899, "s2": 0.298584, ...
+{"t": "2020-09-17T21:02:08.667882", "message": "maneuver", "data": {"s1": [1.13930, ...
+\end{lstlisting}
+
+Der Weg über das eigene Node war notwendig, da \lstinline[language=C++]!rosbag2! in ROS2 keine einfache Möglichkeit bietet, die serialisierten Botschaften aus der \lstinline[language=C++]!sqlite!-Datenbank in ein anderes Format zu konvertieren. Die nachfolgenden Analysen der ROS2 Performance sind auf Grundlage von \lstinline[language=C++]!mbmadrecorder! erstellt.
+
+In der Abbildung \ref{fig:sim-planner-ros2} wird analog zu dem Abschnitt \ref{ssec:bewertung-simulnk} der tatsächlich gefahrene Pfad und die geplanten Trajektorien vom ROS2 Planner dargestellt.
+
+\begin{figure}[h!]
+  	\centering
+  	\subfloat[halber Rundkurs\label{fig:ros-sim-half-lap}]{\includegraphics[width=0.7\textwidth]{fig/00_0.3_2.7_0.0_1.8.png}}\\
+ 	\subfloat[die ersten $8s$\label{fig:ros-sim-start}]{\includegraphics[width=0.99\textwidth]{fig/01_0.0_3.0_0.0_0.5.png}}
+ 	\caption{Simulation in ROS2 mit Frenet-Planner. Der Planner sollte bei Abwesenheit der Hindernisse über den grünen Referenzpfad planen. In rot wird der tatsächliche Pfad abgebildet. Die restlichen Farben kennzeichnen die geplanten Trajektorien. Mit $t_p$ wird der Zeitstempel markiert, bei dem die gleichfarbige Trajektorie auf dem Topic verfügbar war. Rote Dreiecke kennzeichnen die Fahrtzeit in $1\text{Hz}$ Raster.}
+  	\label{fig:sim-planner-ros2}
+\end{figure}
+
+Qualitativ gesehen (\ref{fig:ros-sim-half-lap}) ist der gefahrene Pfad (rot) trotz Fehlens jeglicher Hindernisse (abgesehen von Fahrbahnrändern) schlangenförmig und folgt nicht der grünen Referenzkurve.
+
+In Abb. \ref{fig:ros-sim-start} kann man folgendes Phänomen beobachten:
+
+\begin{itemize}
+\item Das Fahrzeug folgt der vorher geplanten Trajektorie $T_{k-1}$
+\item Der Planner läuft an und berechnet mit einer Initialpose eine andere (abweichende Trajektorie) Trajektorie $T_{k}$ (Rechenzeit $0,6s \dots 0,7s$)
+\item Die neue Trajektorie $T_{k}$ ist über eine halbe Sekunde später auf dem Topic verfügbar, währenddessen ist das Fahrzeug weiter die Trajektorie $T_{k-1}$ gefolgt
+\item Der Fahrdynamikregler will nun $T_{k}$ folgen und muss deshalb hart eingreifen (Sprung auf die laterale Führungsgröße).
+\end{itemize}
+
+Dieses Problem tritt im Simulink nicht auf, denn jede Komponenten (Block) wird sequentiell berechnet -- wenn der Planner eine längere Zeit zum Berechnen der Trajektorie benötigt, wird die Simulation langsamer. In ROS2 laufen die Prozesse parallel, sodass die Rechenzeit des Planners für die Gesamtgüte der Planung doch eine Rolle spielt.
+
+Man beachte allerdings, dass das obige Experiment auf einer virtuellen Maschine durchgeführt wurde, d.h. es kann durchaus sein, dass mit einer reduzierten Rechenzeit das schlangenförmige Fahrverhalten deutlich gedämpfter auftritt.

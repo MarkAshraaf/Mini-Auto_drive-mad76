@@ -1,0 +1,164 @@
+\chapter{Stand der Technik}
+\label{chap:standdertechnik}
+
+In folgendem Kapitel wird die Architektur des \ac{MAD} von der Kamera bis zum Funksender erklärt. Die derzeit genutzte Cameranode und die aktuelle Visionnode werden kurz erläutert. Des Weiteren wird auf den Raspberry-Pi und spezifisch auf das genutzte MMAL-Framework eingegangen. Abschließend sind die Funktionen, welche in der digitalen Bildverarbeitung genutzt werden, beschrieben.
+
+\section{MAD}
+\label{sec:MAD}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{00_bilder/01_Schaubilder/MAD_architektur}
+	\caption{Architektur MAD (Quelle: \cite{inproceedings})}
+	\label{fig:madarchitektur}
+\end{figure}
+
+Das \ac{MAD} (Mini-Auto-Drive) ist ein Forschungsprojekt der Hochschule Heilbronn, in welchem insbesondere die Softwareentwicklung für hoch- und vollautomatisiertes Fahren im Fokus steht. In dem System kommen Fahrzeuge der Z-Rennserie im Maßstab 1:24 auf einer Fahrbahnfläche von 3x2 m zum Einsatz. Von oben herab wird die Fahrbahn von einer Kamera erfasst und über \acs{USB}3 an einen Linux-Rechner weitergegeben. Dieser lokalisiert die Fahrzeuge, berechnet die Stellsignale und sendet sie über Bluetooth an die Fahrzeuge. Als Framework wird die Middleware \acs{ROS}2 genutzt. In Abbildung \ref{fig:ros2-architetkur} ist die bisherige Wirkkette der ROS-Knoten dargestellt  \citep{failop}:
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\linewidth]{00_bilder/01_Schaubilder/ROS2-Architetkur}
+	\caption{Bisherige ROS2 Architektur}
+	\label{fig:ros2-architetkur}
+\end{figure}
+
+\subsection{Spinnackernode}
+
+Die Spinnackernode ist ein ROS2-Knoten, der als Treiber für die Kamera des Herstellers FLIR mit der Modellbezeichnung FL3-U3-13Y3M-C fungiert. Sie nimmt mit einer Auflösung von 1280 x 1024 monochrome Bilder auf. Dabei sind Abtastraten von bis zu 150 Hz möglich. Im MAD ist die Kamera mit einer Abtastrate von 45Hz konfiguriert. Die Bilder können in einen 32MB großen, internen Buffer zwischengespeichert werden. Als Kommunikationsschnittstelle kommt eine USB3-Verbindung zum Einsatz. Der aktuelle Treiber nutzt zum Ansprechen der Kamera die Spinnacker-C++-API.
+
+\subsection{Visionnode}
+
+Die Visionnode ist ein ROS2-Knoten, der die Bildverarbeitung für das \acf{MAD} durchführt. Stark vereinfacht beschrieben besitzt sie  als Eingang das Bild der Spinnackernode und als Ausgang eine Liste mit den Fahrzeugen und deren Positionen. Die Identifizierung der Fahrzeuge erfolgt über, an den Fahrzeugen befestigten, Marker. Dabei hat jedes Fahrzeug einen individuellen Marker. Der Algorithmus nutzt eine Schwellenwertmethode in Zusammenhang mit Boundig Boxen, um Marker und Spoiler der Fahrzeug zu erkennen. Anschließend werden diese zu einem Fahrzeug zusammengesetzt. Nachdem die Gierwinkel und Koordinaten der Mittelpunkte für die Fahrzeuge bestimmt sind, werden diese Daten auf dem Topic \verb|/mad/vision/caroutputslist| gepublished.
+
+\section{Raspberry-Pi und Pi-Cam}
+\label{sec:MMAL}
+In dieser Arbeit wird ein Raspberry Pi 4 für die Bildakquisition verwendet. An dem Camera Serial Interface des Raspberrys ist eine Pi-Cam der zweiten Generation(v2) angeschlossen. Der Raspberry besitzt einen \glqq Cortex-A72 (ARM v8) \grqq{}-Chip der Firma Broadcom. Zusätzlich zu der vierkernigen CPU ist auf dem Chip ein Grafikprozessor mit dem Hardware-Beschleuniger \glqq VideoCore 6 \grqq{} integriert.  
+\subsection{Einrichtung}
+In dem Dokument \glqq install\_pi \grqq{} sind folgende Punkte mit Links und Versionsnummern dokumentiert:
+\begin{itemize}
+	\item Installation des Betriebssystems
+	\item Installation der Firmware
+	\item Anschließen und Aktivieren der Kamera an den Raspberry-Pi 
+	\item Installation aller benutzten Programme
+	\item Bedienung der ROS2-Knoten	
+	\item Parametrierung des Algorithmus		
+\end{itemize}
+
+
+
+ \subsection{Multi-Media-Abstraction-Layer}
+ \acs{MMAL} ist ein Framework, welches  hostseitig Schnittstellen für Multimediakomponenten auf dem VideoCore-Prozessor bereitstellt \citep{MMAL}. In dieser Arbeit wird es verwendet, um auf die Kamera zuzugreifen.
+
+
+Die MMAL-Schnittstelle basiert auf folgenden Konzepten:
+
+\begin{description}
+	\item[Komponenten] MMAL biete Clients die Möglichkeit, Multimediakomponenten zu erzeugen. Der Austausch von Daten zwischen einem Client und einer Komponente findet über Buffer Headers statt. Mit der Funktion \texttt{mmal\_component}- \texttt{\_create} wird eine Komponente erstellt.
+	\item[Ports] Ein Port ist eine Einheit, die einen Stream an eine Komponente verfügbar macht. Auch werden von den Ports die Buffer Headers gesendet und empfangen. Bei der Generierung einer Komponente werden automatisch auch die Ports erstellt. Wenn eine Komponente genügend Information über die Nutzdaten bekommt, kann sie das Format automatisch einstellen. Ist dies nicht der Fall, muss der Client das Format festlegen.
+	\item[Buffer Headers] Buffer Headers werden genutzt, um Daten mit Komponenten auszutauschen. Sie beinhalten selbst keine Daten, sondern lediglich Zeiger zu den Daten. Das hat den Vorteil, dass der Speicher für die Nutzdaten außerhalb von MMAL zugewiesen werden kann. 
+\end{description}
+\subsection{ROS-Knoten für Pi-Cam}
+Die \verb|raspicam_node| von Ubiquity Robotics wurde als Orientierung für die Entwicklung des Kameratreibers verwendet \citep{gitUni}. Dieser ist als ROS1-Knoten implementiert und kann deshalb nicht verwendet werden. Der Code wurde jedoch verwendet, um ein Verständnis für den Umgang mit MMAL zu bekommen.
+
+Ein weitere Knoten, der auch in ROS2 implementiert ist, wurde von Christian Rauch entwickelt \citep{gitCh}. Die Node wurde auch auf dem RPI getestet. Mit der Auflösung von 1280 x 1024 liefert sie jedoch die gleiche Framerate wie die der selbst entwickelten Node.
+
+\pagebreak
+\section{Algorithmen}
+\label{sec:Algo}
+Im Folgenden werden verschiedene Funktionen, die im Bildverarbeitungsalgorithmus in Kapitel \ref{chap:visionnode} verwendet werden, erklärt.
+
+\subsection{Funktionen aus OpenCV}
+
+OpenCV ist eine freie Programmbibliothek, die Algorithmen zur Bildverarbeitung enthält.
+Sie ist in den Programmiersprachen C, C++, Python und Java geschrieben, in dieser Arbeit wird die C++ Version genutzt.
+
+Folgende Funktionen von OpenCV werden verwendet\citep{OpenCV}:
+\begin{description}
+	\item[cvtColor] Diese Funktion wird verwendet, um das empfangene RGB-Bild in ein HSV-Bild umzuwandeln. Durch die Umwandlung ist die Farbe nur noch von einer Größe abhängig, was das Filtern erheblich erleichtert.
+	\item[inRange] Um ein Binärbild aus dem HSV-Bild zu erhalten, wird durch diese Funktion ein Schwellenwertverfahren durchgeführt. Für jeden Kanal (H,S,V) wird eine Ober- und Untergrenze festgelegt. Liegt ein Wert innerhalb des Bereichs, wird für diesen Wert eine 1 gespeichert, für alle anderen eine 0. In dieser Funktion sind die Kanäle mit einem logischen \glqq UND \grqq{} verknüpft. Nur wenn der Wert in allen drei Kanälen in dem erlaubten Wertebereich liegt, wird im Ausgangsbild eine 1 eingetragen.
+	\item[findContours] Diese Funktion findet Konturen in einem Binärbild und speichert diese in einem Vektor ab. Der OpenCV-Funktion liegt ein von Sathosi Suzuki und Keiichi Abe entwickelter Algorithmus zugrunde \citep{Suzuki1985TopologicalSA}.
+	
+	
+	 In dieser Arbeit wird sie verwendet, um die Konturen der Fahrzeuge zu finden. Dabei wird ein von Algorithmus verwendet  Als Approximationsmethode für die Konturen wird die \texttt{CHAIN\_APPROX\_SIMPLE}-Methode genutzt. Sie liefert nur die vier äußersten Eckpunkte einer Kontur und spart dadurch Speicherplatz ein.
+	\item[Moments] Moments errechnet das Moment einer gefundenen Kontur. Die Ermittlung weiterer Größen aus diesen Momenten ist in Abschnitt \ref{sec:moments} beschrieben.									
+\end{description}
+
+Die genauen Typen, Parameter und Argumente für die einzelnen Funktionen sind in der OpenCV-Dokumentation zu finden . 
+
+\subsection{Funktion zur Ermittlung der Fahrzeugposition}
+	\label{sec:moments}
+In der Bildverarbeitung beschreiben Momente die gewichteten Mittelwerte der Helligkeitswerte von einzelnen Pixel eines Bildes. 
+Nach \citep[S. 536ff]{2019} sind die \textit{Momente der Ordnung p + q} definiert durch:
+\begin{align}
+m_{pq}  {=} \sum \limits_{x} \sum \limits_{y} x^p y^q s(x,y)
+\end{align}
+In dieser Form hängen die Momente von der Position des gewählten Segments im Bild ab. Damit eine Translationsinvarianz gegeben ist, werden die \textit{zentrierten Momente der  Ordnung p + q} definiert:
+\begin{align}
+\mu_{pq}  {=} \sum \limits_{x} \sum \limits_{y} (x-x_{cp})^p(y-y_{cp})^q s(x,y)
+\end{align}
+Hierbei ergeben  \( x_{cp} \) und \( y_{cp} \)  die Koordinaten des Schwerpunktes für das Segment:
+\begin{align}
+x_{cp}  {=} \dfrac{\sum \limits_{x} \sum \limits_{y} x s(x,y)}{\sum \limits_{x} \sum \limits_{y}  s(x,y)} {=} \frac{m_{10}}{m_{00}},\label{eq1} \\
+y_{cp}  {=} \dfrac{\sum \limits_{x} \sum \limits_{y} y s(x,y)}{\sum \limits_{x} \sum \limits_{y}  s(x,y)} {=} \frac{m_{01}}{m_{00}}.\label{eq2} 
+\end{align}
+Die zentrierten Momente bis zum zweiten Grad sind:
+\begin{align}
+\mu_{00} {=} m_{00}\\
+\mu_{01} {=} 0,\\
+\mu_{10} {=} 0,\\
+\mu_{11} {=} m_{11} - x_{cp} m_{01} = m_{11} - y_{cp}m_{10},\\
+\mu_{20} {=} m_{20} - x_{cp} m_{10},\\
+\mu_{02} {=} m_{02} - y_{cp} m_{01},\\
+\mu_{21} {=} m_{21} - 2x_{cp} m_{11} -y_{cp}m_{20} + 2x_{cp}^2 m_{01},\\
+\mu_{12} {=} m_{12} - 2y_{cp} m_{11} -x_{cp}m_{02} + 2y_{cp}^2 m_{10}.
+\end{align}
+Um mehr Informationen über die Ausrichtung des Segments zu erhalten, werden die ersten drei zentrierten Momente verwendet.
+ \begin{align}
+ \mu'_{20} {=} \frac{\mu_{20}}{\mu_{00}} {=} \frac{m_{20}}{m_{00}}-x_{cp}^2 \\
+ \mu'_{02} {=} \frac{\mu_{02}}{\mu_{00}} {=} \frac{m_{02}}{m_{00}}-y_{cp}^2 \\
+ \mu'_{11} {=} \frac{\mu_{11}}{\mu_{00}} {=} \frac{m_{11}}{m_{00}}- x_{cp}y_{cp} \\
+ \end{align}
+ Aus ihnen wird die Kovarianzmatrix berechnet:
+  \begin{align}
+\textrm{cov}[I(x,y)] = 
+\begin{bmatrix}
+\mu'_{20} &  \mu'_{11} \\
+\mu'_{11} &\mu'_{20} 
+\end{bmatrix}
+ \end{align}
+Die Eigenvektoren dieser Kovarianzmatrix entsprechen der großen und kleinen Halbachse des Segments.
+Der Drehwinkel eines Segmentes wird aus den Momenten berechnet:
+\begin{align}
+\phi  {=} \frac{1}{2}\arctan \frac{2\mu'_{11}}{\mu'_{20}-\mu'_{02}} \label{eq3} 
+\end{align}
+Die Gleichungen \ref{eq1} und \ref{eq2} werden in der \verb|mbmadvisioncolor| verwendet um die Koordinaten des Mittelpunktes eines Fahrzeugs zu ermitteln. Mit der Gleichung \ref{eq3} wird der Winkel des Fahrzeuges zum Bildkoordinatensystem berechnet.
+Im Code wird ein negatives Vorzeichen eingeführt, um die Drehung des Bildkoordinatensystems auf das physikalische Koordinatensystem anzupassen. 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

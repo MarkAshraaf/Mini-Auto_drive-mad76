@@ -1,0 +1,60 @@
+% % Neue Befehle
+\newcommand{\HRule}[2]{\noindent\rule[#1]{\linewidth}{#2}} % Horiz. Linie
+\newcommand{\vlinespace}[1]{\vspace*{#1\baselineskip}} % Abstand
+
+\begin{titlepage}
+	\sffamily % Titelseite in seriefenloser Schrift
+
+	% Logo Hochschuleföderation Südwest			
+	\workFirmenLogo
+	% Zwischenraum auffüllen
+	\hfill
+	% Logo Hochschule Esslingen
+	\workHSLogo
+	
+	% Groß geschrieben
+	\Large
+	% Titel der Arbeit
+	\HRule{12pt}{1pt}
+	\vlinespace{1} \\ % 2 Zeilen Abstand
+	\centering
+	\workTitel\\ % Titel einfügen
+	\vlinespace{2} % 2 Zeilen Abstand
+
+	% Typ
+	\textbf{\workTyp\\}
+	\vlinespace{2} % 2 Zeilen Abstand
+
+	% Standard Größe geschrieben
+	\normalsize
+
+	%  Angaben zum Semester
+	im Masterstudiengang \workStudiengang\\
+	an der \workFakultaet \\
+	\vlinespace{2} % 2 Zeilen Abstand
+	
+	% Angaben zum Studenten und Hochschule
+	von \\
+	\vlinespace{1} % 1 Zeilen Abstand
+	\workNameStudent\\
+	\vlinespace{1} % 1 Zeilen Abstand
+	\workEndDatum\\
+	\vlinespace{2} % 2 Zeilen Abstand
+	
+	% Zusätzliche Angaben
+	\vfill
+	\raggedright
+	
+	\begin{tabular}[t]{ll} 
+		Matrikelnummer: & \workMatrikelNrStudent\\ 
+		Semester: & \workSemester\\
+		Bearbeitungszeitraum: & \workStartDatum{ - }\workEndDatum\\
+		Betreuer:	& \workPruefer\\
+	\end{tabular}
+	% Bei einer Industriearbeit
+	%  \vlinespace{1}
+	%  \HRule{13pt}{1pt} \\
+	%  \titleemph{Firma:} \workFirma \\
+	%  \titleemph{Betreuer:} \workBetreuer 
+	 %
+\end{titlepage}

@@ -1,0 +1,53 @@
+
+% % Preamble BEGINN %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%% Preamble (Dokumentenklasse)
+\input{preamble/pre-class}
+
+%%% Alle Namen usw. im Titel und im hyperref-Paket
+\input{preamble/pre-work}
+
+%%% Preamble (Pakete)
+\input{preamble/pre-packages}
+
+% % Preamble ENDE %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% % Inhalt BEGINN %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% % %%%%%% Vorspiel
+\frontmatter
+\pagenumbering{Roman}
+% % Titelblatt
+\include{chapters/00_Titel}
+%\include{chapters/ch-aa-vorspiel}
+\include{chapters/01_Eidesstatt}
+%\include{chapters/ch-aa-zusfasg}
+% % Verzeichnisse
+\tableofcontents
+\newpage
+% Abbildungs- und Tabellenverzeichnis auf einer Seite
+%\listoffigures
+\include{chapters/02_Abkuerzungsverzeichnis}
+%\lstlistoflistings % Verzeichnis für Code-Listing
+
+% % %%%%%% Textteil (Eigentliche Arbeit)
+\mainmatter
+\pagenumbering{arabic}
+%
+\include{chapters/10_Einleitung}
+\include{chapters/20_Stand_der_Technik}
+\include{chapters/30_Carctrl_Rust_Node}
+\include{chapters/40_Fehlerbehandlung_und_Reaktion}
+\include{chapters/50_Laufzeitmessung_LTTNG}
+\include{chapters/60_Zusammenfassung_Schluss}
+
+% Literaturverzeichnis mit Bibtex
+\bibliography{bib/Literatur}
+\bibliographystyle{unsrtdin}
+
+% Anhang
+\appendix
+\include{chapters/110_Rust_Code}
+
+% %  Inhalt ENDE %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\end{document}

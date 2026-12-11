@@ -1,0 +1,60 @@
+\chapter{Einleitung}
+
+\thispagestyle{scrheadings}
+\pagenumbering{arabic} %Umstellen auf arabische Nummerierung
+\setcounter{page}{7} %Aktuelle Seitenzahl an dieser Stelle
+Eine der größten aktuellen Herausforderungen im Bereich des autonomen Fahrens ist, ausreichend funktionale  Sicherheit in das Gesamtsystem der Fahrzeuge zu bringen. Dazu zählt  das Vermeiden von systematischen Fehlern in der Entwicklung, die Überwachung des Systems im laufenden Betrieb, um zufällige Fehler zu erkennen und auch die sichere Beherrschung der erkannten Fehler durch den Übergang in einen Safe-State. Im  Mini-Auto-Drive (MAD) Projekt der Hochschule Heilbronn ist dieser Bereich auch ein Forschungsschwerpunkt. Eine Maßnahme, um die funktionale Sicherheit zu erhöhen, ist die redundante Architektur und Implementierung von Komponenten. Werden dabei die Soft- oder Hardwarekomponenten vom exakt gleichen Typ verwendet, so besteht eine homogene Redundanz. Wenn die redundanten Komponenten von unterschiedlicher Art sind, besteht eine heterogene Redundanz. Bei der homogenen Redundanz besteht die Gefahr, dass durch einen systematischen Fehler beide Komponenten ausfallen. Das ist bei einer heterogenen Redundanz nicht möglich weswegen sie der homogenen Redundanz übergeordnet und somit erstrebenswerter ist. Die Bilderfassung und Bildverarbeitung im MAD ist redundant aufgebaut. Unter Vernachlässigung der minimalen Unterschiede in der Position der verbauten Kameras ist diese Redundanz aktuell homogen.
+Das übergeordnete Ziel, in welches sich auch diese Arbeit eingliedert, ist diese heterogen zu gestalten. 
+
+\section{Kurzfassung}
+Diese Arbeit befasst sich mit der Entwicklung eines ROS2-Kameratreibers und einer ROS2-Komponente zur Lokalisierung von Fahrzeugen. Der Kameratreiber wird auf einem Raspberry-Pi-4 ausgeführt und erfasst Bilder von einer Pi-Cam. Die Laufzeit des Treibers wird vermessen und bewertet.
+Für die Lokalisierung wird ein Algorithmus entworfen, der ein Erkennen der Fahrzeuge anhand der Farbe ermöglicht. Des Weiteren erkennt sie die Lage und Position der Fahrzeuge.
+Die ROS2-Komponente wird unter verschiedenen Lichtverhältnissen analysiert.
+
+\section{Aufgabenstellung}
+\label{sec:aufgaben}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1.1\linewidth]{00_bilder/01_Schaubilder/Schaubild_Aufgabenstellung}
+	\caption{Architektur MAD Aufgabenstellung}
+	\label{fig:schuabildaufgabenstellung}
+\end{figure}
+Für diese Arbeit leiten sich folgende Aufgaben ab:
+
+\begin{enumerate}	
+\item \textbf{Entwicklung eines Kameratreibers}
+	
+	\begin{itemize}
+		
+		\item  Die Spezifikationen des Treibers müssen ermittelt werden.
+		\item  Der Treiber ist als  ROS2-Knoten in C++ zu entwickeln.
+		\item  Die Leistung im Bezug auf die Laufzeit der Anwendung muss gemessen und bewertet werden.	
+	\end{itemize} 
+\item \textbf{Entwicklung der Lokalisierung eines Fahrzeugs mit digitaler Bildverarbeitung}
+	\begin{itemize}
+		\item  Die Spezifikationen der Lokalisierung müssen ermittelt werden.
+		\item  Ein Algorithmus zur Unterscheidung der Fahrzeuge anhand der Farbe im HSV-Farbraum soll entwickelt werden.
+		\item Die Kamera ist in das System einzubauen und auf die Gegebenheiten der Laborumgebung zu kalibrieren.
+		
+	\end{itemize}  
+\end{enumerate} 
+
+\pagebreak
+
+
+
+\section{Kapitelübersicht} 
+In Kapitel  \ref{chap:standdertechnik} wird der Stand der Technik aufgezeigt. 
+Abschnitt \ref{sec:MAD} gibt ein Einführung in das MAD-Projekt und beschreibt kurz die Funktionsweise der aktuellen \verb|Cameranode| und der \verb|Visinonode|. In Abschnitt \ref{sec:MMAL} wird der Raspberry-Pi und das MMAL-Framework vorgestellt. Die Funktionen, welche in der Bildverarbeitung verwendet werden, sind im Abschnitt \ref{sec:Algo}  erklärt. \\
+
+
+In Kapitel  \ref{chap:cameranode} wird der erste Teil der Aufgabenstellung bearbeitet. Die Analyse der Anforderungen findet in Abschnitt \ref{sec:spec1} statt. Abschnitt \ref{sec:entwurf} enthält die Entwürfe von Latenzmessung und Kameratreiber. In Abschnitt \ref{sec:implem} wird kurz die Implementierung der ROS2-Package skizziert. Anschließend sind in Abschnitt \ref{sec:test} die Tests erläutert. Abschnitt \ref{sec:problem} geht auf die Probleme ein, die während der Entwicklung aufgetreten sind.  \\
+
+Kapitel \ref{chap:visionnode}  beinhaltet die Bearbeitung des zweiten Teils der Aufgabenstellung. 	Der erste Abschnitt \ref{{sec:spec2}} analysiert die Anforderungen an die ROS2-Komponente zur Lokalisierung der Fahrzeuge.
+ Der Entwurf des Algorithmus wird in Abschnitt \ref{sec:entwurf1} beschrieben. Abschnitt \ref{sec:implem1} erklärt die Implementierung des Algorithmus worauf Abschnitt \ref{sec:test1} abschließend das Testen des Bildverarbeitung behandelt.\\
+
+In Kapitel  \ref{chap:ergebnisse} werden die Ergebnisse der Tests dokumentiert, analysiert und bewertet.  \\
+
+Kapitel  \ref{chap:ausblick} fasst diese Arbeit zusammen und gibt einen Ausblick auf weiterführende Arbeiten.  \\
+
+

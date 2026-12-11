@@ -1,0 +1,41 @@
+% Flowchart for Grid.updateDynamic
+
+\newcommand*{\h}{\hspace{5pt}}% for indentation
+\newcommand*{\hh}{\h\h}% double indentation
+\begin{center}
+
+	% setting the typeface to sans serif and the font size to small
+	% the scope local to the environment
+	\sffamily
+	\footnotesize
+	\begin{tikzpicture}[auto,
+		%decision/.style={diamond, draw=black, thick, fill=white,
+			%text width=8em, text badly centered,
+			%inner sep=1pt, font=\sffamily\small},
+		block_left/.style ={rectangle, draw=black, thick, fill=lightgray,
+			text width=19em, text ragged, minimum height=6em, inner sep=6pt},
+		line/.style ={draw, thick, -latex', shorten >=0pt}]
+		% outlining the flowchart using the PGF/TikZ matrix funtion
+		\matrix [column sep=25mm,row sep=15mm] {
+			% enrollment - row 1
+			\node [block_left] (updateDynamic) {\textbf{Grid.updateDynamic}\scriptsize\\
+			$\bullet$ Laden des statischen Grids };
+			& \node [block_left] (car) {\textbf{Grid.car}\scriptsize\\
+				$\bullet$ Berechnung der Position des Mittelpunkts der Hinterachse}; \\
+			\node [block_left] (pixel) {\textbf{Grid.pixel}\scriptsize\\
+				$\bullet$ Umwandlung der Koordinate in Matrixindizes \\
+				$\bullet$ Änderung der zugehörigen binären Variable};
+			& \node [block_left] (rect) {\textbf{Grid.rect}\scriptsize\\
+				$\bullet$ Berechnung der Koordinaten des Rechtecks, welches das Auto widerspiegelt};\\
+		};% end matrix
+		% connecting nodes with paths
+		\begin{scope}[every path/.style=line]
+			\path (updateDynamic)   -- node[anchor=north]{Pose des Auto}(car);
+			\path (5.1,0.7)  			-- node[anchor=west]{Pos. Hinterachse}(5.1,-0.7);
+			\path (1.2,-2.1)   			-- node[anchor=north]{Koordinate}(-1.2,-2.1);
+			\path (4.9,-0.7)  			-- node[anchor=east]{\texttt{isRectEmpty}}(4.9,0.7);
+			\path (-1.2,-1.9)   		-- node[anchor=south]{\texttt{isPixelEmpty}}(1.2,-1.9);
+		\end{scope}
+	\end{tikzpicture}
+	\captionof{figure}{Flussdiagramm des Updates des dynamischen Grids}\label{fig:flowchart_Grid}
+\end{center}

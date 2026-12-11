@@ -1,0 +1,41 @@
+\chapter{Einleitung}
+\label{sec1:Einleitung}
+
+Dieses Kapitel dient als Hinführung zur Projektaufgabe \frqq Programmierung und Analyse der \ac{MAD}-Geschwindigkeitsregelung in Rust\flqq. Im Weiteren erfolgt eine Beschreibung der Aufgabenstellung mit den zum Einsatz kommenden Tools sowie eine Übersicht der durchzuführenden Teilaufgaben. Auf eine explizite Vorstellung des Laborprojekts \ac{MAD} und der Simulationsumgebung mit \ac{ROS2} wird im Rahmen dieser Arbeit verzichtet. Grundlegendes Wissen zum \ac{MAD} Projekt kann dem Manuskript \frqq Modellbasierte Softwareentwicklung\flqq \cite{UNPUB:MAD21} entnommen werden.
+
+%############################
+%        Neues Kapitel
+%############################
+
+\section{Aufgabenstellung}
+\label{sec1:Aufgabenstellung}
+
+Aufgabe ist es die Simulationsumgebung des Laborprojekts \ac{MAD} um einen zusätzlichen \ac{ROS2}-Node für die Geschwindigkeitsregelung in der Programmiersprache Rust zu erweitern. Der zu entwickelnde \ac{ROS2}-Node \code{carctrlrustnode} soll im Rahmen dieser Projektarbeit den aktuell vorhandenen \ac{ROS2}-Node \code{carctrlnode} ersetzen und für die Simulation von einem Fahrzeug funktionieren. Der Bahnfolgeregler soll durch eine Implementierung für eine konstante Kreisfahrt ersetzt werden. Die Verifikation von \code{carctrlrustnode} soll im Rahmen eines \ac{SiL} Tests erfolgen.
+
+Anschließend erfolgt die Spezifikation eines kritischen Fehlers, der im Weiteren durch eine Implementierung in \code{carctrlrustnode} abgefangen werden kann. Die Fehlererkennung und Fehlerreaktion soll mit Hilfe des Rust-Error-Handlings erfolgen.
+
+Abschließend soll eine Laufzeitmessung des Geschwindigkeitsreglers mit Hilfe des \ac{LTTNG} erfolgen. Eine Gegenüberstellung der Performance des zu entwickelnden \ac{ROS2}-Nodes \code{carctrlrustnode} mit dem aktuell eingesetzten \code{carctrlnode} ist nicht Bestandteil dieser Projektarbeit.
+
+Für die Abarbeitung der Projektaufgabe werden folgende Tools eingesetzt:
+\begin{table}[h!]
+	\centering
+	\begin{tabular}[t]{l|l}
+			\textbf{Tool} & \textbf{Funktion} \\ \hline
+			Visual Studio Code & Entwicklungsumgebung\\ \hline 
+			rustc & Rust Compiler\\ \hline
+			rustup & Rust Toolchain Manager\\ \hline
+			Cargo & Paketverwaltungssoftware für Rust\\ \hline
+			Clang Compiler:	& Compiler-Frontend für C und C++\\ \hline
+			\ac{LTTNG} & Aufzeichnung von Programm- und Systemabläufen\\
+	\end{tabular}
+	\caption{Auflistung verwendeter Tools und deren Funktion}
+\end{table}
+
+%############################
+%        Neues Kapitel
+%############################
+
+\section{Kapitelübersicht}
+\label{sec1:Kapitel}
+
+Die in Kapitel \ref{sec1:Aufgabenstellung} definierte Aufgabenstellung lässt eine strukturierte Abarbeitung der vorliegenden Projektarbeit zu. In Kapitel \ref{sdt:StandderTechnik} wird ein aktuell verfügbares Repository für die Einbettung von Rust-Code in die \ac{ROS2} Entwicklungsumgebung vorgestellt. Im Weiteren beschreibt Kapitel \ref{sec4:carctrlrustnode} die Programmierung und Funktionsweise des \ac{ROS2}-Nodes \code{carctrlrustnode} mit implementierten Publisher und Subscriber. Im Rahmen des Kapitels \ref{sec5:error_handling} erfolgt die Spezifikation und Implementierung des Rust-Error-Handlings. Abschlie\ss end erfolgt in Kapitel \ref{sec6:Laufzeitmessung} die Implementierung und Durchführung der Laufzeitmessung.

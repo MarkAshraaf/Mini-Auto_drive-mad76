@@ -1,0 +1,26 @@
+\babel@toc {ngerman}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces OpenCL-Architektur \cite {KhronosOpenCLWorkingGroup.2008}\relax }}{4}{figure.caption.4}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces OpenCL-Speichermodell \cite {KhronosOpenCLWorkingGroup.2008}\relax }}{5}{figure.caption.5}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Speicherzugriff aus der Sicht von Host und Kernel \cite {KhronosOpenCLWorkingGroup.2008}\relax }}{6}{figure.caption.6}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Vitis Development Flow \cite {AMDXilinx.2023b}\relax }}{10}{figure.caption.7}%
+\contentsline {figure}{\numberline {2.5}{\ignorespaces Kria KR260 Robotics Starter Kit \cite {AMDXilinx.2022}\relax }}{11}{figure.caption.8}%
+\contentsline {figure}{\numberline {2.6}{\ignorespaces Zynq Ultrascale+ MPSoC EV Blockdiagramm \cite {AMDXilinx.}\relax }}{12}{figure.caption.9}%
+\contentsline {figure}{\numberline {2.7}{\ignorespaces Kria Robotics Stack \cite {AMDXilinx.04.08.2023}\relax }}{13}{figure.caption.10}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Parallelisierung durch Datenparallelität\relax }}{15}{figure.caption.11}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Softwarearchitektur des Object-Trackings mit Parallelisierungsanteil auf CPU\relax }}{16}{figure.caption.12}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Parallele Reduktion\relax }}{17}{figure.caption.13}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Präzedenzgraph für Algorithmus mit Parallelisierungsanteil auf CPU\relax }}{19}{figure.caption.14}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Laufzeiten des sequentiellen Object-Tracking-Algorithmus\relax }}{20}{figure.caption.15}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Laufzeiten des parallelisierten Object-Tracking-Algorithmus\relax }}{21}{figure.caption.16}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces MAD mit Partikelfilter\relax }}{23}{figure.caption.17}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Parallelisierung durch Pipelining\relax }}{25}{figure.caption.18}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Softwarearchitektur des Partikelfilter mit FPGA-Anteil\relax }}{26}{figure.caption.19}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Präzedenzgraph der OpenCL-API-Aufrufe für Algorithmus mit FPGA-Anteil\relax }}{27}{figure.caption.20}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\providecommand \tocbasic@end@toc@file {}\tocbasic@end@toc@file 

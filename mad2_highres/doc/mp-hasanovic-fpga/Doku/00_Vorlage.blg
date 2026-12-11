@@ -1,0 +1,62 @@
+This is BibTeX, Version 0.99d
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: 00_Vorlage.aux
+Reallocating 'name_of_file' (item size: 1) to 4 items.
+The style file: dcu.bst
+Reallocating 'name_of_file' (item size: 1) to 31 items.
+A level-1 auxiliary file: Eidesstattliche_Erklaerung.aux
+Reallocating 'name_of_file' (item size: 1) to 18 items.
+A level-1 auxiliary file: 01_Einleitung.aux
+Reallocating 'name_of_file' (item size: 1) to 25 items.
+A level-1 auxiliary file: 02_Stand_der_Technik.aux
+Reallocating 'name_of_file' (item size: 1) to 31 items.
+A level-1 auxiliary file: 03_Implementierung_auf_CPU.aux
+Reallocating 'name_of_file' (item size: 1) to 32 items.
+A level-1 auxiliary file: 04_Implementierung_auf_FPGA.aux
+Reallocating 'name_of_file' (item size: 1) to 13 items.
+A level-1 auxiliary file: 05_Fazit.aux
+Reallocating 'name_of_file' (item size: 1) to 16 items.
+A level-1 auxiliary file: 06_Ausblick.aux
+Reallocating 'name_of_file' (item size: 1) to 21 items.
+Database file #1: literaturverzeichnis.bib
+You've used 24 entries,
+            2921 wiz_defined-function locations,
+            769 strings with 8976 characters,
+and the built_in function-call counts, 85290 in all, are:
+= -- 14156
+> -- 758
+< -- 0
++ -- 6614
+- -- 224
+* -- 7002
+:= -- 17453
+add.period$ -- 49
+call.type$ -- 24
+change.case$ -- 336
+chr.to.int$ -- 16
+cite$ -- 24
+duplicate$ -- 234
+empty$ -- 576
+format.name$ -- 279
+if$ -- 15233
+int.to.chr$ -- 13
+int.to.str$ -- 0
+missing$ -- 4
+newline$ -- 112
+num.names$ -- 243
+pop$ -- 159
+preamble$ -- 1
+purify$ -- 360
+quote$ -- 0
+skip$ -- 271
+stack$ -- 0
+substring$ -- 19887
+swap$ -- 5
+text.length$ -- 336
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 94
+warning$ -- 0
+while$ -- 506
+width$ -- 0
+write$ -- 321

@@ -1,0 +1,123 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%Stand der Technik%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Stand der Technik}\label{Technik}
+In diesem Kapitel wird der Entwicklungsstand zu Beginn der Arbeit beschrieben. Ausgangsbasis dafür ist ein im \ac{MAD}-Simulink-Modell bereits modellierter \ac{EKF}, der zuerst vorgestellt wird. Anschließend wird ein Verfahren für \ac{AKF} beschrieben, das im weiteren Verlauf der Arbeit zur Entwicklung der Fehlerschätzung genutzt wird.
+
+\section{Erweiterter Kalman-Filter}
+Der \ac{EKF} wurde in der Arbeit von \cite{Michael} entwickelt und in dem Simulink-Modell unter \texttt{\textbackslash MAD2\textbackslash matlab\textbackslash madctrl\textbackslash s70\_p3\_d1\_e7.slx} modelliert. Das Beobachtermodell beschreibt dabei folgende Zustandsgrößen:\\
+\hspace*{15mm}$s_1$: x-Koordinate des Hinterachsmittelpunkts\\
+\hspace*{15mm}$s_2$: y-Koordinate des Hinterachsmittelpunkts\\
+\hspace*{15mm}$\gamma$: Richtungswinkel des Geschwindigkeitsvektors des Hinterachsmittelpunkts\\
+\hspace*{15mm}$v$: Längsgeschwindigkeit des Hinterachsmittelpunkts\\
+\hspace*{15mm}$a$: Fehler der Längsbeschleunigung des Hinterachsmittelpunkts\\
+\hspace*{15mm}$\kappa$: Fehler der Kurvenkrümmung auf der sich der Hinterachsmittelpunkt bewegt\\
+Mit den Eingangsgrößen in das Modell:\\
+\hspace*{15mm}$u_1$: Normiertes Stellsignal für den Elektromotor\\
+\hspace*{15mm}$u_2$: Normierter Lenkwinkel\\
+Die Kinematik resultiert aus dem Reeds-Shepp-Car, die Änderung des Richtungswinkels leitet sich aus einer ebenen Kreisbewegung ab und die Änderung der Geschwindigkeit wird aus einem Modell von \cite{Traenkle} unter Vernachlässigung der Fahrwiderstände abgeleitet. Ein wichtiger Punkt für die Entwicklung in dieser Arbeit ist, dass die Störgrößen durch den Wiener Prozess beschrieben werden und das Prozess- und Messrauschen durch normalverteilte, mittelwertfreie und stochastische Eingangsignale beschrieben werden. Das Beobachtermodell berücksichtigt eine eingangsseitige und ausgangsseitige Totzeit. Die eingangsseitige Totzeit wird durch eine Verzögerung im Softwaremodell realisiert und die ausgangsseitige Totzeit wird durch zusätzlich Zustandsgrößen erzeugt. Daraus ergibt sich für den \ac{EKF} folgendes diskretisiertes Beobachtermodell unter Berücksichtigung der Totzeit:
+\begin{align}
+	\begin{bmatrix}
+		s_{1,k}\\s_{2,k}\\\gamma_k\\v_k\\a_k\\\kappa_k\\x_{7,k}\\x_{8,k}\\x_{9,k}\\x_{10,k}\\x_{11,k}\\x_{12,k}\\
+	\end{bmatrix}
+	=
+	\begin{bmatrix}
+		s_{1,k-1}+T_A\cdot v_k\cdot \cos(\gamma_k)\\ 
+		s_{2,k-1}+T_A\cdot v_k\cdot \sin(\gamma_k)\\
+		\gamma_{k-1}+T_A\cdot v_k\cdot(\frac{1}{l}\tan(\delta_{max}\cdot u_{2,k-3})+\kappa_k)\\
+		v_{k-1}+T_A\cdot(-\frac{1}{T}v_k+\frac{k}{T}u_{1,k-3}+a_k)\\
+		a_{k-1}+T_A\cdot w_{\dot{a},k}\\
+		\kappa_{k-1}+T_A\cdot w_{\dot{\kappa},k}\\
+		x_{1,k-1}\\
+		x_{2,k-1}\\
+		x_{3,k-1}\\
+		x_{7,k-1}\\
+		x_{8,k-1}\\
+		x_{9,k-1}\\
+	\end{bmatrix}
+	; k>0
+\end{align}
+\begin{align}
+	\begin{bmatrix}
+		y_{1,k}\\y_{2,k}\\y_{3,k}\\
+	\end{bmatrix}
+	=
+	\begin{bmatrix}
+		x_{10,k}\\x_{11,k}\\x_{12,k}\\
+	\end{bmatrix}
+	+
+	\begin{bmatrix}
+		w_{s1,k}\\w_{s2,k}\\w_{\gamma,k}\\
+	\end{bmatrix}
+	; k\geq0
+\end{align}
+mit Anfangsbedingungen $\boldsymbol{x_0}$.\\
+Das entwickelte Beobachtermodell stellt einen Fortschritt zu den vorangegangenen Modellen dar, hat jedoch noch das Problem der Beobachtbarkeit im Stillstand, was nur durch einen Hilfsschritt umgangen werden kann. Zudem gibt es keine Betrachtung von fehlerhaften Eingangsignalen und der darauffolgenden Filterreaktion.
+
+\section{Adaptive Kalman-Filter}\label{AKF}
+Die \ac{AKF} sind eine Sonderform des Kalman-Filter, bei dem, nicht nur einmalig in der Entwicklung, die Kovarianzmatrizen des Mess- und Systemrauschen als Konstanten festgelegt, sondern diese kontinuierlich während des Betriebs berechnet werden. Aus diesem Grund werden sie auch als \ac{ROSE} Filter bezeichnet. Für die getrennte Schätzung der Kovarianzmatrizen des Mess- und Systemrauschen zur Anwendung in einem \ac{AKF}, wird in \cite{Wang98} ein Verfahren zur \ac{VCE} vorgestellt. Das Verfahren basiert auf dem klassischen Ansatz des  Kalman-Filter mit den linearisierten, zeitdiskreten Zustandsgleichungen für das Systemverhalten und die Beobachtung ohne Steuergrößen:
+\begin{align}
+	\boldsymbol{x_k}&=\boldsymbol{A_k}\cdot\boldsymbol{x_{k-1}}+\boldsymbol{B_k}\cdot\boldsymbol{w_k}\\
+	\boldsymbol{z_k}&=\boldsymbol{C_k}\cdot\boldsymbol{x_k}+\boldsymbol{\varepsilon_{z,k}}
+\end{align}
+mit\\
+\hspace*{15mm}$\boldsymbol{x_k}$ Zustandsvektor zum Zeitpunkt $t_k$\\
+\hspace*{15mm}$\boldsymbol{A_k}$ Übergangsmatrix die die Entwicklung des Zustands von $t_{k-1}$ nach $t_k$ beschreibt\\
+\hspace*{15mm}$\boldsymbol{B_k}$ Störmatrix (Systemrauschmatrix) im Zeitschritt von $t_{k-1}$ nach $t_k$\\
+\hspace*{15mm}$\boldsymbol{w_k}$ stochastischer Systemrauschvektor\\
+\hspace*{15mm}$\boldsymbol{z_k}$ p-dimensionaler Beobachtungsvektor zum Zeitpunkt $t_k$\\
+\hspace*{15mm}$\boldsymbol{C_k}$ Beobachtungsmatrix (Messmatrix)\\
+\hspace*{15mm}$\boldsymbol{\varepsilon_{z,k}}$ Messfehlervektor (Messrauschvektor)\\
+Das System- und Messrauschen wird als zeitlich unkorreliert mit Erwartungswert Null angenommen. Außerdem wird davon ausgegangen, dass System- und Messrauschen voneinander paarweise stochastisch unabhängig sind.
+\begin{alignat}{3}
+	&E(\boldsymbol{w_k})&&=0  &&\forall k\nonumber\\
+	&Var(\boldsymbol{w_k})&&=\boldsymbol{D_{w,k}}&&\\
+	&Kov(\boldsymbol{w_k},\boldsymbol{w_l})&&=0  &&\forall k\neq l\nonumber
+\end{alignat}
+\begin{alignat}{3}
+	&E(\boldsymbol{\epsilon_{z,k}})&&=0 && \forall k\nonumber\\
+	&Var(\boldsymbol{\epsilon_{z,k}})&&=\boldsymbol{D_{z,k}}\\
+	&Kov(\boldsymbol{\epsilon_{z,k}},\boldsymbol{\epsilon_{z,l}})&&=0 && \forall k\neq l\nonumber
+\end{alignat}
+Dies führt zum bereits aus \cite{Traenkle} bekannten Modell des Kalmanfilters:
+\begin{alignat}{2}
+	&\boldsymbol{\bar{x}_k}&&= \boldsymbol{A_k}\cdot\boldsymbol{\hat{x}_{k-1}}+\boldsymbol{B_k}\cdot\boldsymbol{w_k}\label{1}\\
+	&\boldsymbol{D_{\bar{x},k}}&&= \boldsymbol{A_k}\cdot\boldsymbol{D_{\hat{x},k-1}}\cdot\boldsymbol{A_k^T}+\boldsymbol{B_k}\cdot\boldsymbol{D_{w,k}}\cdot\boldsymbol{B_k^T}\label{2}\\
+	&\boldsymbol{d_k}&&=\boldsymbol{z_k}-\boldsymbol{C_k}\cdot\boldsymbol{\bar{x}_k}\\
+	&\boldsymbol{D_{d,k}}&&=\boldsymbol{C_k}\cdot\boldsymbol{D_{\bar{x},k}}\cdot\boldsymbol{C_k^T}+\boldsymbol{D_{z,k}}\\
+	&\boldsymbol{K_k}&&=\boldsymbol{D_{\bar{x},k}}\cdot\boldsymbol{C_k^T}\cdot\boldsymbol{D_{d,k}^{-1}}\\
+	&\boldsymbol{\hat{x}_k}&&=\boldsymbol{\bar{x}_k}+\boldsymbol{K_k}\cdot\boldsymbol{d_k}\\
+	&\boldsymbol{D_{\hat{x},k}}&&=\boldsymbol{D_{\bar{x},k}}-\boldsymbol{K_k}\cdot\boldsymbol{C_k}\cdot\boldsymbol{D_{\bar{x},k}}
+\end{alignat}
+Das Ziel ist es nun mit einer anderen Betrachtungsweise die verschiedenen Störgrößen mit ihren Rauschanteilen getrennt voneinander zu untersuchen, um die Varianzen einzeln bestimmen zu können. Diese sind die reale Abweichung des Zustandsvektors zum Zeitpunkt $t_{k-1}$ durch die Fehlerpropagierung der vorangegangenen Filterschritte, das Systemrauschen zum aktuellen Zeitschritt $t_k$ und das Messrauschen der Messsignale im aktuellen Zeitschritt. Zur Vereinfachung, mit dem Fokus dieser Arbeit auf die Messfehler, wird im folgenden nur noch die Entwicklung der Varianzschätzung für die Messsignale dargestellt. Nichtsdestotrotz kann die Entwicklung auch für die anderen Störgrößen durchgeführt werden, für die Herleitung dazu siehe \cite{Wang98}. Ersetzt man nun die reale Abweichung durch eine Modellgröße $v_z$ für das Residuum der Messung, erhält man folgenden Zusammenhang für die Beobachtung:
+\begin{align}
+	\boldsymbol{z_k}+\boldsymbol{v_{z,k}}=\boldsymbol{C_k}\cdot\boldsymbol{\hat{x_k}}
+\end{align}
+Wird dieser Schritt auch für die anderen Störgrößen durchgeführt, erhält man, mit dem Verfahren der kleinste Fehlerquadrate für die Minimierung der Summe der quadratischen Formen aller Residuen der Störgrößen, folgenden Zusammenhang als Lösung:
+\begin{align}
+	\boldsymbol{v_{z,k}}=(\boldsymbol{C_k}\cdot\boldsymbol{K_k}-\boldsymbol{I})\cdot\boldsymbol{d_k}\label{3}
+\end{align}
+mit der zugehörigen Varianzmatrix:
+\begin{align}
+	\boldsymbol{D_{v_z,k}}=(\boldsymbol{I}-\boldsymbol{C_k}\cdot\boldsymbol{K_k})\cdot\boldsymbol{D_{z,k}}
+\end{align}
+Die Gleichungen \eqref{1} und \eqref{2} reichen mathematisch vollkommen aus, um den Systemzustand zum Zeitpunkt $t_k$ vollständig zu bestimmen, wodurch der \ac{EKF} Redundanzanteile aufweist. Aus diesem Grund lässt sich über den von \cite{forstner1979} vorgestellten Zusammenhang von der Redundanz $r$ und der Kofaktorenmatrix der Residuen $\boldsymbol{Q_v}$ und Gewichtsmatrix $\boldsymbol{P}$ der Beobachtungen im Gauß-Markov-Modell
+\begin{align}
+	r = sp(\boldsymbol{Q_v}\cdot\boldsymbol{P})
+\end{align}
+mit den Größen $\boldsymbol{Q_v}=(\boldsymbol{I}-\boldsymbol{C_k}\cdot\boldsymbol{K_k})\cdot\boldsymbol{D_{z,k}}$ und $\boldsymbol{P}=\boldsymbol{D_{z,k}^{-1}}$ direkt die Redundanz des Messvektors ableiten.
+\begin{align}
+	\boldsymbol{r_{z,k}}=sp(\boldsymbol{I}-\boldsymbol{C_k}\cdot\boldsymbol{K_k})\label{4}
+\end{align}
+Da die Komponenten des Messvektors unkorreliert sind, kann direkt aus der Diagonalen der jeweilige Redundanzanteil abgelesen werden:
+\begin{align}
+	\boldsymbol{r_{z_i,k}}=1-(\boldsymbol{C_k}\cdot\boldsymbol{K_k})_{ii}
+\end{align}
+Die Redundanz kann nun im weiteren Verlauf zur Varianzschätzung verwendet werden, bietet aber noch die Möglichkeit weiterer Aussagen über das System, siehe hierzu \cite{Wang98} und \cite{KalmanTest08}. Im nächsten Schritt kann nun, nach dem in \cite{VCE09} hergeleiteten sequentiellen Algorithmus, auf Basis der von \cite{forstner1979} hergeleiteten Grundlage, aus dem Residuum und der berechneten Redundanz die Varianzmatrix bestimmt werden:
+\begin{align}
+	\boldsymbol{\hat\sigma_{z_iz_i, k}^2}=\frac{\boldsymbol{v_{z_iz_i,k}^2}}{\boldsymbol{r_{z_i,k}}} (i=1, ..., p)\label{5}
+\end{align}
+Diese Varianzmatrix entspricht der Varianz des Messignals des aktuellen Zeitschritts und kann über alle Zeitschritte zur Gesamtmessvarianz aufsummiert werden:
+\begin{align}
+	\boldsymbol{\hat\sigma_{z_iz_i,1...k}^2}=\frac{\boldsymbol{v_{z_iz_i,1}^2}+...+\boldsymbol{v_{z_iz_i,k}^2}}{\boldsymbol{r_{z_i,1}}+...+\boldsymbol{r_{z_i,k}}} (i=1, ..., p)
+\end{align}
