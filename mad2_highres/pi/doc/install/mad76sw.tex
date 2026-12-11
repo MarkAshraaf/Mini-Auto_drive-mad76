@@ -1,0 +1,126 @@
+\section{MAD76 Driving Stack}
+\label{mad76-driving-stack}
+
+\subsection{Software Architecture}
+%%
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{ros2nodes}  
+  \caption{ROS2 nodes of MAD76 Driving Stack}
+  \label{F-swarch}
+\end{figure}
+
+\begin{table}[htbp]
+  \small
+  \centering
+  \begin{tabular}{l|l}
+    ROS2 Node & Description \\ \hline
+    \texttt{camera\_node} & Rasberry Pi camera driver \\
+    \texttt{visionnode} & computer vision\\
+    \texttt{locatenode} & multi-object tracking \\
+    \texttt{carctrlnode} & motion planning and control for each individual car \\
+    \texttt{rcnode} & remote control signals output to $2.4\mathrm{GHz}$ channel via SPI \\
+    \texttt{tracknode} & track map \\
+    \texttt{joy\_node} & optional node for manual control via joystick
+  \end{tabular}
+  \caption{ROS2 nodes of MAD76 software}
+  \label{T-ros2nodes}
+\end{table}
+
+\begin{table}[htbp]
+  \small
+  \centering
+  \begin{tabularx}{\textwidth}{l|l|X}
+      ROS2 Topic & ROS2 Message Type & Description \\ \hline
+      \texttt{/mad/camera/image\_raw} & \texttt{sensor\_msgs::msg::Image} & camera frames with sampling time $25\mathrm{ms}$ \\
+      \texttt{/mad/camera/camera\_info} & \texttt{sensor\_msgs::msg::CameraInfo} & camera calibration info \\
+      \texttt{/mad/vision/caroutputs} & \texttt{mbmadmsgs::msg::CarOutputsList} & list of car poses \\
+      \texttt{/mad/locate/caroutputsext} & \texttt{mbmadmsgs::msg::CarOutputsExtList} & list of car poses including velocities (deprecated)\\
+      \texttt{/mad/locate/carobs} & \texttt{mbmadmsgs::msg::CarObsList} & list of car states and Frenet coordinates w.r.t. center line\\
+      \texttt{/mad/car?/carinputs} & \texttt{mbmadmsgs::msg::CarInputs} & control signals for each individual car \\
+      \texttt{/mad/car?/maneuver} & \texttt{mbmadmsgs::msg::DriveManeuver} & maneuvers for path following and parking \\
+      \texttt{/mad/car?/joy} & \texttt{sensor\_msgs::msg::Joy} & standard ROS2 joystick messages \\
+  \end{tabularx}
+  \caption{ROS2 topics of MAD76 software}
+  \label{T-ros2topics}
+\end{table}
+
+\subsection{Build MAD76}
+%%
+\begin{itemize}
+\item MAD76 can be built and run on Raspberry Pi and on Ubuntu Linux computers
+\item ROS2 nodes can run on distributed system with multiple computers
+\item ROS2 nodes \texttt{camera\_node} and \texttt{rc\_node} must run on the Raspberry Pi
+  for interfacing with the camera and Turboracing remote controllers
+\item All other nodes can run on other computers
+\item ROS2 supports this distributed computing transparently when setting a common ROS domain ID
+\item For running MAD76 in Software-in-the-Loop (SiL) simulation mode
+  (see Section~\ref{software-in-the-loop-simulation}), 
+  a build of MAD76 on an Ubuntu Linux-PC is sufficient
+  because SiL mode does not do any input / output, except for optional joystick control
+\item Clone Git repository and build MAD76 workspace
+\begin{lstlisting}[language=bash]
+export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+export ROS_DOMAIN_ID=221
+source ~/src/ros_ws/install/setup.bash # on Raspberry Pi
+#source /opt/ros/jazzy/setup.bash # on Ubuntu Linux-PC
+cd ~/src
+git clone https://github.com/modbas/mad76
+cd mad76/mad_ws
+colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
+\end{lstlisting}
+%%
+For building on Raspberry Pi, the \texttt{colcon build} command must be extended
+by \texttt{--parallel-workers 1} to avoid out-of-memory problems
+\begin{lstlisting}[language=bash]
+colcon build --parallel-workers 1 --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
+\end{lstlisting}
+%%
+\item Add security limits
+\begin{lstlisting}[language=bash]
+sudo addgroup mad
+sudo adduser <username> mad # where <username> is your username
+sudo -i
+echo "@mad		 -	 rtprio		 98" >> /etc/security/limits.conf
+echo "@mad		 -	 memlock	 unlimited" >> /etc/security/limits.conf
+shutdown -r 0 # reboot
+\end{lstlisting}
+\item Add the following lines to the end of \texttt{\~{}/.bashrc} for automatic setup
+\begin{lstlisting}[language=bash]
+export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+export ROS_DOMAIN_ID=221
+source ~/src/mad76/mad_ws/install/setup.bash
+\end{lstlisting}
+\end{itemize}
+
+\subsection{Software-in-the-Loop Simulation}
+\label{software-in-the-loop-simulation}
+%%
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{ros2sil}  
+  \caption{ROS2 nodes in SiL simulation mode}
+  \label{F-silarch}
+\end{figure}
+%%
+\begin{itemize}
+\item In order to test your MAD76 installation, you may run MAD76 
+  in software-in-the-loop (SiL) simulation mode
+  \begin{itemize}
+    \item The real cars, the camera, and the ROS2 nodes \texttt{camera\_node}, \texttt{vision\_node}
+      and \texttt{rc\_node} for computer vision and RC output are replaced by simulation models
+    \item The MAD76 Driving Stack runs in the loop with vehicle dynamics simulation models
+    \item Full operation of the driving stack is supported in SiL simulation mode
+  \end{itemize}
+\item Open a new terminal and start MAD76 in SiL mode
+\begin{lstlisting}[language=bash]
+ros2 launch mbmad madpisim.launch
+\end{lstlisting}
+\item Open a further terminal and start all cars in a driverless race
+\begin{lstlisting}[language=bash]
+ros2 run mbmadcar send_maneuver.py
+\end{lstlisting}
+\end{itemize}
+
+
+ 

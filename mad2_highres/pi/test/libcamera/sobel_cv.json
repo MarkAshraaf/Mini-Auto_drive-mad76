@@ -1,0 +1,18 @@
+{
+    "sobel_cv":
+    {
+        "ksize": 3
+    },
+    "negate":
+    {
+    },
+    "annotate_cv" :
+    {
+	"text" : "Frame %T %frame exp %exp ag %ag dg %dg",
+	"fg" : 255,
+	"bg" : 0,
+	"scale" : 1.0,
+	"thickness" : 2,
+	"alpha" : 0.3
+    }
+}

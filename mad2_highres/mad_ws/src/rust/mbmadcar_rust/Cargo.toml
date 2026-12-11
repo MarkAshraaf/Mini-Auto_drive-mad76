@@ -1,0 +1,20 @@
+[package]
+name = "mbmadcar_rust"
+version = "0.1.0"
+authors = ["Marius Lehmann <Marius.Lehmann@gmx.net>"]
+edition = "2018"
+build = "build.rs"
+
+[[bin]]
+name = "carctrl_rust_node"
+path = "src/carctrl_rust_node.rs"
+
+[dependencies]
+thiserror = "1"
+anyhow = {version = "1", features = ["backtrace"]}
+gloo-timers = "0.2.1"
+cstr_core = "0.2"
+lttng-ust = "0.1.0"
+
+[build-dependencies]
+lttng-ust-generate = { git = 'https://github.com/dylanede/lttng-ust-rs.git', branch ='bindgen-upgrade'}

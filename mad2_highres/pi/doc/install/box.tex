@@ -1,0 +1,141 @@
+%%
+\section{MAD76 Box}
+\label{mad76-box}
+
+The MAD76 Box is a self-built housing for the MAD76
+electronics containing
+%%
+\begin{itemize}
+  \item Raspberry Pi (RPi)
+  \item MAD76 IO: self-built PCB electronics for 
+    coupling RPi to remote controllers (RC) for the Turbo Racing cars
+  \item Up to 4 RC cars are supported
+\end{itemize}
+
+This section first lists the bill of materials (BOM) for the MAD76 Box.
+Then the MAD76 IO is described in more detail.
+
+%%
+\subsection{Bill of Materials (BOM)}
+
+%%
+\subsubsection{Raspberry Pi and Camera}
+%%
+\begin{table}[H]
+  \sloppy
+  \hbadness=10000
+  \tiny
+  \centering
+  \begin{tabularx}{\textwidth}{r|p{3cm}|p{2cm}|>{\raggedright\arraybackslash}X}
+      & Description & Part Id & Order Link\\ \hline
+    1	& Raspberry PI 5 B 8GB Black Bundle	& RPI5 BBDL 8GB	& \url{https://www.reichelt.de/das-raspberry-pi-5-b-8gb-black-bundle-rpi5-bbdl-8gb-p362348.html} \\
+    1	& microSD-Card 128 GB	& & \url{https://www.rasppishop.de/Sandisk-microSDHC-UHS-I-128GB-Class10-mit-Raspberry-Pi-OS} \\
+    1	& Raspberry Pi Active Cooler & RASP ACTIVE COOL & \url{https://www.reichelt.de/raspberry-pi-luefter-fuer-raspberry-pi-5-rasp-active-cool-p360116.html} \\
+    1	& Raspberry Pi Global Shutter Camera, 1.6MP, C/CS mount & RASP CAM GS CS &	\url{https://www.reichelt.de/raspberry-pi-kamera-1-6mp-shutter-c-cs-fassung-rasp-cam-gs-cs-p345205.html} \\
+    1	& Raspberry Pi Lens, CS mount, 6mm wideangle & RPIZ CAM 6MM WW & \url{https://www.reichelt.de/raspberry-pi-objektiv-fuer-cs-fassung-6mm-weitwinkel-rpiz-cam-6mm-ww-p276922.html} \\
+    1	& AZDelivery Flex Cable 50cm, compatible to Raspberry Pi Zero Camera & & \url{https://www.amazon.de/AZDelivery-Flexkabel-Raspberry-Zero-Display/dp/B07SQ3HKNF} \\
+    1	& Joby GorillaPod 3K Kit Tripod & & \url{https://www.foto-erhardt.de/stative/joby-gorillapod/joby-gorillapod-3k-kit-black-charcoal.html}
+  \end{tabularx}
+  \caption{BOM of Raspberry Pi and camera}
+  \label{T-bomrpi}
+\end{table}
+
+\subsubsection{MAD76 IO}
+%%
+\begin{table}[H]
+  \sloppy
+  \hbadness=10000
+  \tiny
+  \centering
+  \begin{tabularx}{\textwidth}{r|p{3cm}|p{2cm}|>{\raggedright\arraybackslash}X}
+        & Description & Part Id & Order Link\\ \hline
+      1 & Platine, Epoxyd, doppelseitig, 300x200mm & EP2CU 300X200 & \url{https://www.reichelt.de/de/de/shop/produkt/platine_epoxyd_doppelseitig_300_x_200_mm-7404} \\ 
+      4	& MCP42010 10kOhm DIL-14 & MCP 42010-I/P & \url{https://www.reichelt.de/digitalpoti-2-kanal-256-schritte-10-kohm-dil-14-mcp-42010-i-p-p90112.html} \\
+      1	& L293B 1A DIP-16	& L 293 B &	\url{https://www.reichelt.de/push-pull-4-kanal-treiber-1a-dip-16-l-293-b-p9660.html} \\
+      4	& 14-poliger DIL-Socket & GS 14P &	\url{https://www.reichelt.de/ic-sockel-14-polig-superflach-gedreht-vergold--gs-14p-p8207.html} \\
+      1	& 16-poliger DIL-Socket & GS 16P & \url{https://www.reichelt.de/ic-sockel-16-polig-superflach-gedreht-vergold--gs-16p-p8209.html} \\
+      4	& Wannenstecker, 10-polig, gerade	& WSL 10G & \url{https://www.reichelt.de/wannenstecker-10-polig-gerade-wsl-10g-p22816.html} \\
+      1	& Wannenstecker, 40-polig, gewinkelt & WSL 40W & \url{https://www.reichelt.de/wannenstecker-40-polig-gewinkelt-wsl-40w-p22836.html} \\
+      6	& SMD-Kondensator 100nF & KEM X7R0805 100N or X7R-G0805 100N or WAL 0805B104K500 & \url{https://www.reichelt.de/de/de/shop/produkt/vielschicht-kerko_100nf_50v_125_c-207073} \\
+      4	& SMD-Kondensator 10uF & X5R-G0805 10/16 or KEM 0805 10U-2 & \url{https://www.reichelt.de/de/de/shop/produkt/smd-vielschichtkondensator_g0805_-_10_f_16v-89734}
+      \end{tabularx}
+  \caption{BOM of MAD76 IO PCB}
+  \label{T-bommad76io}
+\end{table}
+
+\subsubsection{Housing}
+%%
+\begin{table}[H]
+  \sloppy
+  \hbadness=10000
+  \tiny
+  \centering
+  \begin{tabularx}{\textwidth}{r|p{3cm}|p{2cm}|>{\raggedright\arraybackslash}X}
+        & Description & Part Id & Order Link\\ \hline
+      1	& Industriegehäuse, 250x160x90mm, IP65, lichtgrau & 5U340000 & \url{https://www.reichelt.de/industriegehaeuse-250-x-160-x-90-mm-ip65-lichtgrau-5u340000-p324394.html} \\
+      1	& 40-poliges Flachbandkabel 30cm & RPI GPIO40 300 & \url{https://www.reichelt.de/raspberry-pi-gpio-kabel-40-pin-30cm-grau-rpi-gpio40-300-p293579.html} \\
+      4	& Pfostenverbinder 2,54mm 2x5 (Flachbandkabel) & BKL 10120668 & \url{https://www.reichelt.de/de/de/shop/produkt/pfostenverbinder_2_54mm_2x5-262790} \\
+      1	& sourcing map 20Stk. M2,5x8mm+5mm Stecker Buchse Messing PCB Motherboard Abstandhalter Ständer & & \url{https://www.amazon.de/gp/product/B08G1TP68G} \\
+      1	& 300 Stück M2.5 Schrauben Set M2.5 Hex Flach-Knopf Schraube Set, A2 Edelstahl Innensechskantschrauben Schraubensortiment	& & \url{https://www.amazon.de/gp/product/B08B648WWQ} \\
+      8	& JST-Buchsengehäuse, 1x3-polig & JST PH3P BU or 571-440129-3 & \url{https://www.reichelt.de/jst-buchsengehaeuse-1x3-polig-ph-jst-ph3p-bu-p185042.html} \url{https://www.mouser.de/ProductDetail/571-440129-3} \\
+      24 & JST-Crimpkontakt, Buchse or 2.0mm, Crimp Contact Cut Strip of 100 & JST PH CKS or 571-1735801-1-CT & \url{https://www.reichelt.de/de/de/shop/produkt/jst_-_crimpkontakt_buchse_-_ph-185072}
+                          \url{https://www.mouser.de/ProductDetail/TE-Connectivity-AMP/1735801-1-Cut-Strip?qs=oXydCMRm13w8Ga1ULORh6A\%3D\%3D}
+  \end{tabularx}
+  \caption{BOM of MAD76 Box housing}
+  \label{T-bommad76housing}
+\end{table}
+
+\subsubsection{Turbo Racing Cars}
+%%
+\begin{table}[H]
+  \sloppy
+  \hbadness=10000
+  \tiny
+  \centering
+  \begin{tabularx}{\textwidth}{r|p{3cm}|p{1cm}|>{\raggedright\arraybackslash}X}
+        & Description & Part Id & Order Link\\ \hline
+        1 to 4 & Turbo Racing 1:76 Mini Cooper with RC \url{https://www.turboracing.net/} & & \url{https://www.rcfox.de/TB-TR01-Turbo-Racing-1/76-Micro-Mini-Cooper}
+        \url{https://de.aliexpress.com/item/1005001936818767.html} \\
+        1	& Turbo Racing Mat Track 50x95cm & & \url{https://www.rcfox.de/TB-760101-Turbo-Racing-Race-Strecke-fuer-Micro-Rally-50x95-cm}
+        \url{https://de.aliexpress.com/item/1005006267808509.html}
+      \end{tabularx}
+  \caption{BOM of Turbo Racing cars}
+  \label{T-bommad76cars}
+\end{table}
+
+\subsection{MAD76 IO}
+%%
+\begin{itemize}
+  \item MAD76 IO is the bridge from RPi to the Turbo Racing RCs.
+  \item MAD76 IO controls up to 4 cars.
+  \item MAD76 IO substitutes and emulates
+     the two potentiometers for throttle/braking
+     and steering by digital potis (MCP42010) for each car. 
+  \item MAD76 further provides the power supply of 5V for the RCs.
+  \item The power supply is controlled individually for each RC by an L293B.
+  \item The RPi controls the digital potis via SPI.
+  \item The RPi controls the L293B via GPIO.
+  \item The MAD76 IO is connected to the RPi via a standard RPi 40-pin GPIO cable.
+  \item The MAD76 IO is connected to the RCs via 8-pin flat ribbon cables.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{mad76io_schematics01}  
+  \caption{MAD76 IO Schematics Page 1 (Eagle schematics \url{../../pcb/MAD76.sch})}
+  \label{F-schematics01}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{mad76io_schematics02}  
+  \caption{MAD76 IO Schematics Page 2 (Eagle schematics \url{../../pcb/MAD76.sch})}
+  \label{F-schematics02}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{mad76io_board}  
+  \caption{MAD76 IO Board Layout (Eagle layout \url{../../pcb/MAD76.brd})}
+  \label{F-board}
+\end{figure}

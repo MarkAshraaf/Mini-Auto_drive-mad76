@@ -1,0 +1,56 @@
+<launch>
+    <node pkg="mbmadcar" exec="carctrlnode" name="carctrl" namespace="/mad/car0" output="screen" launch-prefix="taskset -c 0">
+    <!--
+        <param name="joySteeringLevel" value="0.7"/>
+        <param name="distDeltaMin" value="0.1"/>
+        <param name="distDeltaMax" value="1.0"/>
+        <param name="distDeltaTimePause" value="0.7"/>
+        <param name="distUMin" value="0.05"/>
+        <param name="distUMax" value="0.2"/>
+        -->
+        <remap from="/diagnostics" to="diagnostics"/>    
+    </node>
+    <!--
+    <node pkg="mbmadcar" exec="carctrlnode" name="carctrl" namespace="/mad/car1" output="screen" launch-prefix="taskset -c 0">
+        <remap from="/diagnostics" to="diagnostics"/>    
+    </node>
+    <node pkg="mbmadcar" exec="carctrlnode" name="carctrl" namespace="/mad/car2" output="screen" launch-prefix="taskset -c 0">
+        <remap from="/diagnostics" to="diagnostics"/>    
+    </node>
+    <node pkg="mbmadcar" exec="carctrlnode" name="carctrl" namespace="/mad/car3" output="screen" launch-prefix="taskset -c 0">
+        <remap from="/diagnostics" to="diagnostics"/>    
+    </node>
+    <node pkg="mbmadctrl" exec="carctrlnode" name="carctrl" namespace="/mad/car0" output="screen" launch-prefix="taskset -c 3">
+        <remap from="/diagnostics" to="diagnostics"/>    
+    </node>
+    -->
+    <node pkg="mbmadctrl" exec="carctrlnode" name="carctrl" namespace="/mad/car1" output="screen" launch-prefix="taskset -c 3">
+        <remap from="/diagnostics" to="diagnostics"/>    
+    </node>
+    <node pkg="mbmadctrl" exec="carctrlnode" name="carctrl" namespace="/mad/car2" output="screen" launch-prefix="taskset -c 3">
+        <remap from="/diagnostics" to="diagnostics"/>    
+    </node>
+    <node pkg="mbmadctrl" exec="carctrlnode" name="carctrl" namespace="/mad/car3" output="screen" launch-prefix="taskset -c 3">
+        <remap from="/diagnostics" to="diagnostics"/>    
+    </node>
+    <!--
+    <node pkg="c46_race_obsaction" exec="c46_race_obsaction" name="carctrl" namespace="/mad/car1" output="screen">
+        <param name="carid" value="1"/>
+        <remap from="/mad/car0/carinputs" to="/mad/car1/carinputs"/>
+        <remap from="/mad/car0/maneuver" to="/mad/car1/maneuver"/>
+        <remap from="/diagnostics" to="diagnostics"/>
+    </node>
+    <node pkg="c46_race_obsaction" exec="c46_race_obsaction" name="carctrl" namespace="/mad/car2" output="screen">
+        <param name="carid" value="2"/>
+        <remap from="/mad/car0/carinputs" to="/mad/car2/carinputs"/>
+        <remap from="/mad/car0/maneuver" to="/mad/car2/maneuver"/>
+        <remap from="/diagnostics" to="diagnostics"/>
+    </node>
+    <node pkg="c46_race_obsaction" exec="c46_race_obsaction" name="carctrl" namespace="/mad/car3" output="screen">
+        <param name="carid" value="3"/>
+        <remap from="/mad/car0/carinputs" to="/mad/car3/carinputs"/>
+        <remap from="/mad/car0/maneuver" to="/mad/car3/maneuver"/>
+        <remap from="/diagnostics" to="diagnostics"/>
+    </node>
+    -->
+</launch>

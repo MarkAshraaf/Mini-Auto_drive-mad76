@@ -1,0 +1,35 @@
+%%
+\section{Lateral / Yaw Dynamics}
+
+\subsection{Model}
+%%
+\begin{eqnarray}
+    \delta & = & \delta_{min} + \frac{\delta_{max} - \delta_{min}}{u_{max} - u_{min}} \left( u - u_{min} \right) \\
+    u & = & u_{min} + \frac{u_{max} - u_{min}}{2} \left( \bar{u} + 1 \right)
+\end{eqnarray}
+
+%%
+\subsection{Experiment}
+%%
+\begin{tabular}{ll}
+\hline
+Device & Value \\
+\hline
+car & yellow \#0 \\
+RC & \#1 (other RC because plug of RC \#0 is broken) \\
+Python test & \verb#./idmaxsteering.py 0 0.07 -0.9# \\
+\hline
+\end{tabular}
+
+\begin{tabular}{llll}
+\hline
+Parameter & Symbol & Value & Unit \\
+\hline
+wheel base & $l$ & 32.5 & $mm$ \\
+min. steering angle to left & $\delta_{min}$ & -19.72 & $^\circ$ \\
+max. steering angle to right & $\delta_{max}$ & 21.06 & $^\circ$ \\
+min. limit input & $u_{min}$ & -0.9 & $1$ \\
+max. limit input & $u_{max}$ & 1.0 & $1$ \\
+\hline
+\end{tabular}
+    

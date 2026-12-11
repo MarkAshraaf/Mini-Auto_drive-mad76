@@ -1,0 +1,63 @@
+%%
+\section{What is ROS}
+\label{what-is-ros}
+%%
+\begin{multicols}{2}
+\begin{itemize}
+  \item Robot Operating System (ROS) is a middleware (MW) and not an operating system (OS)
+  \begin{itemize}
+    \item \emph{Middleware (MW)} = Intermediate SW between OS and application software (ASW)
+  \end{itemize}
+  \item ROS is a programming framework for robotics and automotive
+  \item ROS is for distributed computing
+  \item ROS is for embedded, realtime systems
+  \begin{itemize}
+    \item \emph{Embedded} = Computer controls device (vehicle, robot, TV, smartphone, etc.)
+    \item \emph{Realtime} = Guaranteed response within pre-defined time intervals
+  \end{itemize}
+  \item ROS provides programming libraries and tools for coding in a wide variety of languages and environments
+  \begin{itemize}
+    \item Python, C, C++, Rust, MATLAB/Simulink, Bash, etc.
+  \end{itemize}
+\end{itemize}
+  
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{ros2middleware.png}  
+\end{figure}
+\end{multicols}
+
+\begin{itemize}
+\item ROS supports the following operating systems
+  \begin{itemize}
+    \item Linux, Windows, macOS, QNX
+  \end{itemize}
+  \item ROS includes tools for measuring, simulation, visualization, and debugging
+  \item ROS is open-source and has a large community
+  \item ROS is for academics and industry
+  \item We use {\ROS} \cite{ros2}, the second generation of ROS
+\end{itemize}
+
+%%
+\subsection{Why ROS?}
+%%
+\label{why-ros}
+%%
+\begin{itemize}
+  \item ROS apps are easy to code
+  \item Distributed computing is straightforward
+  \item Apps are easy to port from one HW or OS to another
+  \item Communication is transparent, platform- and language-independent
+  \item Easy switch between simulation and real system
+  \item ROS provides a large set of ready-to-use libraries for robotics and automotive
+  \begin{itemize}
+    \item cameras, LiDAR, GPS, inertial measurement units (IMU), etc.
+    \item robot arms, wheels, motors, etc.
+    \item robot control, navigation, object tracking, mapping, etc.
+  \end{itemize}
+  \item ROS is easy to configure and program, compared to other middlewares
+    (e.g., AUTOSAR, Robert Bosch AOS)
+  \begin{itemize}
+    \item But: standard ROS is not as safe and secure
+  \end{itemize}
+\end{itemize}

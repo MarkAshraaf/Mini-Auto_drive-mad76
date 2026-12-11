@@ -1,0 +1,238 @@
+\subsection{Model-in-the-Loop Simulation}
+\label{model-in-the-loop-simulation}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{ros2nodes}  
+  \caption{ROS2 nodes of MAD76 Driving Stack}
+  \label{F-swarch}
+\end{figure}
+
+\begin{itemize}
+\item The Simulink model \texttt{s06\_sig\_template.slx} is the template model for vehicle dynamics modeling and controller design.
+\item Its purpose is to simulate the complete MAD76 including cars, camera, and control functions (software of driving stack).
+\item It is a template model with empty subsystems for vehicle dynamics and motion control functions modeling.
+\item It contains the subsystems modeling and simulation the ROS2 nodes of MAD76 in Figure~\ref{F-swarch} plus the vehicle dynamics:
+
+\begin{flushleft}
+  \begin{tabular}{l|l|l}
+    ROS2 Node & Description & Simulink-Subsystem \\ \hline
+    \texttt{camera\_node} & Rasberry Pi camera driver & \texttt{Vision}\\
+    \texttt{visionnode} & computer vision & \texttt{Vision}\\
+    \texttt{locatenode} & multi-object tracking & \texttt{Locate} \\
+    \texttt{carctrlnode} & motion planning and control for each individual car & \texttt{Car0/Motion Control}\\
+    \texttt{rcnode} & remote control signals output to $2.4\mathrm{GHz}$ channel via SPI & not modeled \\
+    \texttt{tracknode} & track map & \texttt{s06\_data.m}, \texttt{t71\_mad76\_small.m}\\
+    \texttt{joy\_node} & optional node for manual control via joystick & not modeled\\
+    \texttt{send\_maneuver} & maneuver messages (reference signals) for motion control & \texttt{Maneuver0}\\
+    real car & vehicle dynamics & \texttt{Car0/Vehicle Dynamics}
+  \end{tabular}  
+\end{flushleft}
+\item Above table is for car with id 0 (orange/red car).
+\item The subsystems of car id 0 may be duplicated to simulate multiple cars.
+\item The vehicle dynamics of car id 0 are modeled by the subsystem \texttt{Car0/Vehicle Dynamics}.
+\item The motion control functions (driving stack software) for car id 0 are modeled by the subsystem \texttt{Car0/Motion Control}.
+\item As soon as you have finished testing in model-in-the-loop (MiL), you can reuse \texttt{Car0/Motion Control}
+  for software-in-the-loop (SiL) testing and real MAD76 control in Sections~\ref{software-in-the-loop-simulation} and \ref{real-mad76-control}.
+\item \texttt{rcnode} for remote control is not modeled. The actuation \texttt{Car0/Vehicle Dynamics}
+  by \texttt{Car0/Motion Control} is assumed to be ideal. Input delays will be modeled as part of
+  texttt{Car0/Vehicle Dynamics}.
+\item Test your MATLAB/Simulink installation by simulating this model.
+\begin{enumerate}
+        \item MATLAB on the Linux PC can only be started in the terminal. Enter
+        \begin{lstlisting}[language=bash]
+cd ~/src/mad76/matlab/vertical
+matlab2025a
+        \end{lstlisting}
+        \item Enter on the MATLAB prompt:
+        \begin{lstlisting}[language=matlab]        
+s06_sig_template
+        \end{lstlisting}
+        \item The model should run without errors and display initial positions of the vehicles in the MATLAB figure.
+           But the car in the MATLAB figure is not
+           moving, yet, because subsystems \texttt{Car0/Vehicle Dynamics} and \texttt{Car0/Motion Control}
+           are empty.
+\end{enumerate}
+\item Make sure that \texttt{~/src/mad76/matlab/vertical} always is the current directory in MATLAB.
+\item Never add this directory to the MATLAB search path. Otherwise, MATLAB slows down and
+   there will be conflicts in opening Simulink models and MATLAB scripts.
+\end{itemize}
+
+\subsection{Interfaces}
+\label{interfaces}
+%%
+\begin{itemize}
+\item ROS2 messages in Figure~\ref{F-swarch} are modeled as Simulink bus signals in \texttt{s06\_sig\_template.slx}
+\item The main ROS2 messages / bus signals for motion control and vehicle dynamics are:
+\begin{itemize}
+        \item \texttt{mbmadmsgs::msg::CarInputs} for control signals
+        \begin{flushleft}
+        \begin{tabularx}{\textwidth}{l|l}
+        ROS2 Topic & \texttt{/mad/car?/carinputs} \\
+        ROS2 Message Type & \texttt{mbmadmsgs::msg::CarInputs} \\
+        Simulink Bus Signal Type & \texttt{CARINPUTS} \\
+        \texttt{Car0/Vehicle Dynamics} & \texttt{carinputs} inport\\
+        \texttt{Car0/Motion Control} & \texttt{carinputs} outport       
+        \end{tabularx}
+        \end{flushleft}
+        The main elements are:
+        \begin{flushleft}
+        \begin{tabularx}{\textwidth}{l|l|l|l|l}
+        Element & Symbol & Datatype & Unit & Description\\ \hline
+        \texttt{pedals} & $u_n$ & \texttt{single} & $\in [-0.2,0.2]$ & motor signal for thrust and braking\\
+        \texttt{steering} & $\delta_n$ & \texttt{single} & $\in [-0.93,0.93]$ & steering signal\\
+        \end{tabularx}
+        \end{flushleft}
+\newslide
+\item \texttt{mbmadmsgs::msg::CarOutputs} for measurement signals
+        \begin{flushleft}
+        \begin{tabularx}{\textwidth}{l|l}
+        ROS2 Topic & \texttt{/mad/locate/caroutputs} \\
+        ROS2 Message Type & \texttt{mbmadmsgs::msg::CarOutputsList} \\
+        Simulink Bus Signal Type & \texttt{CAROUTPUTS} \\
+        \texttt{Car0/Vehicle Dynamics} & \texttt{caroutputs} outport\\
+        \texttt{Car0/Motion Control} & -
+        \end{tabularx}
+        \end{flushleft}
+        The main elements are:
+        \begin{flushleft}
+        \begin{tabularx}{\textwidth}{l|l|l|l|l}
+        Element & Symbol & Datatype & Unit & Description\\ \hline
+        \texttt{s} & $[s_1,s_2]^T$ & \texttt{single} & $\unit{m}$ & rear axle center position in fixed frame \\
+        \texttt{psi} & $\psi$ & \texttt{single} & $\unit{rad}$ & yaw angle 
+        \end{tabularx}
+        \end{flushleft}
+\newslide        
+\item \texttt{mbmadmsgs::msg::CarObsList} for car observations / process variables (position, speed, yaw angle, etc.)
+        \begin{flushleft}
+        \begin{tabularx}{\textwidth}{l|l}
+        ROS2 Topic & \texttt{/mad/locate/carobs} \\
+        ROS2 Message Type & \texttt{mbmadmsgs::msg::CarObsList} \\
+        Simulink Bus Signal Type & \texttt{CAROBS} array for list of all cars\\
+        \texttt{Car0/Vehicle Dynamics} & -\\
+        \texttt{Car0/Motion Control} & \texttt{carobs} inport       
+        \end{tabularx}
+        \end{flushleft}
+        The main elements are:
+        \begin{flushleft}
+        \begin{tabularx}{\textwidth}{l|l|l|l|l}
+        Element & Symbol & Datatype & Unit & Description\\ \hline
+        \texttt{v} & $y=v$ & \texttt{single} & $\unit{m/s}$ & rear axle center speed \\
+        \texttt{s} & $[s_1,s_2]^T$ & \texttt{single} & $\unit{m}$ & rear axle center position in fixed frame \\
+        \texttt{psi} & $\psi$ & \texttt{single} & $\unit{rad}$ & yaw angle 
+        \end{tabularx}
+        \end{flushleft}
+\newslide        
+\item \texttt{mbmadmsgs::msg::DriveManeuver} for maneuvers and reference signals
+        \begin{flushleft}
+        \begin{tabularx}{\textwidth}{l|l}
+        ROS2 Topic & \texttt{/mad/car?/maneuver} \\
+        ROS2 Message Type & \texttt{mbmadmsgs::msg::DriveManeuver} \\
+        Simulink Bus Signal Type & \texttt{DRIVEMANEUVER}\\
+        \texttt{Car0/Vehicle Dynamics} & -\\
+        \texttt{Car0/Motion Control} & \texttt{maneuver} inport       
+        \end{tabularx}
+        \end{flushleft}
+        The main elements are:
+        \begin{flushleft}
+        \begin{tabularx}{\textwidth}{l|l|l|l|l}
+        Element & Symbol & Datatype & Unit & Description\\ \hline
+        \texttt{vmax} & $w=v^*$ & \texttt{single} & $\unit{m/s}$ & setpoint (reference) for speed control
+        \end{tabularx}
+        \end{flushleft}
+\end{itemize}
+\end{itemize}
+        
+
+\subsection{Software-in-the-Loop Simulation}
+\label{software-in-the-loop-simulation}
+%%
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{ros2sil}  
+  \caption{ROS2 nodes in SiL simulation mode}
+  \label{F-silarch}
+\end{figure}
+
+\begin{itemize}
+\item Simulink model \texttt{c71\_car0\_template.slx} is the template model for code generation
+\item Simulink simulates \texttt{c71\_car0\_template.slx} as a ROS2 node replacing the ROS2 node \texttt{carctrlnode} in Figure~\ref{F-silarch}
+\item All other ROS2 nodes of Figure~\ref{F-silarch} run as usual
+\item Start this ROS2 environment in manual simulation mode (without MAD76 driving stack in \texttt{carctrlnode})
+\begin{lstlisting}[language=bash]
+ros2 launch mbmad madpisimman.launch
+\end{lstlisting}
+\item Start the simulation of \texttt{c71\_car0\_template.slx}. Enter on the MATLAB prompt:
+\begin{lstlisting}[language=matlab]
+cd ~/src/mad76/matlab/vertical
+c71_car0_template
+\end{lstlisting}
+\item Send a maneuver message to the Simulink model, so that the main subsystem is enabled
+\begin{lstlisting}[language=bash]
+ros2 run mbmadcar send_maneuver.py 0 0.2 0.5
+\end{lstlisting}
+\item You can now manually control the orange car with id 0 by manipulating the sliders in
+  subsystem \texttt{Motion Control and carinputs msg/Motion Control/Sliders or Joystick/Sliders}
+\end{itemize}
+
+\subsection{Real MAD76 Control}
+\label{real-mad76-control}
+%%
+\begin{itemize}
+\item The Simulink model \texttt{c71\_car0\_template.slx} is now simulated on the MAD76 Linux PC to control the real MAD76 cars
+\item All ROS2 nodes in Figure~\ref{F-swarch} run on the Raspberry Pi except for \texttt{carctrlnode}
+\item Simulink simulates \texttt{c71\_car0\_template.slx} as a ROS2 node replacing \texttt{carctrlnode} on the Linux PC
+\item ROS2 runs in a distributed environment consisting of Raspberry Pi and Linux PC
+\item ROS2 establishes network communication on Ethernet between Raspberry Pi and Linux PC
+\item Start the ROS2 environment on the Raspberry Pi without \texttt{carctrlnode}. Enter on the Raspberry Pi terminal:
+\begin{lstlisting}[language=bash]
+ros2 launch mbmad madpiman.launch
+\end{lstlisting}
+\item Start the simulation of \texttt{c71\_car0\_template.slx} on the MAD76 Linux PC. Enter on the MATLAB prompt:
+\begin{lstlisting}[language=matlab]
+cd ~/src/mad76/matlab/vertical
+c71_car0_template
+\end{lstlisting}
+and start the simulation by hitting the \texttt{Run} button in toolbar \texttt{Simulation}
+\item Send a maneuver message to the Simulink model, so that the main subsystem is enabled. Enter on the Raspberry Pi:
+\begin{lstlisting}[language=bash]
+ros2 run mbmadcar send_maneuver.py 0 0.2 0.5
+\end{lstlisting}
+        \begin{itemize}
+        \item First argument is the car identifier
+        
+        \begin{tabular}{l|l}
+                0 & orange/red car \\
+                1 & yellow/white car \\
+                2 & blue car \\
+                3 & green car \\
+        \end{tabular}
+        \item Second argument is the car reference speed $w=v^*$ in $\unit{m \over s}$
+        \newslide
+        \item Third argument is the lateral reference position
+
+        \begin{tabular}{l|l}
+                0 & right curb \\
+                0.25 & right lane \\
+                0.5 & center line \\
+                0.75 & left lane \\
+                1 & left curb \\
+                -1 & ideal line for low laptimes\\
+        \end{tabular}
+        \end{itemize}
+\item You can now manually control the orange/red car with id 0 by manipulating the sliders in
+  subsystem \texttt{Motion Control and carinputs msg/Motion Control/Sliders or Joystick/Sliders}
+\item You can measure the vehicle states (elements of bussignal \texttt{carobs/carobs(1)}) 
+        including position, speed, and yaw angle in the Simulink Data Inspector
+\item Stopping the simulation triggers an emergency stop of the car
+\item You may now model control functions as part of subsystem \texttt{Motion Control and carinputs msg/Motion Control/Sliders or Joystick/Sliders}
+   by replacing the sliders with your control algorithms
+\item You can use the sliders to adjust the RC controls according to \href{../teachadjust/teachadjust.md}{B. Adjust MAD76}
+\item Once finished with MiL testing, you can copy the motion control subsystem
+
+\texttt{Car0/Motion Control} from \texttt{s06\_sig\_template.slx}
+
+to the subsystem \texttt{Motion Control and carinputs msg/Motion Control} in \texttt{c71\_car0\_template.slx}
+
+for controlling the cars on the real MAD76 system
+\end{itemize}

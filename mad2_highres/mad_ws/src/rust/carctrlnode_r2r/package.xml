@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format2.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="2">
+  <name>carctrlnode_r2r</name>
+  <version>0.0.1</version>
+  <description>mbmadcar in Rust</description>
+  <maintainer email="frank.traenkle@hs-heilbronn.de">Frank Traenkle</maintainer>
+  <license>GPL3</license>
+  <author>Frank Traenkle</author>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <build_depend>rcl</build_depend>
+  <build_depend>std_msgs</build_depend>
+  <build_depend>mbsafe</build_depend>
+  <build_depend>mbsafemsgs</build_depend>
+  <build_depend>mbmad</build_depend>
+  <build_depend>mbmadmsgs</build_depend>
+
+  <exec_depend>rcl</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>mbsafe</exec_depend>
+  <exec_depend>mbsafemsgs</exec_depend>
+  <exec_depend>mbmad</exec_depend>
+  <exec_depend>mbmadmsgs</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

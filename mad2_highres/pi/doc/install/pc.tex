@@ -1,0 +1,28 @@
+%%
+\section{Linux-PC Installation}
+\label{linux-pc-installation}
+%%
+Next to the Raspberry Pi installation, MAD76 may be further installed optionally on a Linux PC.
+%%
+The Linux PC allows for more efficient MAD76 software development and debugging.
+%%
+Furthermore, MAD76 may be run in Software-in-the-Loop (SiL) simulation mode on the Linux PC.
+%%
+MATLAB/Simulink may be applied for model-based software engineering of MAD76.
+%%
+For controlling the real MAD76 system, The MAD76 software stack may be run on a distributed ROS2 environment including the Raspberry Pi
+and the Linux PC.
+%%
+\begin{itemize}
+    \item Install an Ubuntu Desktop version that supports {\ROS},
+        such as {\UBUNTU} \cite{ubuntu-alternativedownloads}. {\ROS} (and no other ROS2 version)
+        is required, otherwise distributed computing with PC and Raspberry Pi will
+        not work.
+    \item However, if you only want to run MAD76 in Software-in-the-Loop (SiL) simulation mode only,
+        you may use other ROS2 and Linux distributions.
+    \item Install {\ROS} binary (deb) packages according to \cite{ros-installubuntudeb}. 
+        Make sure to install the following ROS2 packages:
+        \begin{lstlisting}[language=bash]
+sudo apt-get install ros-dev-tools ros-jazzy-desktop ros-jazzy-diagnostic-updater
+        \end{lstlisting}
+\end{itemize}

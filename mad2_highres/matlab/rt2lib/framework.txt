@@ -1,0 +1,45 @@
+Es freut mich, dass eine Studentin das Entkopplungsregler-Projekt weiterführt. Im Anhang sende 
+ich ihnen:
+
+1.) die komplette symbolische Entwurfsumgebung  ==> MATLAB-Ordner: 'madctrl_nl_hhn' (Kap. 
+6 im Buch),
+2.) das Simulationsmodell der Fahrzeug-Entkopplungsregelung als Toolbox "MAD Trajectories-
+Decouling-Control Toolbox"
+3.) die RT2Lib-Toolbox  (Symbolische Entwurfs-Werkzeuge ==> öffentlich verfügbar 
+https://www.kwsystec.de/Downloads
+4.) die Beispiele des Anhangs im Buch auch als Toolbox: "RT2Lab Examples Toolbox"   ( ==> auch 
+bei Mathworks im File Exchange als Download verfügbar)
+
+Zu 1.)
+Im MATLAB Ordner  'madctrl_nl_hhn'  steht das aktuelle Simulation-Modell komplett zur 
+Verfügung.
+Im Unterordner 'madctrl_nl_sym' ist der komplette Entwurfsvorgang für das absolute und 
+relative System getrennt in der Unterordner 'abs' und 'rel' verfügbar. Durch Ausführung der 
+jeweiligen m-Files in den Unterordnern wird jeweils der komlette Entwurf mit der Bildung der 
+Symbolischen MATLB-Functions, die in dem Simulation-Modell verwendet wurden, 
+durchgeführt. Je nach Leistung ihres Rechners können einzelne symbolische 'Build'-Funktion 
+sehr lange dauern, wenn sie die m-Files komplett bis zum Ende ausführen.
+Der Entkopplungsregler-Entwurf des absoluten Systems erfolgt im m-File 'madctrl_nl_abs.m' in 
+den Zeilen 203 - 215. Ich denke, die einzelnen Abschnitte sind durch entsprechende 
+Kommetarzeile verständlich dokumentiert. Den Rest können sie z.B. auskommentieren 
+(benötigt viel Zeit). 
+Voraussetzung:  MATLAB R2020a     
+( Ich habe festgestellt, dass in der neueren MATLAB Version R2021a einige Dashboard Element 
+nicht so funktionieren, wie in der alten Version )
+
+Zu 2.)
+Die Toolbox "MAD Trajectories-Decouling-Control Toolbox" könnten sie z.B ihren Studierenden 
+für die Simulation zur Verfügung stellen.
+
+Zu 3.)
+Die "RT2Lib-Toolbox" muss auf ihrem MATLAB-System installiert sein damit die symbolischen 
+Entwurfswerkzeuge verwendet werden können.
+
+Zu 4.)
+In der 'RT2Lab Examples Toolbox' stehen die MATLAB-Quellen der Beispiele im Anhang des 
+Buches zur allgemeinen Verfügung.  ( z.B. Beispiel 6: "Temperaturverhalten von Themischen 
+Massen" . Wäre als Grundlagen Experiment der Thermodynamik z.B auch für die Studierenden 
+der Studiengänge in ihrer Fakultät interessant )
+
+
+ 

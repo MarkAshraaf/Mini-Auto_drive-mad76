@@ -1,0 +1,26 @@
+clear elems;
+elems(1) = Simulink.BusElement;
+elems(1).Name = 'sec';
+elems(1).DataType = 'int32';
+elems(2) = Simulink.BusElement;
+elems(2).Name = 'nsec';
+elems(2).DataType = 'int32';
+TIMEMSG = Simulink.Bus;
+TIMEMSG.Elements = elems;
+TIMEMSG.DataScope = 'Exported';
+TIMEMSG.HeaderFile = 'TimeMsg';
+
+clear elems;
+elems(1) = Simulink.BusElement;
+elems(1).Name = 'seqctr';
+elems(1).DataType = 'uint64';
+elems(2) = Simulink.BusElement;
+elems(2).Name = 'cpId';
+elems(2).DataType = 'uint64';
+elems(3) = Simulink.BusElement;
+elems(3).Name = 'time';
+elems(3).DataType = 'Bus: TIMEMSG';
+CHECKPOINTMSG = Simulink.Bus;
+CHECKPOINTMSG.Elements = elems;
+CHECKPOINTMSG.DataScope = 'Exported';
+CHECKPOINTMSG.HeaderFile = 'CheckpointMsg';

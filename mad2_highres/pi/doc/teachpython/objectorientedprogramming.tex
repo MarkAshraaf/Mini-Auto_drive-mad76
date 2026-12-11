@@ -1,0 +1,88 @@
+%%%%%%%%%%
+\section{Object-Oriented Programming}
+\label{object-oriented-programming}
+
+\begin{itemize}
+  \item Python is object-oriented
+  \begin{itemize}
+    \item Data and functions can be grouped into \emph{classes}
+    \item Classes can model real-world entities
+    \item Classes represent the \emph{properties} as well as \emph{behaviors} of entity types
+    \begin{itemize}
+      \item \emph{attributes} = properties = data
+      \item \emph{methods} = behavior = functions
+    \end{itemize}
+    \item A class can be instantiated multiple times to create \emph{objects} (\emph{class instances})
+    \begin{itemize}
+      \item Each object represents an individual entity and has its own set of attribute values
+    \end{itemize}
+    \item Classes are encapsulated
+    \begin{itemize}
+      \item Implementation details are hidden from the user
+      \item Users interact with objects through well-defined interfaces (subsets of the methods and attributes)
+    \end{itemize}
+    \item Classes can inherit from other classes and thus model sub-typing relationships between entities
+    \begin{itemize}
+      \item A \emph{quadratic equation} is a sub-type of a \emph{polynomial equation}, which in turn is a sub-type of an \emph{equation}
+    \end{itemize}
+  \end{itemize}
+\end{itemize}
+
+%%%%%%%%%%
+\subsection{Class for Quadratic Equations}
+\label{class-for-quadratic-equations}
+%%
+\begin{itemize}
+  \item The following code defines a class \texttt{QuadraticEquation} for solving quadratic equations of the form $ax^2 + bx + c = 0$
+  \item Class \texttt{QuadraticEquation} represents a quadratic equation and stores the equation coefficients as attributes
+  \item Its behavior is defined by the following methods
+  \begin{center}
+    \begin{tabularx}{\linewidth}{l|X}
+      Method & Description \\
+      \hline
+      \verb|__init__(self, a, b, c)| & Constructor to initialize the equation coefficients $a$, $b$, and $c$.
+        This constructor is called when instantiating the class with \texttt{QuadraticEquation(a, b, c)} \\
+      \verb|solve(self)| & Solves the quadratic equation and returns the real roots as a tuple \\
+      \verb|__str__(self)| & Returns a string representation of the quadratic equation.
+        \verb|__str__(self)| is internally called by \texttt{print(eq)}.
+    \end{tabularx}
+  \end{center}
+  \item Within the class definition, \texttt{self} refers to the current instance of the class
+  \item Upon instantiation, the variable \texttt{eq} holds a reference to the newly created \texttt{QuadraticEquation} object
+  \item With \texttt{eq.solve()}, the \texttt{solve} method is called for object \texttt{eq}
+\newslide
+\begin{lstlisting}[language=Python]
+#!/usr/bin/env python3
+
+import numpy as np
+
+class QuadraticEquation:
+    def __init__(self, a, b, c):
+        self.a = a
+        self.b = b
+        self.c = c
+
+    def solve(self):
+        """
+        Solves the quadratic equation ax^2 + bx + c = 0 for real roots.
+
+        Returns:
+            tuple: A tuple containing the two real roots (x1, x2)
+        """
+        d = self.b ** 2 - 4.0 * self.a * self.c
+        if d < 0.0:
+            return None # No real roots
+        x1 = (-self.b + np.sqrt(d)) / (2.0 * self.a)
+        x2 = (-self.b - np.sqrt(d)) / (2.0 * self.a)
+        return (x1, x2)
+
+    def __str__(self):
+        return f"QuadraticEquation({self.a}*x^2 + {self.b}*x + {self.c} = 0)"
+
+if __name__ == "__main__":
+    eq = QuadraticEquation(1, -3, 2)
+    print(eq)
+    roots = eq.solve()
+    print("The roots are:", roots)
+\end{lstlisting}
+\end{itemize}

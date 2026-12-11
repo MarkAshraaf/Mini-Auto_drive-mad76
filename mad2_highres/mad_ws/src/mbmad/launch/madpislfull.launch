@@ -1,0 +1,15 @@
+<!-- ros2 run camera_ros camera_node -ros-args -p FrameDurationLimits:="[20000,20000]" -p role:="viewfinder" -p width:=800 -p height:=600 -p format:="XBGR8888"  -p ExposureTime:=2000 -p AnalogueGain:=1.0 -->
+
+<launch>
+    <!-- CEILING SETUP (two RPis, Mark Aziz, 2026-11-20): flag "camera".
+         camera:=true (default) = as before, camera + vision on this Pi.
+         camera:=false = no camera/vision here, they run on madp02cam (ceiling Pi):
+         ros2 launch mbmad madpislfull.launch camera:=false -->
+    <arg name="camera" default="true"/>
+    <include file="$(find-pkg-share mbmad)/launch/madpicamrc.launch">
+        <arg name="camera" value="$(var camera)"/>
+    </include>
+    <include file="$(find-pkg-share mbmad)/launch/madpitrack.launch"/>
+    <include file="$(find-pkg-share mbmad)/launch/madpislctrl.launch"/>
+    <node pkg="mbmadmgmt" exec="MgmtServer.py" name="mgmtserver" output="screen"/>
+</launch>

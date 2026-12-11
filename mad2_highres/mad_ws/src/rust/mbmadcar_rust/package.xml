@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>mbmadcar_rust</name>
+  <version>0.0.0</version>
+  <description>mbmacar with rust velocity controller</description>
+  <maintainer email="Marius.Lehmann@gmx.net">Marius Lehmann</maintainer>
+  <license>Apache License 2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <buildtool_depend>rosidl_default_generators</buildtool_depend>
+  <buildtool_depend>rosidl_generator_rs</buildtool_depend>
+
+  <build_depend>example_interfaces</build_depend>
+  <build_depend>rclrs</build_depend>
+  <build_depend>std_msgs</build_depend>
+  <build_depend>mbmadmsgs</build_depend>
+
+  <exec_depend>rosidl_generator_rs</exec_depend>
+  <exec_depend>rclrs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>mbmadmsgs</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

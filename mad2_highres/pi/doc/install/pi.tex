@@ -1,0 +1,205 @@
+%%
+\section{Raspberry Pi Installation}
+\label{raspberry-pi-installation}
+%%
+\subsection{Raspberry Pi OS}
+%%
+\begin{itemize}
+    \item Download and start installer \cite{raspberrypi-sw}
+    \begin{itemize}
+        \item Rasberry Pi OS with desktop (Debian 12 Bookworm 64-bit)
+        \item Configure \texttt{<username>}
+        \item Configure \texttt{<hostname>}
+        \item Configure WiFi
+        \item Enable SSH
+    \end{itemize}
+    \item Login: \texttt{ssh <username>@<hostname>}
+    \item Update Debian
+    \begin{lstlisting}[language=bash]
+sudo apt-get update
+sudo apt-get dist-upgrade
+# reboot in case of kernel/firmware updates
+sudo shutdown -r 0 
+    \end{lstlisting}
+\end{itemize}
+
+%%
+\subsection{Raspberry Pi Configuration}
+%%
+\begin{itemize}
+   \item Enable SPI for MAD76 IO
+    \begin{itemize}
+        \item \texttt{sudo raspi-config}
+        \item Goto menu \texttt{3 Interface Options}
+        \item Select \texttt{I4 SPI}
+    \end{itemize}
+\end{itemize}
+
+%%
+\subsection{VNC Server}
+%%
+VNC Server allows you to remotely connect to the Raspberry Pi from your development PC, either Linux, Windows or MacOS.
+%%
+\begin{itemize}
+    \item Remove RealVNC
+    \begin{lstlisting}[language=bash]
+sudo apt-get purge realvnc-vnc-server
+    \end{lstlisting}
+    \item Install VNC server
+    \begin{lstlisting}[language=bash]
+sudo apt-get install tigervnc-standalone-server
+sudo apt-get install tigervnc-xorg-extension
+    \end{lstlisting}
+    \item Start VNC server
+    \begin{lstlisting}[language=bash]
+vncserver -localhost no -geometry 2550x1350 -depth 24
+    \end{lstlisting}
+    \item Connect to VNC server from your VNC client: \texttt{<hostname>:1}
+    \item TightVNC on Windows or Remmina on Linux are popular VNC clients.
+\end{itemize}
+
+%%
+\subsection{Python Coding}
+%%
+\begin{lstlisting}[language=bash]
+sudo apt-get purge python3-rpi.gpio      # remove GPIO library for RPi4
+sudo apt-get install python3-rpi-lgpio   # install GPIO library for RPi5
+sudo apt-get install python3-ipykernel   # install Jupyter kernel
+sudo apt-get install python3-sphinx      # install Sphinx for code documentation
+\end{lstlisting}
+
+
+%%
+\subsection{WiringPi}
+%%
+WiringPi is a GPIO library for C / C++ programming that is used to access the MAD76 IO board.
+%%
+\begin{itemize}
+    \item Install WiringPi for MAD76 IO
+    \begin{lstlisting}[language=bash]
+cd
+mkdir src
+cd src
+git clone https://github.com/WiringPi/WiringPi.git
+cd WiringPi
+./build
+    \end{lstlisting}
+\end{itemize}
+%%
+
+%%
+\subsection{ROS2}
+%%
+ROS2 is the middleware for the MAD76 software stack.
+%%
+\begin{itemize}
+    \item {\ROS} is required. No other ROS2 distribution is supported because of compatibility to both Debian Bookworm and MATLAB/Simulink R2025a.
+    \item Building {\ROS} from source \cite{ros-buildonlinux,ros-installubuntusource}
+\begin{lstlisting}[language=bash]
+mkdir -p ~/src/ros2_jazzy/src
+cd ~/src/ros2_jazzy
+
+locale  # check for UTF-8
+
+sudo apt-get install \
+  build-essential \
+  cmake \
+  git \
+  python3-colcon-bash \
+  python3-pip \
+  vcstool \
+  wget
+
+sudo apt-get install sqlite3
+sudo apt-get install python3-lark python3-netifaces
+sudo apt-get install python3-flake8-blind-except python3-flake8-builtins python3-flake8-class-newline python3-flake8-comprehensions    python3-flake8-deprecated    python3-flake8-import-order python3-flake8-quotes python3-pytest-repeat python3-pytest-rerunfailures
+sudo apt-get install python3-rosdep2 python3-vcstools
+sudo apt-get install python3-opencv python3-scipy python3-matplotlib
+sudo apt-get install python3-flask python3-peewee
+sudo apt-get install libbullet-dev libboost-dev
+sudo apt-get install libasio-dev libtinyxml2-dev
+sudo apt-get install qtbase5-dev qtbase5-dev-tools
+sudo apt-get install libacl1-dev libcap-dev libssl-dev libxaw7-dev libogre-1.12-dev libeigen3-dev 
+sudo apt-get install libopencv-dev
+sudo apt-get install liblttng-ust-dev
+sudo apt-get install libboost-python-dev libboost-system-dev libboost-log-dev libgtest-dev libjsoncpp-dev
+sudo apt-get install netcat-openbsd netcat-openbsd
+
+wget https://raw.githubusercontent.com/ros2/ros2/jazzy/ros2.repos
+vcs import src < ros2.repos
+
+rosdep update
+rosdep install --from-paths src --ignore-src --rosdistro jazzy -y --skip-keys "rti-connext-dds-6.0.1 python3-vcstool"
+
+touch src/eclipse-cyclonedds/COLCON_IGNORE
+touch src/eclipse-iceoryx/COLCON_IGNORE
+touch src/gazebo-release/COLCON_IGNORE
+touch src/ros2/rviz/COLCON_IGNORE
+touch src/ros2/rmw_connextdds/COLCON_IGNORE
+touch src/ros2/rmw_cyclonedds/COLCON_IGNORE
+
+colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
+\end{lstlisting}
+
+\item Install ROS2 packages for camera, diagnostics, and Xbox controller
+\begin{lstlisting}[language=bash]
+sudo apt-get install libcamera-dev
+source ~/src/ros2_jazzy/install/setup.bash
+mkdir -p /src/ros_ws/src
+cd ~/src/ros_ws/src
+git clone https://github.com/ros/diagnostics.git -b ros2-jazzy  
+git clone https://github.com/ros-perception/vision_opencv.git -b rolling
+git clone https://github.com/christianrauch/camera_ros -b main
+git clone https://github.com/ros-drivers/joystick_drivers -b ros2
+touch joystick_drivers/ps3joy/COLCON_IGNORE
+touch joystick_drivers/spacenav/COLCON_IGNORE
+touch joystick_drivers/wiimote/COLCON_IGNORE
+touch joystick_drivers/wiimote_msgs/COLCON_IGNORE
+cd ..
+colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release  
+\end{lstlisting}
+\end{itemize}
+
+\subsection{Update ROS2}
+%%
+If you want to update ROS2 later on, you can do the following.
+%%
+\begin{itemize}    
+\item Update ROS2 distribution
+\begin{lstlisting}[language=bash]
+cd ~/src/ros2_jazzy
+vcs custom --args remote update
+vcs import src < ros2.repos
+vcs pull src
+colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
+\end{lstlisting}
+%
+\item Update ROS2 packages for camera and diagnostics
+\begin{lstlisting}[language=bash]
+cd ~/src/ros_ws/src
+cd diagnostics
+git pull
+cd ../vision_opencv
+git pull
+cd ../camera_ros
+git pull
+cd ../joystick_drivers
+git pull
+cd ../..
+source ~/src/ros2_jazzy/install/setup.bash
+colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
+\end{lstlisting}
+\end{itemize}
+
+\subsection{Xbox One Controllers}
+%%
+Optionally, Xbox One controllers can be used to manually control the MAD76 cars in car racing mode.
+%%
+\begin{itemize}
+    \item Enable Bluetooth Low Energy (BLE) privacy, so that Xbox One controllers can be paired to Raspberry Pi
+    \begin{itemize}
+    \item Add line \texttt{Privacy=device} to the \texttt{[General]} section of 
+        \texttt{/etc/bluetooth/main.conf} according to \url{https://www.reddit.com/r/linux_gaming/comments/js0trh/comment/gddwyjk/}
+    \end{itemize}
+    \item Follow the instructions on \url{https://pimylifeup.com/xbox-controllers-raspberry-pi/}
+\end{itemize}

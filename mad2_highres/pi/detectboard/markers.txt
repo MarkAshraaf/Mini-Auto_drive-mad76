@@ -1,0 +1,16 @@
+[visionnode-2] i=0 id=4 s=[-0.00668362, -0.00295253] psi=-4.91177 corners=[28, 450;
+[visionnode-2]  45, 452;
+[visionnode-2]  44, 469;
+[visionnode-2]  28, 468]
+[visionnode-2] i=1 id=6 s=[3.1495e-05, 0.449986] psi=5.00903 corners=[63, 65;
+[visionnode-2]  78, 64;
+[visionnode-2]  74, 79;
+[visionnode-2]  61, 80]
+[visionnode-2] i=2 id=7 s=[0.800009, 9.63301e-05] psi=1.12735 corners=[748, 455;
+[visionnode-2]  763, 455;
+[visionnode-2]  762, 472;
+[visionnode-2]  747, 472]
+[visionnode-2] i=3 id=5 s=[0.793296, 0.447323] psi=-8.77015 corners=[721, 82;
+[visionnode-2]  735, 85;
+[visionnode-2]  737, 98;
+[visionnode-2]  723, 96]

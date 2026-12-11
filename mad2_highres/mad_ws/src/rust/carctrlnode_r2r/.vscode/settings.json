@@ -1,0 +1,14 @@
+{
+    "python.autoComplete.extraPaths": [
+        "/home/labor/mad2/mad_ws/install/mbmadmsgs/lib/python3.8/site-packages",
+        "/home/labor/mad2/mad_ws/install/mbsafemsgs/lib/python3.8/site-packages",
+        "/opt/ros/galactic/lib/python3.8/site-packages"
+    ],
+    "cmake.configureOnOpen": false,
+    "git.ignoreLimitWarning": true,
+    "python.analysis.extraPaths": [
+        "/home/labor/mad2/mad_ws/install/mbmadmsgs/lib/python3.8/site-packages",
+        "/home/labor/mad2/mad_ws/install/mbsafemsgs/lib/python3.8/site-packages",
+        "/opt/ros/galactic/lib/python3.8/site-packages"
+    ]
+}

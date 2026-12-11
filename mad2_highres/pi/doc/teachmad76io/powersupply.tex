@@ -1,0 +1,211 @@
+%%
+\section{Power Supply}
+\label{power-supply}
+%%
+\paragraph{Agenda}
+%%
+\begin{itemize}
+  \item Driver L293B (see Section~\ref{driver-l293b})
+  \item Python code to power RC 1 (see Section~\ref{python-code-to-power-on-rc-1})
+  \item Python code to switch on / off any RC (see Section~\ref{python-code-to-power-on-any-rc})
+\end{itemize}
+
+%%
+\subsection{Driver L293B}
+\label{driver-l293b}
+%%
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{l293b-schematics.png}  
+\end{figure}
+%%
+\begin{itemize}
+  \item Datasheet: \url{https://www.st.com/resource/en/datasheet/l293b.pdf}
+  \item L293B controls the power supplies of all 4 RCs
+\end{itemize}
+
+\newslide
+\paragraph{L293B has the following pins}
+%%
+\begin{flushleft}
+  \begin{tabularx}{\linewidth}{l|l|l|X|l|l|}
+    pin & name & in/out & function & RPi Pin & GPIO \\ \hline 
+    1 & 1-2EN & in & Enable power switches 1 and 2 permanently & & \\
+    2 & 1A & in  & If high then RC 4 is powered on, else if low then RC 4 is powered off & 12 & GPIO18\\
+    3 & 1Y & out & Power supply for RC 4, 5V if powered on, 0V if powered off & &\\
+    4 & GND1 & in & ground & &\\
+    5 & GND2 & in & ground & &\\
+    6 & 2Y & out & Power supply for RC 3, 5V if powered on, 0V if powered off & &\\
+    7 & 2A & in  & If high then RC 3 is powered on, else if low then RC 3 is powered off & 18 & GPIO24\\
+    8 & VCC2 & in & 5V power supply for L293B & & \\
+    9 & 3-4EN & in & Enable power switches 3 and 4 permanently & & \\
+    10 & 3A & in & If high then RC 1 is powered on, else if low then RC 1 is powered off & 22 & GPIO25\\
+    11 & 3Y & out & Power supply for RC 1, 5V if powered on, 0V if powered off  & &\\
+    12 & GND4 & in & ground & &\\
+    13 & GND3 & in & ground & &\\
+    14 & 4Y & out & Power supply for RC 2, 5V if powered on, 0V if powered off & &\\
+    15 & 4A & in & If high then RC 2 is powered on, else if low then RC 2 is powered off & 16 & GPIO23\\
+    16 & VCC1 & in & 5V power supply for L293B & &\\
+  \end{tabularx}
+\end{flushleft}
+\begin{itemize}
+  \item RPi sets digital outputs 
+    GPIO25, GPIO23, GPIO24, GPIO18 to high or low
+    to switch RC 1, 2, 3, 4 on/off
+\end{itemize}
+
+%%
+\subsection{Python Code to Power On RC 1}
+\label{python-code-to-power-on-rc-1}
+%%
+\begin{itemize}
+  \item Python package \texttt{RPi.GPIO} provides functions to control GPIO pins of RPi
+  \item The following code powers RC 1 on for 5 seconds and then powers it off
+  \item Create a new directory and a new Python module \texttt{rctestpower1.py} with VS Code
+\begin{lstlisting}
+cd
+mkdir -p src/madpi_ws/src/rcpi/scripts
+cd src/madpi_ws/src/rcpi/scripts
+code rctestpower1.py
+\end{lstlisting}
+  \item Copy the following code into \texttt{rctestpower1.py} and run it
+\begin{lstlisting}[language=Python]
+#!/usr/bin/env python3
+
+import time
+import sys
+import RPi.GPIO as io
+
+POWER_PIN = 25 # GPIO25 (pin 22)
+
+if __name__ == "__main__":
+    # Use GPIO BCM mode for pin numbering
+    io.setmode(io.BCM)
+    # Alternatively use board pin numbering
+    #io.setmode(io.BOARD)
+
+    # Configure GPIO as dital output
+    io.setup(POWER_PIN, io.OUT)
+
+    # Power on RC 1
+    io.output(POWER_PIN, io.HIGH)
+    time.sleep(5)
+
+    # Power off RC 1
+    io.output(POWER_PIN, io.LOW)
+
+    # Cleanup GPIO
+    io.cleanup()
+    
+    # exit cleanly
+    sys.exit(0)
+\end{lstlisting}
+\end{itemize}
+
+\subsection{Python Code to Power On any RC}
+\label{python-code-to-power-on-any-rc}
+
+\begin{itemize}
+  \item The following code may power on any of the RCs
+  \item Create a new Python module \texttt{rcpoweron.py}
+\begin{lstlisting}[language=Python]
+#!/usr/bin/env python3
+
+import sys
+import RPi.GPIO as io
+
+CAR_CNT = 4  # Total number of cars in RCs
+POWER_PINS = [ 25, 23, 24, 18 ]
+
+def usage():
+    """Print usage information."""
+    print("Usage: python rcpoweron.py <carid>")
+    print("This script tests powering on one RC on a Raspberry Pi.")
+
+def command_line_args():
+    """Parse command line arguments."""
+    # default values
+    success = True
+    carid = 0 # integer with arbitray wordlength
+    if len(sys.argv) < 2:
+        success = False
+    try:
+        carid = int(sys.argv[1])
+        if carid < 0 or carid >= CAR_CNT:
+            raise ValueError("carid must be between 0 and {}".format(CAR_CNT - 1))        
+    except (ValueError, IndexError):
+        success = False
+    return success, carid
+
+
+
+if __name__ == "__main__":
+    [ success, carid ] = command_line_args()
+    if not success:
+        usage()
+        sys.exit(1)
+    
+    # Use GPIO BCM mode
+    io.setmode(io.BCM)
+
+    # Configure GPIO as dital output
+    io.setup(POWER_PINS[carid], io.OUT)
+
+    # Power on RC 1
+    io.output(POWER_PINS[carid], io.HIGH)
+
+    # Cleanup GPIO
+    #io.cleanup()
+    
+    # exit cleanly
+    sys.exit(0)
+\end{lstlisting}
+\item \texttt{rcpoweron.py} parses the command line and has the following command line argument
+  \begin{flushleft}
+    \begin{tabularx}{\linewidth}{l|X}
+      argument & description \\ \hline
+      \texttt{carid} & zero-based ID of the RC to power on (0, 1, 2 or 3) \\
+    \end{tabularx}
+  \end{flushleft}
+\item e.g., RC 1 (one-based, \texttt{carid==0}) is powered on by entering the following command in a terminal
+\begin{lstlisting}
+python rcpoweron.py 0
+\end{lstlisting}
+\item e.g., RC 2 (one-based, \texttt{carid==1}) is powered on by
+\begin{lstlisting}
+python rcpoweron.py 1
+\end{lstlisting}
+\end{itemize}
+
+\newslide
+\begin{exercises}
+  \item Program \texttt{rcpoweroff.py} to power off all 4 RCs at once.
+  \begin{itemize}
+    \item You may use the Python command \texttt{for} and the Python
+    function \texttt{range()} to program a for-loop.
+  \end{itemize}
+  Required results are:
+  \begin{itemize}
+    \item Python code \texttt{rcpoweroff.py}
+  \end{itemize}
+  %% 
+  \item Measure the voltage at the power supply of RC 1 with a multimeter (see Figure~\ref{F-measpowervolt})
+  \begin{itemize}
+    \item Disconnect RC 1 from socket SV 1
+    \item Run \texttt{rcpoweron.py 0}
+    \item Measure the voltage between pins 13 and 11 of L293B
+    \item Run \texttt{rcpoweroff.py}
+    \item Repeat the measurement
+    \item Connect RC 1 to socket SV 1
+    \item Check if blue LED switches with power
+  \end{itemize}
+  No results need to be documented for this exercise.
+\end{exercises}
+%%
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{measpowervolt.png}
+    \caption{Exercise 2: Measure power supply voltage}
+    \label{F-measpowervolt}
+\end{figure}
+      

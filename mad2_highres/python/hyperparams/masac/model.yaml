@@ -1,0 +1,15 @@
+# Local copy of benchmarl/conf/model/layers/mlp.yaml (BenchMARL package default), so it can be
+# tracked/edited in this repo without digging through site-packages. Loaded via
+# MlpConfig.get_from_yaml(path=...) in mbmadcar/madsystem_masac.py.
+name: mlp
+
+num_cells: [256, 256, 128]
+layer_class: torch.nn.Linear
+
+activation_class: torch.nn.ReLU
+activation_kwargs: null
+
+norm_class: null
+norm_kwargs: null
+
+num_feature_dims: 1

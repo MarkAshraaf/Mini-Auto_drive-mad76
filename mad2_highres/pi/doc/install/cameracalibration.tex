@@ -1,0 +1,36 @@
+\section{Camera Calibration}
+\label{camera-calibration}
+%%
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.5\linewidth]{charucoboard.png}
+  \caption{ChArUco board for camera calibration.}
+  \label{F-charuco}
+\end{figure}
+
+The Raspberry Pi camera must be calibrated, so that the MAD76 software can undistort the camera image frames \cite{ros-camera-calibration}.
+%
+The calibration is performed applying an ChArUco board, which is an augmentation of a chess board by AruCo markers for higher precision.
+%
+Follow the following steps for calibrating your camera:
+%
+\begin{itemize}
+    \item Print the marker board in Fig.~\ref{F-charuco} on a snow-white DIN-A4 paper. Use high-quality printer settings.
+    \item Scale the printing such that the black area of the AruCo markers has a height and width of 21mm each.
+    \item This PNG image can optionally be created by 
+    \begin{lstlisting}
+cd ~/src/mad2/mad_ws
+install/mbmadvisionaruco/lib/mbmadvisionaruco/create_board_charuco -d=0 -w=7 -h=5 -ml=500 -sl=800 charucoboard.png
+    \end{lstlisting}
+    \item Fix this paper on a cardboard.
+    \item Calibrate the camera by running the following command:
+\begin{lstlisting}
+ros2 run camera_calibration cameracalibrator --pattern=charuco --size 7x5 --square 0.036 --charuco_marker_size 0.022 --aruco_dict 4x4_50 image:=/mad/camera/image_raw camera:=/mad/camera camera/set_camera_info:=/mad/camera/set_camera_info
+\end{lstlisting}
+    \item After successful calibration the camera matrix and distortion coefficients are stored in the file
+    \begin{lstlisting}
+~/.ros/camera_info/imx296__base_axi_pcie_120000_rp1_i2c_88000_imx296_1a_800x600.yaml
+    \end{lstlisting}  
+    or similar.
+    \item This calibration data file will then be automatically loaded by the MAD76 computer vision for undistorting camera frames.
+\end{itemize}

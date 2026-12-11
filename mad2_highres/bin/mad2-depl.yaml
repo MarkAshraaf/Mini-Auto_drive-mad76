@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dep.mad2
+  labels:
+    app: mad2
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mad2
+  template:
+    metadata:
+      labels:
+        app: mad2
+    spec:
+      hostNetwork: true
+      containers:
+      - name: mad2-1
+        image: ftraenkle/mad2:local
+        env:
+          - name: LAUNCH_FILE
+            value: "locate.launch.py"
+        imagePullPolicy: Never
+#        securityContext:
+#          privileged: true
+#        lifecycle:
+#          postStart:
+#            exec:
+#              command: ["/bin/sh", "-c", "echo postStart: Time $(date)"]
+#          preStop:
+#            exec:
+#              command: ["/bin/sh", "-c", "Container is terminating now"]
+      - name: mad2-2
+        image: ftraenkle/mad2:local
+        env:
+          - name: LAUNCH_FILE
+            value: "controller.launch.py"
+        imagePullPolicy: Never
+        securityContext:
+          privileged: true
+      - name: mad2-3
+        image: ftraenkle/mad2:local
+        env:
+          - name: LAUNCH_FILE
+            value: "simulation.launch.py"
+        imagePullPolicy: Never
+        securityContext:
+          privileged: true
+
+#  restartPolicy: Always

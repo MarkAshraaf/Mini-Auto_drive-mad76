@@ -1,0 +1,12 @@
+# Local dependencies for reedsshepp experiments
+brax
+interpax
+jax
+jaxlib
+mujoco
+mujoco-mjx
+numpy
+tensorboardX
+mediapy
+matplotlib
+PyYAML

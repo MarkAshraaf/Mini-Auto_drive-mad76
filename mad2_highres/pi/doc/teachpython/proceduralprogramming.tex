@@ -1,0 +1,195 @@
+%%%%%%%%%%
+\section{Procedural Programming}
+\label{procedural-programming}
+
+\begin{itemize}
+  \item Python is imperative: programs are sequences of statements
+  \begin{itemize}
+    \item which are executed in order, step-by-step
+  \end{itemize}  
+  \item Python is procedural
+  \begin{itemize}
+    \item Sequences of statements can be grouped into functions $\leadsto$ \emph{reusability}
+    \item Functions can be called with parameters (arguments)
+    \item Functions can return values
+    \item Functions can be called from different places in the program
+  \end{itemize}
+  \item Python is object-oriented (see Section~\ref{object-oriented-programming})
+\end{itemize}
+
+\paragraph{Agenda}
+%%
+\begin{itemize}
+  \item Simple hello world program (see Section~\ref{hello-world})
+  \item Hello world program with functions (see Section~\ref{hello-world-with-functions})
+  \item Function for solving quadratic equations (see Section~\ref{function-for-solving-quadratic-equations})
+\end{itemize}
+
+%%%%%%%%%%
+\subsection{Hello World}
+\label{hello-world}
+%%
+\begin{enumerate}
+  \item Create a Python program \texttt{helloworld.py} in VS Code
+  \begin{enumerate}
+    \item by hitting \texttt{File - New File...}
+    \item selecting \texttt{Python File} in the dropdown menu
+  \end{enumerate}
+  \item Enter the following code in the text editor
+\begin{lstlisting}[language=Python]
+#!/usr/bin/env python3
+
+print("Hello, World!")
+\end{lstlisting}
+  \begin{itemize}
+    \item \verb|#!/usr/bin/env python3| is a \emph{shebang} line that tells Linux to use the Python interpreter
+    \item \texttt{print} is a built-in function in Python to generate output in the terminal
+    \item \texttt{"Hello, World!"} is a string of UTF-8 characters
+    \item \texttt{()} are parentheses used to call functions and to enclose function arguments
+  \end{itemize}
+  \item Save the program to a file \texttt{helloworld.py} by hitting \texttt{Ctrl+S}
+  \item Run the program by hitting \texttt{F5}
+  \item Select \texttt{Python Debugger} and then \texttt{Python File} from the dropdown menu
+  \item In the \texttt{Terminal} window, the output should be displayed as \texttt{Hello, World!}
+\end{enumerate}
+
+\paragraph{Run program from terminal}
+\begin{enumerate}
+  \item open a terminal window
+  \item navigate to the directory where the file is saved
+  \item run the Python interpreter and start the program
+\begin{lstlisting}
+python helloworld.py
+\end{lstlisting}
+  \item Or make the file \texttt{helloworld.py} executable and run it directly
+\begin{lstlisting}
+chmod +x helloworld.py
+./helloworld.py
+\end{lstlisting}
+\end{enumerate}
+
+\paragraph{Run program from Python prompt}
+\begin{enumerate}
+  \item open a terminal window
+  \item navigate to the directory where the file is saved
+  \item run the Python interpreter \texttt{python}
+\begin{lstlisting}
+python
+\end{lstlisting}
+    which gives you a Python prompt
+  \item load and run the program at the Python prompt 
+\begin{lstlisting}
+import helloworld
+\end{lstlisting}
+  \item Exit Python
+\begin{lstlisting}
+quit()
+\end{lstlisting}
+   or hit \texttt{Ctrl+D}
+\end{enumerate}
+
+\paragraph{Run program from Jupyter notebook}
+\begin{enumerate}
+  \item create and execute a new cell
+\begin{lstlisting}
+import helloworld
+\end{lstlisting}
+\end{enumerate}
+
+
+%%%%%%%%%%
+\subsection{Hello World with Functions}
+\label{hello-world-with-functions}
+%%
+\begin{enumerate}
+  \item Create a new Python program \texttt{helloworld\_function.py} in VS Code
+  \item Enter the following code in the text editor
+\begin{lstlisting}[language=Python]
+#!/usr/bin/env python3
+
+def hello_world():
+    print("Hello world")
+
+def hello(name):
+    print("Hi", name, "!")
+    print("How are you today?")
+
+if __name__ == "__main__":
+    hello_world()
+    hello("Asterix")
+    hello("Obelix")
+\end{lstlisting}
+\begin{itemize}
+  \item \texttt{def} is a keyword in Python to define a function
+  \item \texttt{def <functionname> (<argument1>, <argument2>, ...):} defines a function where
+  \begin{itemize}
+    \item \texttt{<functionname>} is the name of the function
+    \item \texttt{<argument1>, <argument2>, ...} is a list of arguments passed to the function 
+  \end{itemize}
+  \item The function body is indented by the \texttt{TAB} key
+  \item The function body contains the statements to be executed when the function is called
+  \item \texttt{hello\_world} is a function that prints a greeting message
+  \item \texttt{hello} is a function that takes a name as an argument and prints a personalized greeting
+  \item The \texttt{if \_\_name\_\_ == "\_\_main\_\_":} block ensures that the functions are only called when the script is run directly
+  \begin{itemize}
+    \item The functions are only called if the program is run by hitting \texttt{F5} in VS Code
+    \item or by running the program from the terminal with \texttt{python helloworld\_function.py}
+    \item but not when the program is imported with the \texttt{import} statement
+  \end{itemize}
+\end{itemize}
+\end{enumerate}
+
+\begin{exercises}
+\item Extend the function \texttt{hello} by adding the additional message \texttt{"And how is Idefix?"}
+  if the function argument \texttt{name} is equal to \texttt{"Obelix"}.
+  Required results are:
+  \begin{itemize}
+    \item Extended \texttt{helloworld\_function.py}
+  \end{itemize}
+\end{exercises}
+
+\subsection{Function for Solving Quadratic Equations}
+\label{function-for-solving-quadratic-equations}
+  \begin{enumerate}
+  \item Create a new Python program \texttt{quadratic.py} in VS Code
+  \item Enter the following code in the text editor
+\begin{lstlisting}[language=Python]
+#!/usr/bin/env python3
+
+import numpy as np
+
+def solve_quadeqn(a, b, c):
+    """
+    Solves the quadratic equation ax^2 + bx + c = 0 for real roots.
+
+    Parameters:
+        a (float): Coefficient of x^2
+        b (float): Coefficient of x
+        c (float): Constant term
+
+    Returns:
+        tuple: A tuple containing the two real roots (x1, x2)
+    """
+    d = b ** 2 - 4.0*a*c
+    x1 = (-b + np.sqrt(d)) / (2.0 * a)
+    x2 = (-b - np.sqrt(d)) / (2.0 * a)
+    return (x1, x2)
+
+if __name__ == "__main__":
+    a = 1.0
+    b = -3.0
+    c = 2.0
+    roots = solve_quadeqn(a, b, c)
+    print("The roots are:", roots)
+\end{lstlisting}
+  \item Run the code by hitting \texttt{F5}
+  \item Change \texttt{b} to \texttt{1.0} and rerun the code  
+\end{enumerate}
+
+\begin{exercises}
+\item Modify the code to check for a negative discriminant and return an empty tuple in that case.
+Required results are:
+  \begin{itemize}
+    \item Extended \texttt{quadratic.py}
+  \end{itemize}
+\end{exercises}

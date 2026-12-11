@@ -1,0 +1,16 @@
+<!-- ros2 run camera_ros camera_node -ros-args -p FrameDurationLimits:="[20000,20000]" -p role:="viewfinder" -p width:=800 -p height:=600 -p format:="XBGR8888"  -p ExposureTime:=2000 -p AnalogueGain:=1.0 -->
+
+<launch>
+    <node pkg="camera_ros" exec="camera_node" name="camera" namespace="/mad" output="screen">
+        <param name="FrameDurationLimits" value="[25000,25000]" />
+        <param name="role" value="viewfinder" />
+        <param name="width" value="800" />
+        <param name="height" value="600" />
+        <param name="format" value="XBGR8888" />
+        <param name="ExposureTime" value="2000" />
+        <param name="AnalogueGain" value="20.0" />
+    </node>
+    <node pkg="mbmadvisionaruco" exec="delaytestnode" name="delaytest" output="screen">
+        <remap from="/diagnostics" to="diagnostics"/>
+    </node>
+</launch>

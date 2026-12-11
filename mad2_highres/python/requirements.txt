@@ -1,0 +1,13 @@
+-e .
+casadi
+imageio[pyav]
+jax[cuda12]
+gymnasium
+matplotlib
+mujoco
+numpy
+PyYAML
+scipy
+stable-baselines3[extra]
+pytest
+tensorboard

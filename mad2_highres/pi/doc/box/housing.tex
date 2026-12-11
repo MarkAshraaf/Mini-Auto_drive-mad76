@@ -1,0 +1,76 @@
+\section{Build the Enclosure}
+\label{build-enclosure}
+
+\paragraph{Required Tools}
+  \begin{itemize}
+    \item Fine-tooth saw
+    \item Dremel rotary tool with cutting and grinding bits
+    \item Flat file
+    \item 3mm drill bit
+    \item Countersink bit (90°)
+    \item Hand drill or drill press
+    \item 1.5mm hex key
+    \item 5mm socket wrench
+    \item Steel ruler (150mm)
+    \item Pencil or fine-liner
+    \item Printed template: \href{run:a4_mad_box_deckel_masse.pdf}{Top cover layout PDF}
+%Link soll die PDF für die Vorlage öffnen  
+  \end{itemize}
+
+\subsection{Step 1: Modify Top Cover}
+\begin{enumerate}
+  \item Place the printed template on the top cover and align it precisely.
+  \item Mark all cutouts and hole positions using a fine-liner.
+  \item Cut the openings using:
+    \begin{itemize}
+      \item Saw for the lower-left rectangular cutout
+      \item Dremel for drilling the RC module mounting holes
+      \item File to clean and refine all edges
+    \end{itemize}
+  \item Drill two 3mm mounting holes per RC module using the Dremel or a hand drill.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.49\textwidth]{boxtop.jpg}
+  \includegraphics[width=0.49\textwidth]{boxtoptemplate.jpg}
+  \caption{Template and finished top cover}
+  \label{fig:topcover}
+\end{figure}
+
+\subsection{Step 2: Modify Bottom Half}
+\begin{enumerate}
+  \item Transfer cutout outlines from figure~\ref{fig:enclosure left side} and figure~\ref{fig:enclosure front side}.
+  \item Use the Dremel to cut openings, then refine with a flat file.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.63\textwidth]{enclosure-left.jpg}
+  \caption{Enclosure left side}
+  \label{fig:enclosure left side}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth]{enclosure-front.jpg}
+  \caption{Enclosure front side}
+  \label{fig:enclosure front side}
+\end{figure}
+
+\subsection{Step 3: Mount Electronics}
+\begin{enumerate}
+  \item Position the Raspberry Pi and MAD76 IO PCB inside the enclosure.
+  \item Mark mounting hole positions for both boards.
+  \item Drill 3 mm holes and countersink them from the outside.
+  \item Mount the cooler on the Raspberry Pi.
+  \item Fix both boards using standoffs and screws (5 mm thread length).
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[angle=-90, width=0.49\textwidth]{case_Pi_and_board.jpg}
+  \includegraphics[angle=180, width=0.455\textwidth]{boxbottom.jpg}
+  \caption{Mounted PI \& IO board and Enclosure backside}
+  \label{fig:Mounted PI & IO board and Enclosure backside}
+\end{figure}

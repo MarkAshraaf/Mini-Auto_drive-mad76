@@ -1,0 +1,31 @@
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[paperwidth=297mm,paperheight=167mm,margin=2cm]{geometry}
+\usepackage{titlesec}
+
+\usepackage{etoolbox}  
+\preto\subsection{\clearpage}
+\usepackage{multicol}
+%\renewenvironment{multicols}[1]{\ignorespaces}{\par}
+
+\usepackage{titlesec}
+%\titleformat{\subsection}[runin]{\normalfont\bfseries}{\thesubsection}{1em}{}
+
+\setlength{\headheight}{17pt}
+
+\newcommand{\newslide}{\newpage}
+
+% \makeatletter
+% \renewcommand{\section}[1]{%
+%     \@ifstar
+%         { % call the starred version
+%         }
+%         { \refstepcounter{section}% increment section counter
+%           \addcontentsline{toc}{section}{\protect\numberline{\thesection}#1}% add to TOC with number
+%           \markboth{\bf {\thesection} \MakeUppercase{#1}}{\bf {\thesection} \MakeUppercase{#1}}% set header
+%           \titlespacing*{\section}{0pt}{0pt}{0pt}
+%         }
+% }
+% \makeatother
+
+\include{../lib/lib.tex}
+

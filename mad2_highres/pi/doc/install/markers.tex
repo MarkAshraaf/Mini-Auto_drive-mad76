@@ -1,0 +1,96 @@
+\section{AruCo Markers}
+\label{aruco-markers}
+%%
+MAD76 applies AuUco markers in computer vision for detecting and tracking cars.
+%
+This section explains 
+%
+\begin{itemize}
+  \item how to generate and print the markers (see Section~\ref{marker-generation}),
+  \item how to place the coordinate frame markers (see Section~\ref{frame-markers}),
+  \item how to place the car markers (see Section~\ref{car-markers}),
+\end{itemize}
+
+%%
+\subsection{Marker Generation}
+\label{marker-generation}
+%%
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\linewidth]{markers.png}
+  \caption{AruCo markers for cars and coordinate frame.}
+  \label{F-markers}
+\end{figure}
+%%
+\begin{itemize}
+\item The cars are tracked by ArUco markers \cite{opencv-aruco}.
+\item Computer vision computes the Cartesian coordinates and the yaw angles of the cars.
+\item The markers are generated with the OpenCV ArUco library.
+\item A custom ArUco dictionary of 8 markers with a size of 3x3 bits is used to increase the reliability of computer vision.
+\item The PNG image of the 8 markers can be optionally created by 
+\begin{lstlisting}
+cd ~/src/mad2/mad_ws
+install/mbmadvisionaruco/lib/mbmadvisionaruco/create_board --bb=1 -d=17 -w=4 -h=2 -l=200 -s=100 markers.png
+\end{lstlisting}
+\item The markers IDs are from 0 to 7, 0 to 3 in the first row from left to right, and 4 to 7 in the second row.
+\item Print the markers in Fig.~\ref{F-markers} on a snow-white, 80\,grams paper.
+\begin{itemize}
+    \item Make sure to configure high quality printing.
+    \item Scale the printing such that the black area of the markers have a height and width of 21mm each.
+\end{itemize}
+\item Cut the markers as squares including approx. 5mm boundaries.
+\item Note the marker IDs before cutting with a thin pencil on the boundaries, because you will need these IDs later on.
+\end{itemize}
+
+%%
+\subsection{Frame Markers}
+\label{frame-markers}
+%%
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\linewidth]{track.png}
+  \caption{Track with 4 coordinate frame markers.}
+  \label{F-framemarkers}
+\end{figure}
+%%
+\begin{itemize}
+\item 4 frame markers define the coordinate frame of the track.
+\item All coordinates of cars and track are measured in meters.
+\item The frame origin $(s_{01},s_{02})=(0\unit{m},0\unit{m})$ is at the center point of marker ID4.
+\item Place frame markers with IDs 4, 5, 6, 7 at corners of board as depicted in figure.
+\begin{itemize}
+    \item It is recommended to place the markers with high accuracy in the 1mm range.
+      Otherwise, the control functions of the MAD76 driving stack will loose precision.
+    \item Although modified distances may be later configured in the ROS2 package \texttt{mbmadvisionaruco}.
+    \item The distances are measured at the marker center points.
+    \item The markers must form a rectangle.
+    \item The sequence of the marker IDs is essential.
+\end{itemize}
+\end{itemize}
+%%
+%%
+\subsection{Car Markers}
+\label{car-markers}
+%%
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{carmarker.jpg}
+    \caption{Red car with marker ID 0.}
+    \label{F-carmarker}
+  \end{figure}
+%%
+\begin{itemize}
+    \item Each car has its individual marker.
+    \item The following configuration is recommended:
+    \begin{tabular}{l|l}
+        Marker ID & Car \\
+        \hline
+        0 & orang / red orange \\
+        1 & green yellow / white \\
+        2 & blue / white \\
+        3 & white
+    \end{tabular}
+    \item If you have fewer than four cars, please start with ID 0 in any case.
+    \item Each marker's center point must be placed exactly at the car's rear axle center point.
+    \item The horizontal orientation of the marker must match to the forward direction of the car.
+\end{itemize}

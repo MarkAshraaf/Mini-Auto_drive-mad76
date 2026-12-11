@@ -1,0 +1,26 @@
+%%
+\section{Installation Overview}
+\label{installation-overview}
+%%
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{sysarch}  
+  \caption{MAD76 System Architecture}
+  \label{F-sysarch}
+\end{figure}
+%%
+The installation steps are:
+%
+\begin{itemize}
+  \item Build the MAD76 Box including the MAD76 IO PCB (see Section~\ref{mad76-box})
+  \item Connect the Turboracing Radio Controllers (RCs) to the MAD76 IO PCB (see Section~\ref{rc-cabling})
+  \item Install Raspberry Pi OS, drivers, and ROS2 (see Section~\ref{raspberry-pi-installation})
+  \item Optionally install ROS2 on optional Linux-PC 
+    for distributed computing and software-in-the-loop (SiL) simulation
+    (see Section~\ref{linux-pc-installation})
+  \item Calibrate the Raspberry Pi camera (see Section~\ref{camera-calibration})
+  \item Install AruCo markers for computer vision (see Section~\ref{aruco-markers})
+  \item Install MAD76 Driving Stack (see Section~\ref{mad76-driving-stack})
+  \item Optionally install MATLAB/Simulink for model-based software engineering (see Section~\ref{matlab-simulink-installation})
+\end{itemize}
+

@@ -1,0 +1,10 @@
+[package]
+name = "carctrlnode_tokio"
+version = "0.1.0"
+authors = ["Frank Traenkle <frank.traenkle@hs-heilbronn.de>"]
+edition = "2018"
+
+[dependencies]
+r2r = "0.5.2"
+futures = "0.3.15"
+tokio = { version = "1", features = ["full"] }

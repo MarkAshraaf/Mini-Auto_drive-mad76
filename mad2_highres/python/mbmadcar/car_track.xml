@@ -1,0 +1,21 @@
+<mujoco model="mad_car">
+  <compiler autolimits="true"/>
+  <option timestep="0.025" integrator="Euler"/>
+
+  <visual>
+    <global offwidth="1920" offheight="1080"/>
+  </visual>
+
+  <worldbody>
+    <light diffuse=".15 .15 .15" specular=".05 .05 .05" pos="0 0 2" dir="0 0 -1"/>
+    <camera name="top" pos="0.5 0.2 1.5" xyaxes="1 0 0 0 1 0"/>
+    <geom name="floor" type="plane" size="2 2 .01" rgba="0.8 0.8 0.8 1"/>
+
+    <body name="chassis" pos="0 0 0.02">
+      <joint name="root" type="free"/>
+      <camera name="follow" pos="-0.05 0 0.05" xyaxes="0 -1 0  0 0 1" fovy="70"/>
+      <geom name="car_body" type="box" size="0.0245 0.011 0.010" rgba="0 0.5 0.8 1"/>
+      <geom name="front_marker" type="box" size="0.006 0.006 0.011" pos="0.0185 0 0" rgba="1 0 0 1"/>
+    </body>
+  </worldbody>
+</mujoco>

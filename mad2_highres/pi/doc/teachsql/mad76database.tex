@@ -1,0 +1,232 @@
+%%
+\section{MAD76 Database}
+\label{mad76-database}
+%%
+\begin{itemize}
+  \item MAD76 database is for race management
+  \item and stores
+  \begin{itemize}
+    \item race events
+    \item drivers
+    \item cars
+    \item race results: lap times
+  \end{itemize}
+  \item MAD76 database is implemented in SQLite
+  \item and stored in a single file \texttt{\textasciitilde{}labor/src/mad76/mad\_ws/install/mbmadmgmt/share/mbmadmgmt/data/mad.db}
+  \newslide
+  \item SQLite has
+  \begin{itemize}
+    \item the command line interface (CLI) \texttt{sqlite3} for SQL commands
+\begin{lstlisting}[language=bash]
+sqlite3 ~labor/src/mad76/mad_ws/install/mbmadmgmt/share/mbmadmgmt/data/mad.db
+\end{lstlisting}
+    \begin{itemize}
+      \item \texttt{sqlite3} further has special commands, e.g., \texttt{.help} or \texttt{.tables}
+\begin{lstlisting}[language=sql]
+.help
+.tables
+\end{lstlisting}
+      \item \texttt{sqlite3} can be exited by hitting \texttt{Ctrl-D} or typing \texttt{.exit}      
+    \end{itemize}
+    \item the GUI \texttt{sqlitebrowser} for browsing and editing the database
+\begin{lstlisting}[language=bash]
+sqlitebrowser ~labor/src/mad76/mad_ws/install/mbmadmgmt/share/mbmadmgmt/data/mad.db
+\end{lstlisting}
+    \item application-programming interfaces (APIs) for many programming languages. We use
+    \begin{itemize}
+      \item Python package \texttt{sqlite3} (see Section~\ref{sql-in-python})
+      \item Python package \texttt{peewee}: an object-relational mapper (ORM), which maps tables
+       to Python classes (not covered here)
+    \end{itemize}
+  \end{itemize}  
+\end{itemize}
+
+\subsection{MAD76 Tables (Relations)}
+%%
+\begin{itemize}
+  \item List the tables in \texttt{mad.db} with command \texttt{.tables}
+\begin{lstlisting}[language=sql]
+sqlite3 ~labor/src/mad76/mad_ws/install/mbmadmgmt/share/mbmadmgmt/data/mad.db
+.tables
+\end{lstlisting}
+  \begin{itemize}
+    \item Table \texttt{race} stores a list of race events
+    \item Table \texttt{driver} stores a list of drivers
+    \item Table \texttt{car} stores a list of cars
+  \end{itemize}
+  \item Switch on headers to see the tables' column names in next commands
+\begin{lstlisting}[language=sql]
+.headers on
+\end{lstlisting}
+\end{itemize}
+
+%%
+\newslide
+\paragraph{Table \texttt{race}}
+%%
+\begin{flushleft}
+  \begin{tabularx}{0.9\linewidth}{|r|X|X|}
+    \hline
+    \multicolumn{3}{|l|}{\texttt{race}} \\
+    \hline
+    \texttt{id} & \texttt{name} & \texttt{timestamp} \\
+    \hline
+    1 & MAD76 & 2025-09-28 09:11:55.926030 \\
+    ... & ... & ... \\
+    \hline
+    \texttt{INTEGER} & \texttt{VARCHAR(64)} & \texttt{DATETIME} \\
+    primary key & & \\
+    \hline
+  \end{tabularx}
+\end{flushleft}
+
+\begin{itemize}
+  \item Display all rows (race events) of table \texttt{race}
+\begin{lstlisting}[language=sql]
+select * from race;
+\end{lstlisting}
+  \item Display table information including column names and datatypes
+\begin{lstlisting}[language=sql]
+PRAGMA table_info(race);
+\end{lstlisting}
+  \begin{itemize}
+    \item \texttt{INTEGER}: integer number
+    \item \texttt{VARCHAR(n)}: string of maximum length \texttt{n}
+    \item \texttt{DATETIME}: date and time
+  \end{itemize}
+\item The \emph{primary key} is column \texttt{id} which must be unique for each row
+\item \emph{Primary keys} are used as \emph{foreign keys} in other tables for relationships
+\item You may create a new race event by SQL command \texttt{insert}
+\begin{lstlisting}
+insert into race (name, timestamp) values ('school visit', '2025-09-29 04:00:00');
+\end{lstlisting}
+  \begin{itemize}
+    \item Attibute \texttt{id} is automatically generated as the next integer number \texttt{2},
+     because it is defined as \texttt{INTEGER PRIMARY KEY}
+  \end{itemize}
+  \item Re-display all rows
+\begin{lstlisting}[language=sql]
+select * from race;
+\end{lstlisting}
+\end{itemize}
+
+\newslide
+\paragraph{Table \texttt{driver}}
+%%
+\begin{flushleft}
+  \begin{tabularx}{0.9\linewidth}{|r|X|X|}
+    \hline
+    \multicolumn{3}{|l|}{\texttt{driver}} \\
+    \hline
+    \texttt{id} & \texttt{name} & \texttt{robot} \\
+    \hline
+    1 & Zeus & 0 \\
+    2 & Apollo & 0 \\
+    3 & Athena & 0 \\
+    4 & Hera & 0 \\
+    ... & ... & ... \\
+    \hline
+    \texttt{INTEGER} & \texttt{VARCHAR(64)} & \texttt{INTEGER} \\
+    primary key & & 0 for human drivers, 1 for robot drivers \\
+    \hline
+  \end{tabularx}
+\end{flushleft}
+%%
+\begin{itemize}
+  \item Display all rows of table \texttt{driver}
+\begin{lstlisting}[language=sql]
+select * from driver;
+\end{lstlisting}
+\end{itemize}
+
+\newslide
+\paragraph{Table \texttt{car}}
+%%
+\begin{flushleft}
+  \begin{tabularx}{\linewidth}{|r|X|X|r|r|r|}
+    \hline
+    \multicolumn{6}{|l|}{\texttt{car}} \\
+    \hline
+    \texttt{id} & \texttt{minlaptime} & \texttt{maxavgspeed} & \texttt{carid} & \texttt{race\_id} & \texttt{driver\_id} \\
+    \hline
+    1 & 3.99969887733459 & 0.391122311353683 & 0 & 1 & 1 \\
+    2 & 3.7996678352356 & 0.411522477865219 & 0 & 1 & 2 \\
+    3 & 3.3248438835144 & 0.470151901245117 & 0 & 1 & 3 \\
+    4 & 3.57491326332092 & 0.437629461288452 & 0 & 1 & 4 \\ 
+    ... & ... & ... & ... & ... & ... \\
+    \hline
+    \texttt{INTEGER} & \texttt{REAL} & \texttt{REAL} & \texttt{INTEGER} & \texttt{INTEGER} & \texttt{INTEGER}\\
+    primary key & minimum lap time & maximum speed & real car id & foreign key to & foreign key to \\
+    & of individual car in race & of individual car inrace & 0 = orange/red car & table \texttt{race} & table \texttt{driver} \\
+    \hline
+  \end{tabularx}
+\end{flushleft}
+%%
+\begin{itemize}
+  \item Display all columns and rows of table \texttt{car}
+\begin{lstlisting}[language=sql]
+select * from car;
+\end{lstlisting}
+\item Display columns \texttt{id} and {minlaptime}, only
+\begin{lstlisting}[language=sql]
+select id, minlaptime from car;
+\end{lstlisting}
+\item Compute all-time best lap time of all cars in all races
+\begin{lstlisting}[language=sql]
+select min(minlaptime) from car;
+\end{lstlisting}
+\item Compute average lap speed of all cars in all races
+\begin{lstlisting}[language=sql]
+select avg(maxavgspeed) from car;
+\end{lstlisting}
+\end{itemize}
+
+\subsection{Joining Tables}
+%%
+\begin{itemize}
+  \item Tables can be joined by \emph{inner join}, \emph{left join}, \emph{right join}, and \emph{full outer join}
+  \item Joins are based on relationships through primary and foreign keys
+  \item Here: \emph{inner join} of tables \texttt{car} and \texttt{driver} by matching \texttt{car.driver\_id = driver.id}
+\begin{lstlisting}[language=sql]
+select car.id, car.minlaptime, driver.name from car inner join driver on car.driver_id = driver.id;
+\end{lstlisting}
+  \item Sort by minimum lap time
+\begin{lstlisting}[language=sql]
+select car.id, car.minlaptime, driver.name from car inner join driver on car.driver_id = driver.id order by car.minlaptime;
+\end{lstlisting}
+  \item Alternative short form
+\begin{lstlisting}[language=sql]
+select car.id, car.minlaptime, driver.name from car, driver where car.driver_id = driver.id order by car.minlaptime;
+\end{lstlisting}
+  \item This is how the ranking table is computed on MAD76 webpage \url{http://localhost:8082}
+\end{itemize}
+
+\subsection{So why do we split data into multiple tables?}
+%%
+\begin{itemize}
+  \item To reduce data redundancy and improve data integrity
+  \item To organize data in a logical way
+  \item To make it easier to manage and query data
+  \item To allow for more flexible and efficient data access (less memory and CPU usage)
+  \item Bad design would be to store all data in a single table
+\begin{flushleft}
+  \begin{tabularx}{\linewidth}{|r|X|X|r|r|r|}
+    \hline
+    \multicolumn{6}{|l|}{\texttt{race\_driver\_car}} \\
+    \hline
+    \texttt{id} & \texttt{race} & \texttt{driver} & \texttt{carid} & \texttt{minlaptime} & \texttt{maxavgspeed} \\
+    \hline
+    1 & Sunday & Athena & 0 & 0.3 & 0.5 \\
+    2 & Sunday & Zeus & 0 & 0.35 & 0.4 \\
+    3 & Sunday & Apollo & 0 & 0.4 & 0.45 \\
+    4 & Monday & Athena & 0 & 0.5 & 0.6 \\
+    5 & Monday & Zeus & 0 & 0.55 & 0.65 \\
+    \hline
+  \end{tabularx}
+\end{flushleft}
+\begin{itemize}
+  \item Redundant (duplicate) data: Driver and race names are repeated
+  \item No data integrity: If a driver's name or race name changes, it must be updated in multiple rows  
+\end{itemize}
+\item Avoid redundancy by \emph{normalization} (\emph{normal forms} 1 to 5) \cite{schicker-datenbanken}
+\end{itemize}

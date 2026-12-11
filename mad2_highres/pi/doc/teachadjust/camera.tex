@@ -1,0 +1,87 @@
+\section{Camera}
+\label{camera}
+%%
+This section explains 
+%
+\begin{itemize}
+  \item how to mount the camera (see Section~\ref{mounting-camera}),
+  \item how adjust focus and aperture (see Section~\ref{focus-and-aperture}),  
+\end{itemize}
+
+%%
+\subsection{Mounting Camera}
+\label{mounting-camera}
+%%
+\begin{multicols}{2}
+\begin{itemize}
+  \item The camera must be mounted above the MAD76 track for bird's eye view.
+  \item The camera lens should be at a height of approx. 106cm above the track.
+  \item The ideal position is above the center of the track.
+  \item If the camera is mounted on a tripod next to the track, a tilt in one direction is necessary,
+    which should be as small as possible.
+  \item In all other directions, the camera should be aligned in parallel to the track and not be tilted.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\linewidth]{madbuildclose.jpg}
+  \caption{Mounting camera above the MAD76 track.}
+  \label{F-camera-mounting}
+\end{figure}
+\end{multicols}
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.5\linewidth]{image.png}
+  \caption{Camera image.}
+  \label{F-framemarkers}
+\end{figure}
+
+\begin{itemize}
+  \item Place the track as close as possible to the tripod, such that
+  \begin{itemize}
+    \item the camera can capture the entire track without any obstruction,
+    \item the whole track area is as close as possible to the camera for higher pixel resolution,
+    \item and is in the focal plane of the camera
+  \end{itemize}
+  \newpage
+  \item For adjusting the position and tilt of the camera, run the following ROS command
+\begin{lstlisting}[language=bash]
+ros2 launch mbmad madpiman.launch
+\end{lstlisting}
+    This opens a window with the camera image as depicted in Figure~\ref{F-framemarkers}
+  \item All 4 frame markers and track borders shall be visible.
+  \item The lower and upper track borders shall be in parallel to the image borders.
+  \item The lower track border shall be as close as possible to the lower image border if the camera is titled.
+\end{itemize}
+
+\subsection{Focus and Aperture}
+\label{focus-and-aperture}
+%%
+\begin{itemize}
+  \item In MAD76, the camera acquires images with a frame rate of 40 frames per second (fps) (or a sampling time of $25\unit{ms}$)
+  \item The MAD76 SW sets the exposure time to a fixed value of $2\unit{ms} = 1/500\unit{s}$ to avoid motion blur.
+  \item The focus of the lens must be adjusted to ensure that the entire track area is in sharp focus.
+  \begin{enumerate}
+    \item Fasten the screw for aperture adjustment (\texttt{OPEN$<>$CLOSE}).
+    \item Loosen the screw for focus adjustment (\texttt{NEAR$<>$FAR}).
+    \item Adjust the focus by turning the focus ring until the entiretrack area is in sharp focus.
+    \begin{itemize}
+      \item You may zoom in by hitting the menu button \texttt{+} of the camera image window.
+    \end{itemize}
+    \item Fasten both screws.
+  \end{enumerate}
+  \newslide
+  \item The aperture must be adjusted to the small value (large f-stop number) to achieve a large depth of field.
+  \begin{enumerate}
+    \item Fasten the screw for focus adjustment.
+    \item Loosen the screw for aperture adjustment.
+    \item Adjust the aperture by turning the aperture ring, such that all 4 frame markers are reliably detected.
+    \begin{itemize}
+      \item The detection is successful if all 4 frame markers are highlighted in the camera image by green bounding boxes.
+      \item A darker image is better than a brighter image for reliable detection and greater depth of field.
+    \end{itemize}
+    \item Fasten both screws.
+  \end{enumerate}
+\end{itemize}

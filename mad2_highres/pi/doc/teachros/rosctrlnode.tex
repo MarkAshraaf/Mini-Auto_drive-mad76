@@ -1,0 +1,416 @@
+%%
+\section{Joystick Control of MAD76}
+\label{joystick-control-of-mad76}
+%%
+\paragraph{Agenda}
+
+\begin{itemize}
+  \item Functional chain of Control Theory (see Section~\ref{functional-chain-of-control-theory})
+  \item ROS2 node for joystick control (see Section~\ref{ros2-node-for-joystick-control})
+  \item Exercise: ROS2 node for safe car control (see Section~\ref{ros2-node-for-safe-car-control})
+\end{itemize}
+
+\subsection{Functional Chain of Control Theory}
+\label{functional-chain-of-control-theory}
+%%
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{functionalchain.png}  
+\end{figure}
+%%
+\begin{multicols}{2}
+\begin{itemize}
+  \item Input
+  \begin{itemize}
+    \item ROS2 node \texttt{joy\_node} reads in sensor signals (joystick inputs) 
+  \end{itemize}
+  \item Logic
+  \begin{itemize}
+    \item ROS2 node \texttt{ctrlnode} runs algorithms or AI agents
+    \item Algorithms or AI agents compute control signals
+    \item such that robot / car moves in a pre-defined or optimal way
+  \end{itemize}
+  \newcolumn
+  \item Output
+  \begin{itemize}
+    \item ROS2 node \texttt{rcnode} outputs control signals to manipulate robot / car
+    \item by electromechanical actuators (MAD76 IO, motor, steering)
+  \end{itemize}
+\end{itemize}
+\end{multicols}
+
+
+\subsection{ROS2 Node for Joystick Control}
+\label{ros2-node-for-joystick-control}
+%%
+\begin{itemize}
+  \item New ROS2 node \texttt{ctrlnode}
+  \begin{itemize}
+    \item subscribes to joystick inputs on topic \texttt{/joy} and message type \texttt{sensor\_msgs.msg.Joy}
+    \begin{flushleft}
+      \begin{tabularx}{\linewidth}{l|l|X}
+          Field & Data Type & Description \\ \hline
+          \texttt{axes[1]} & \texttt{float32} & joystick signal for motor $u_J \in [-1,1]$ \\
+          \texttt{axes[2]} & \texttt{float32} & joystick signal for steering $\delta_J \in [-1,1]$ \\
+      \end{tabularx}
+    \end{flushleft}
+    \item computes control signals for motor and steering based on joystick inputs
+    \begin{flushleft}
+      \begin{tabularx}{\linewidth}{l|X}
+          Signal & Description \\ \hline
+          $u_n$ & normalized motor signal $u_n = 0.2 \cdot u_J$  \\
+          $\delta_n$ & normalized steering signal $\delta_n = 0.93 \cdot \delta_J$  \\
+      \end{tabularx}
+    \end{flushleft}
+    \item publishes control signals on topic \texttt{/mad/car0/carinputs} and message type \texttt{mbmadmsgs.msg.CarInputs}
+    \begin{flushleft}
+      \begin{tabularx}{\linewidth}{l|l|X}
+          Field & Data Type & Description \\ \hline
+          \texttt{carid} & \texttt{uint8} & $0$ \\
+          \texttt{pedals} & \texttt{float32} & $u_n$ \\
+          \texttt{steering} & \texttt{float32} & $\delta_n$ \\
+      \end{tabularx}
+    \end{flushleft}
+  \end{itemize}
+\end{itemize}
+
+\newslide
+\paragraph{Coding ROS2 Node \texttt{ctrlnode}}
+%%
+\begin{itemize}
+  \item Create \texttt{ctrlnode.py} in directory \texttt{{\MADPIWS}/src/mbmadpi/mbmadpi}
+    with VS Code
+  \item Enter the following code or copy an already existing version with the following command
+\begin{lstlisting}[language=bash]
+cd ~/src/madpi_ws
+cp ~labor/src/mad76/madpi_ws/src/mbmadpi/mbmadpi/ctrlnode.py src/mbmadpi/mbmadpi
+\end{lstlisting}
+\begin{lstlisting}
+#!/usr/bin/env python3
+
+"""
+ctrlnode.py
+-----------
+
+ROS2 Node for joystick control of MAD76 cars
+
+Copyright (C) 2025, Frank Traenkle, Hochschule Heilbronn
+"""
+
+import sys
+import rclpy
+import rclpy.node
+import mbmadmsgs.msg
+import sensor_msgs.msg
+try:
+    import mbmadpi.carparameters as p
+except ImportError:
+    import carparameters as p
+
+
+class CtrlNode(rclpy.node.Node):
+    """
+    CtrlNode is a ROS2 Node for joystick control of MAD76 cars.
+    """
+    
+    def __init__(self):
+        """
+        CtrlNode constructor."""
+        super().__init__('ctrlnode', namespace='/mad')
+
+    def init(self):
+        """ Initialize the CtrlNode.
+        
+        Returns:
+            bool: True if initialization was successful, False otherwise.
+        """
+        self.carid = 0
+        
+        qosBestEffort = rclpy.qos.QoSProfile(
+          reliability = rclpy.qos.QoSReliabilityPolicy.BEST_EFFORT,
+          durability = rclpy.qos.QoSDurabilityPolicy.VOLATILE,
+          history = rclpy.qos.QoSHistoryPolicy.KEEP_LAST,
+          depth=1)
+        qosReliable = rclpy.qos.QoSProfile(
+          reliability = rclpy.qos.QoSReliabilityPolicy.RELIABLE,
+          durability = rclpy.qos.QoSDurabilityPolicy.VOLATILE,
+          history = rclpy.qos.QoSHistoryPolicy.KEEP_LAST,
+          depth=1)
+        self.pub_carinputs = self.create_publisher(
+            mbmadmsgs.msg.CarInputs,
+            f'/mad/car{self.carid}/carinputs',
+            qosBestEffort
+        )
+        self.sub_joy = self.create_subscription(
+            sensor_msgs.msg.Joy,
+            f'/joy',
+            self.joy_callback,
+            qosReliable
+        )
+
+        return True
+        
+        
+    def spin(self):
+        """ Spin the RcNode to process incoming messages."""
+        rclpy.spin(self.node)
+
+    def destroy(self):
+        """ Clean up resources and shutdown the RcNode."""
+        self.destroy_node()
+        
+    def joy_callback(self, msg):
+        """ Callback function for joystick messages.
+
+        Args:
+            msg (sensor_msgs.msg.Joy): Joystick message containing control and button inputs.
+        """
+        pedals = msg.axes[p.JOY_PEDALSAXIS] * p.P_UN_MAX # normalized pedals signal
+        steering = msg.axes[p.JOY_STEERINGAXIS] * p.P_DELTAN_MAX # normalized steering signal
+        carinputs_msg = mbmadmsgs.msg.CarInputs()
+        carinputs_msg.carid = self.carid
+        carinputs_msg.pedals = pedals
+        carinputs_msg.steering = steering
+        self.pub_carinputs.publish(carinputs_msg)
+                
+def main():
+    """ Main function to initialize and run the RcNode."""
+    ret = 0
+    rclpy.init(args=sys.argv)
+    node = CtrlNode()
+    if not node.init():
+        node.get_logger().info("Initialization failed, shutting down.")
+        ret = 1
+    else:
+        try:
+            rclpy.spin(node)
+        except KeyboardInterrupt:
+            node.get_logger().info("Ctrl-C received, shutting down.")
+        finally:
+            node.destroy_node()
+            rclpy.shutdown()
+    sys.exit(ret)
+
+if __name__ == '__main__':
+    main()  
+\end{lstlisting}
+  \item Register the new ROS2 node \texttt{ctrlnode} in ROS2 package \texttt{mbmadpi} by editing
+  \texttt{{\MADPIWS}/src/mbmadpi/setup.py} or copy an already existing version with the following command
+\begin{lstlisting}[language=bash]
+cd ~/src/madpi_ws
+cp ~labor/src/mad76/madpi_ws/src/mbmadpi/setup.py src/mbmadpi
+\end{lstlisting}
+\begin{lstlisting}
+from setuptools import find_packages, setup
+import os
+
+package_name = 'mbmadpi'
+
+# Collect all files in launch directory
+launch_files = []
+for root, dirs, files in os.walk(os.path.join(package_name, '..', 'launch')):
+    for file in files:
+        launch_files.append(os.path.join(root, file))
+
+setup(
+    name=package_name,
+    version='0.0.0',
+    packages=find_packages(exclude=['test']),
+    data_files=[
+        ('share/ament_index/resource_index/packages',
+            ['resource/' + package_name]),
+        ('share/' + package_name, ['package.xml']),
+        ('share/' + package_name + '/launch', launch_files),
+    ],
+    install_requires=['setuptools'],
+    zip_safe=True,
+    maintainer='traenkle',
+    maintainer_email='frank.traenkle@hs-heilbronn.de',
+    description='MAD76 Python-Only Package',
+    license='GPL-3.0-only',
+    tests_require=['pytest'],
+    entry_points={
+        'console_scripts': [
+            'rcnode = mbmadpi.rcnode:main',
+            'ctrlnode = mbmadpi.ctrlnode:main',
+        ],
+    },
+)
+\end{lstlisting}
+\item Rebuild ROS2 workspace {\MADPIWS}
+\begin{lstlisting}[language=bash]
+cd ~/src/madpi_ws
+colcon build --symlink-install
+\end{lstlisting}
+\end{itemize}
+
+\newslide
+\paragraph{Running the Functional Chain}
+%%
+\begin{itemize}
+  \item Run the functional chain for MAD76 joystick control, namely the ROS2 nodes
+  \begin{itemize}
+    \item \texttt{joy\_node} for reading joystick inputs
+    \item \texttt{ctrlnode} for computing control signals
+    \item \texttt{rcnode} for output of the control signals to MAD76 IO
+  \end{itemize}
+  \item Start the ROS2 nodes in separate terminals
+\begin{lstlisting}[language=bash]
+ros2 run joy joy_node
+\end{lstlisting}
+\begin{lstlisting}[language=bash]
+ros2 run mbmadpi ctrlnode
+\end{lstlisting}
+\begin{lstlisting}[language=bash]
+ros2 run mbmadpi rcnode
+\end{lstlisting}
+  \item You can now control the red car 0 using the joystick
+\end{itemize}
+
+\newslide
+\paragraph{ROS2 Launch Files}
+\begin{itemize}
+  \item For easier ROS2 startup, launch files can run all ROS2 nodes at once
+  \item Launch files can be coded in the following languages: YAML, XML, Python
+  \item We use Extended Markup Language (XML)
+  \item Create new subdirectory \texttt{launch} in directory \texttt{{\MADPIWS}/src/mbmadpi}
+  \item Create an XML launch file \texttt{madjoy.launch} in directory \texttt{{\MADPIWS}/src/mbmadpi/launch}
+\begin{lstlisting}[language=xml]
+<launch>
+    <node pkg="joy" exec="joy_node" name="joy_node" output="screen"/>
+    <node pkg="mbmadpi" exec="rcnode" name="rcnode" namespace="/mad/car0" output="screen"/>
+    <node pkg="mbmadpi" exec="ctrlnode" name="ctrlnode" namespace="/mad/car0" output="screen"/>
+</launch>
+\end{lstlisting}
+\item Rebuild ROS2 workspace {\MADPIWS}
+\begin{lstlisting}[language=bash]
+cd ~/src/madpi_ws
+colcon build --symlink-install
+\end{lstlisting}
+\item Now you can start all 3 ROS2 nodes at once by running the launch file
+\begin{lstlisting}[language=bash]
+ros2 launch mbmadpi madjoy.launch
+\end{lstlisting}
+\end{itemize}
+
+\begin{flushleft}
+  \includegraphics[width=0.1\linewidth]{xboxsteering.png}  
+\end{flushleft}
+\begin{exercises}
+\item Change the processing of the joystick input signals for steering by modifying the method \texttt{joy\_callback} in \texttt{ctrlnode.py} such that
+  \begin{itemize}
+    \item the steering signal is no longer the right, horizontal joystick axis \texttt{axes[2]}
+    \item but the left and right triggers of the Xbox controller.
+  \end{itemize}
+  Required results are:
+  \begin{itemize}
+    \item Modified method \texttt{joy\_callback} in \texttt{ctrlnode.py}
+    \item Thrust and braking is still on left vertical joystick axis.
+    \item But steering is now on left and right triggers.
+  \end{itemize}
+\end{exercises}
+
+
+\subsection{ROS2 Node for Safe Car Control}
+\label{ros2-node-for-safe-car-control}
+%%
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{functionalchain-safectrl.png}  
+\end{figure}
+%%
+\begin{itemize}
+  \item ROS2 node \texttt{ctrlnode} shall be extended by safety halt
+  \item Car should stop if car is not on track or computer vision fails
+  \item \texttt{ctrlnode} shall subscribe to topic \texttt{/mad/locate/caroutputsext} from node \texttt{locatenode}
+  \newslide
+  \item Messages on \texttt{/mad/locate/caroutputsext} have the message type \texttt{mbmadmsgs.msg.CarOutputsExtList}
+  \begin{flushleft}
+    \begin{tabularx}{\linewidth}{l|l|X}
+        Field & Data Type & Description \\ \hline
+        \texttt{list} & \texttt{mbmadmsgs.msg.CarOutputsExt[]} & list of cars, one entry per car \\
+        ... & & \\
+    \end{tabularx}
+  \end{flushleft}
+  \item Message type \texttt{mbmadmsgs.msg.CarOutputsExt} for each car
+  \begin{flushleft}
+    \begin{tabularx}{\linewidth}{l|l|X|l}
+        Field & Data Type & Description & Unit \\ \hline
+        \texttt{s} & \texttt{float32[2]} & array of the 2 Cartesian coordinates $s_1(t), s_2(t)$ of the car's rear axle center position
+          & $\unit{m}$ \\
+        \texttt{v} & \texttt{float32} & speed $v(t)$ & $\unit{m/s}$\\
+        \texttt{psi} & \texttt{float32} & yaw angle (orientation) $\psi(t) \in [-\pi, \pi]$ & $\unit{rad}$\\
+        \texttt{prob} & \texttt{float32} & probability (reliability) $p(t) \in [0\%,100\%] = [0,1]$ of valid measurement:
+          \begin{itemize}
+            \item If $p = 1$ then computer vision has detected car with full reliability.
+            \item If $p = 0$ then computer vision has not detected car (car is not on track or computer vision has failed).
+            \item If $p < 1$ then computer vision has errors and is unreliable.
+          \end{itemize}          
+          & $[0,1]$\\
+        ... & & & 
+    \end{tabularx}
+  \end{flushleft}
+\end{itemize}
+
+\newslide
+\begin{exercises}
+\item Extend the launch file \texttt{madjoy.launch} to run the computer vision in addition to the nodes \texttt{joy\_node}, \texttt{ctrlnode}, and \texttt{rcnode}
+\begin{lstlisting}[language=xml]
+<launch>
+    <include file="$(find-pkg-share mbmad)/launch/madpicam.launch" />
+    <include file="$(find-pkg-share mbmad)/launch/madpitrack.launch" />
+    <node pkg="joy" exec="joy_node" name="joy_node" output="screen"/>
+    <node pkg="mbmadpi" exec="rcnode" name="rcnode" namespace="/mad/car0" output="screen"/>
+    <node pkg="mbmadpi" exec="ctrlnode" name="ctrlnode" namespace="/mad/car0" output="screen"/>
+</launch>
+\end{lstlisting}
+Rebuild the ROS2 workspace
+\begin{lstlisting}[language=bash]
+cd ~/src/madpi_ws
+colcon build --symlink-install
+\end{lstlisting}
+\item Measure the car position signals $s_1(t), s_2(t)$ with \texttt{rqt\_plot} (see Section~\ref{measure-ros2-joystick-messages}) by running the following commands
+  in different terminals
+\begin{lstlisting}[language=bash]
+ros2 launch mbmadpi madjoy.launch
+\end{lstlisting}
+\begin{lstlisting}[language=bash]
+ros2 run rqt_plot rqt_plot
+\end{lstlisting}
+and entering the following topics to the plot in \texttt{rqt\_plot}
+\begin{itemize}
+  \item \texttt{/mad/locate/caroutputsext/list[0]/s[0]}
+  \item \texttt{/mad/locate/caroutputsext/list[0]/s[1]}
+\end{itemize}
+Required results are:
+\begin{itemize}
+  \item Signal-time diagrams of $s_1(t), s_2(t)$ when driving car 0 with joystick
+\end{itemize}
+\item Identify boundaries for $s_1, s_2$ based on the plotted data, such that car is on the track.
+  Required results are:
+  \begin{itemize}
+    \item Boundaries $s_{1,\min}, s_{1,\max}, s_{2,\min}, s_{2,\max}$ such that car is on track if
+    \begin{itemize}
+      \item $s_{1,\min} \leq s_1(t) \leq s_{1,\max}$
+      \item $s_{2,\min} \leq s_2(t) \leq s_{2,\max}$
+    \end{itemize}
+  \end{itemize}
+\item Extend the Python code of ROS2 node \texttt{ctrlnode} to include a safety halt logic
+  \begin{enumerate}
+    \item Extent method \texttt{init} to subscribe to the topic \texttt{/mad/locate/caroutputsext}
+    \item Implement a callback function \texttt{caroutputsext\_callback}
+    that stores the received message for car 0
+    \begin{lstlisting}
+  def caroutputsext_callback(self, msg):
+      """ Callback function for car position."""
+      self.carmsg = msg.list[self.carid]
+    \end{lstlisting}
+    \item Extend method \texttt{joy\_callback} that uses \texttt{self.carmsg} to check if car is on track and the computer vision is reliable.
+      If not then trigger a safety halt by setting \texttt{pedals} to \texttt{0.0}.
+    \item Test your code.
+  \end{enumerate}
+  Required results are:
+  \begin{itemize}
+    \item Extended \texttt{carctrl.py}
+  \end{itemize}
+\end{exercises}

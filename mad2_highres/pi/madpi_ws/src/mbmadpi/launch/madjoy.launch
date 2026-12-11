@@ -1,0 +1,8 @@
+<launch>
+    <include file="$(find-pkg-share mbmad)/launch/madpicam.launch" />
+    <include file="$(find-pkg-share mbmad)/launch/madpitrack.launch" />
+    <node pkg="joy" exec="joy_node" name="joy_node" output="screen"/>
+    <node pkg="mbmadpi" exec="rcnode" name="rcnode" namespace="/mad/car0" output="screen"/>
+    <node pkg="mbmadpi" exec="safectrlnode" name="safectrlnode" namespace="/mad/car0" output="screen"/>
+    <!-- <node pkg="mbmadpi" exec="ctrlnode" name="ctrlnode" namespace="/mad/car0" output="screen"/> -->
+</launch>

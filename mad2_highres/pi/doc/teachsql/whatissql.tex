@@ -1,0 +1,117 @@
+%%
+\section{What is SQL}
+\label{what-is-sql}
+%%
+\begin{itemize}
+  \item SQL (Structured Query Language) is a programming language for relational databases
+  \cite{schicker-datenbanken}
+  \item SQL is an ANSI standard
+  \item SQL is supported by many database systems
+  \item SQL was invented by IBM in the 1970s
+  \item SQL is used for querying, updating, and managing data in databases
+  \item SQL can be used from command line, programming languages, and GUIs / web frontends
+  \item SQL has an interpreter
+\end{itemize}
+
+\subsection{Relational Database Systems}
+%%
+\begin{itemize}
+  \item A relational database is a collection of data organized in tables (relations)
+  \begin{flushleft}
+    \begin{tabularx}{0.7\linewidth}{|X|X|X|}
+      \hline
+      \multicolumn{3}{|l|}{\textbf{SimpleCountryTable}} \\
+      \hline
+      \textbf{Name} & \textbf{Capital} & \textbf{Continent} \\
+      \hline
+      Germany & Berlin & Europe \\
+      USA & Washington, D.C. & North America \\
+      Japan & Tokyo & Asia \\
+      France & Paris & Europe \\
+      \hline
+    \end{tabularx}
+  \end{flushleft}
+  \item Each table consists of rows and columns
+  \item Mathematical concept: \emph{Relational Algebra}
+  \item Design concept: \emph{Entity-Relationship Model (E-R Model)}
+  \begin{itemize}
+    \item entities (e.g, country)
+    \item attributes (e.g., name, capital)
+    \item relationships (e.g., belongs to continent)
+  \end{itemize}
+  \newslide
+  \item Tables can be related to each other through \emph{primary} and \emph{foreign keys}
+  \begin{flushleft}
+    \begin{tabularx}{0.6\linewidth}{|r|X|X|r|}
+      \hline
+      \multicolumn{4}{|l|}{\textbf{CountryTable}} \\
+      \hline
+      \textbf{ID} & \textbf{Name} & \textbf{Capital} & \textbf{ContinentTable.ID} \\
+      \hline
+      1 & Germany & Berlin & 1 \\
+      2 & USA & Washington, D.C. & 2 \\
+      3 & Japan & Tokyo & 4\\
+      4 & France & Paris & 1\\
+      5 & Kenya & Nairobi & 3\\
+      \hline
+      primary key & & & foreign key \\
+      \hline
+    \end{tabularx}
+    \hfill
+    \begin{tabularx}{0.3\linewidth}{|r|X|}
+      \hline
+      \multicolumn{2}{|l|}{\textbf{ContinentTable}} \\
+      \hline
+      \textbf{ID} & \textbf{Name}\\
+      \hline
+      1 & Europe \\
+      2 & North America \\
+      3 & Africa \\
+      4 & Asia \\
+      5 & Australia \\
+      \hline
+      primary key & \\
+      \hline
+    \end{tabularx}
+  \end{flushleft}
+  \item Relational databases use SQL for querying and managing data
+  \item Commercial database systems: IBM DB2, Oracle Database, Microsoft SQL Server
+  \item Open-source database systems:
+  \begin{itemize}
+    \item MySQL (from Oracle)
+    \item MariaDB (open-source fork of MySQL)
+    \item PostgreSQL (advanced)
+    \item SQLite (serverless, alternative to file storage, only for single user, for embedded systems)
+  \end{itemize}
+  \newslide
+  \item \emph{ACID} properties for reliable \emph{transactions}
+  \begin{itemize}
+    \item \emph{Atomicity}: transactions are all-or-nothing
+    \item \emph{Consistency}: transactions bring the database from valid states to another
+    \item \emph{Isolation}: transactions do not interfere with each other
+    \item \emph{Durability}: transactions are permanent, once committed (even in system crashes)
+  \end{itemize}
+  \item SQLite has poor performance for multi-user web / cloud applications,
+    since writing operations lock the entire database $\leadsto$ extremely slow
+\end{itemize}
+
+\subsection{Other Database Systems}
+%%
+\begin{itemize}
+  \item NoSQL databases (Not-only SQL)
+  \begin{itemize}
+    \item Non-relational    
+    \item No fixed schema
+    \item Designed for scalability and flexibility
+    \item Not-only SQL: can support SQL-like queries
+    \item Use by large-scale web applications
+    \item Examples:
+      \begin{itemize}
+        \item Document stores (e.g., MongoDB, CouchDB)
+        \item Key-value stores (e.g., Redis, DynamoDB)
+        \item Column-family stores (e.g., Apache Cassandra, HBase)
+        \item Graph databases (e.g., Neo4j, Amazon Neptune)
+      \end{itemize}
+  \end{itemize}
+  \item Object-oriented databases: not so popular as in the 1990s
+\end{itemize}

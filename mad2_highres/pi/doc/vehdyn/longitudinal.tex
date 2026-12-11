@@ -1,0 +1,96 @@
+%%
+\section{Longitudinal Dynamics}
+
+%%
+\subsection{Speed Dynamics}
+%%
+\subsubsection{Model}
+\begin{equation}
+    T \dot{v}_r + v_r = k \left[ u(t - T_t) - u_b \right]
+\end{equation}
+
+\subsubsection{Experiment}
+%%
+\begin{tabularx}{\textwidth}{lX}
+    \hline
+    Device & Value \\
+    \hline
+    car & yellow \#0 \\
+    RC & \#1 (other RC because plug of RC \#0 is broken) \\
+    Python test & \texttt{idspeed.py} \\
+    Recording & \texttt{ros2 topic echo --csv /mad/car0/debug > idspeed\_other\_rc.csv} \\
+    MATLAB analysis & \texttt{idspeed.m} \\
+    \hline
+\end{tabularx}
+
+\begin{tabular}{llll}
+\hline
+Parameter & Symbol & Value & Unit \\
+\hline
+gain & $k_u$ & 3.265 & $\unit{m \over s}$ \\
+time constant & $T$ & 90.6 & $\unit{ms}$ \\
+latency & $T_t$ & 125 & $\unit{ms}$ \\
+bias & $u_b$ & 0.04 if $u>0$ & $1$ \\
+bias & $u_b$ & -0.035 if $u<0$ & $1$ \\
+\hline
+\end{tabular}
+
+\subsubsection{PI Controller with Smith-Predictor}
+%%
+\begin{itemize}
+    \item Plant
+    \begin{itemize}
+        \item Continuous-time transfer function with no deadtime
+        \begin{equation}
+            \tilde{G}_S(s) = \frac{k_u}{T s + 1}
+        \end{equation}
+        \item Continuous-time transfer function with deadtime
+        \begin{equation}
+            G_S(s) = \tilde{G}_S(s) e^{-T_t s} 
+        \end{equation}
+        \item Discrete-time transfer function (zero-order hold) with no deadtime
+        \begin{align}
+            H_0 \tilde{G}_S(z) 
+                & = \left(1 - z^{-1}\right) \mathscr{Z} \left\{ \mathscr{L}^{-1} \left\{ \frac{\tilde{G}_S(s)}{s} \right\} \right\} \\
+                & = k_u \frac{1 - e^{-T_a/T}}{z - e^{-T_a/T}} = k_u \frac{(1 - e^{-T_a/T}) z^{-1}}{1 - e^{-T_a/T} z^{-1}}
+        \end{align}
+        \item Discrete-time transfer function (zero-order hold) with deadtime
+        \begin{align}
+            H_0 G_S(z) & = H_0 \tilde{G}_S(z) z^{-d} \\
+            d & = \frac{T_t}{T_a}
+        \end{align}
+    \end{itemize}
+    \item Discrete-time PI controller with backward differences method
+    \begin{itemize}
+        \item P part
+        \begin{equation}
+            G_{Rp}(z) = k_r
+        \end{equation}
+        \item I part
+        \begin{equation}
+            G_{Ri}(z) = \frac{k_r T_a}{T_i (1 - z^{-1})}
+        \end{equation}
+        \item PI controller
+        \begin{equation}
+            G_R(z) = \frac{U(z)}{E(z)} = G_{Rp}(z) + G_{Ri}(z) = k_r \left( 1 + \frac{T_a}{T_i (1 - z^{-1})} \right)
+        \end{equation}        
+    \end{itemize}
+    \item Smith predictor
+    \begin{itemize}
+        \item Loop back
+        \begin{equation}
+            E(z) = W(z) - Y(z) - P(z)
+        \end{equation}
+        \item with
+        \begin{align}
+            P(z) & = \left( 1 - z^{-d} \right) H_0 \tilde{G}_S(z) U(z) \\
+            & = \left( 1 - z^{-d} \right) \tilde{Y}(z) \\
+            \tilde{Y}(z) & = k_u \frac{(1 - e^{-T_a/T}) z^{-1}}{1 - e^{-T_a/T} z^{-1}} U(z)
+        \end{align}
+        \item differences equation
+        \begin{align}
+            \tilde{Y}(z) = e^{-T_a/T} z^{-1} \tilde{Y}(z) + k_u (1 - e^{-T_a/T}) z^{-1} U(z) \\
+            \tilde{y}_k = e^{-T_a/T} \tilde{y}_{k-1} + k_u (1 - e^{-T_a/T}) u_{k-1}
+        \end{align}
+    \end{itemize}
+\end{itemize}

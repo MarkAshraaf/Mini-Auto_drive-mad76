@@ -1,0 +1,80 @@
+%%
+\section{Linux Users}
+\label{linux-users}
+%%
+\begin{itemize}
+  \item Linux is a multi-user OS
+  \item Each user has to login to the system
+  \item Each user has a unique username and password
+  \item Users can login at the console or via remote access (SSH, VNC)
+  \item Each user lives in a protected userland
+  \begin{itemize}
+    \item Each user has his own data files located in his home directory
+    \item Each user has his own set of running apps (processes)
+    \item Read and write access to files is restricted by user and group permissions
+  \end{itemize}
+  \item Ideally, users do not interfere with each other
+  \begin{itemize} 
+    \item But: limited resources (CPU, memory, disk space, network) can lead to contention  
+  \end{itemize}
+  \item Users are grouped in groups
+\end{itemize}
+
+\subsection{First Steps}
+%%
+\begin{multicols}{2}  
+\begin{enumerate}
+  \item At the console, enter your username and password
+  \begin{itemize}
+    \item username: \texttt{lab01}
+    \item password: ask your teacher
+  \end{itemize}
+  \item You are now logged in as user \texttt{lab01} and see the lightweight GUI desktop \texttt{LXDE}
+  \item You can now run apps, e.g., the Web browser \texttt{chromium}
+  \item Or you can open a terminal window to enter commands (shortcut: \texttt{Ctrl+Alt+T})
+  \item Try out some commands, e.g.,
+  \begin{flushleft}
+    \begin{tabularx}{\linewidth}{l|X}
+      \texttt{whoami} & show current user\\
+      \texttt{passwd} & change password\\
+      \texttt{ls} & list files and directories\\
+      \texttt{htop} & show running processes, CPU and memory usage (hit \texttt{q} or \texttt{Ctrl+C} to exit)
+    \end{tabularx}
+  \end{flushleft}
+\end{enumerate}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{lxdescreenshot.png}
+
+\includegraphics[width=0.8\linewidth]{termscreenshot.png}
+\end{center}
+\end{multicols}
+
+\subsection{Bash}
+%%
+\begin{itemize}
+  \item The terminal uses the \texttt{bash} shell (Bourne Again SHell)
+  \item Which is an enhanced version of the original Bourne shell
+  \item Bash is an interpreter similar to Python, but for shell commands
+  \item Bash provides a command line interface (CLI) for user interaction
+  \item Bash interprets commands and executes them right-away
+  \item Bash supports command history and tab completion
+    \begin{flushleft}
+      \begin{tabularx}{\linewidth}{l|X}
+        \texttt{history} & show command history\\
+        \texttt{TAB} key & autocomplete commands, arguments and filenames\\
+        \texttt{Ctrl+R} & search and select previous commands in history
+      \end{tabularx}
+    \end{flushleft}
+  \item Bash can run commands, scripts, and apps (programs)
+  \item Bash can be programmed with shell scripts
+  \item Bash can be customized by configuration files, e.g., \texttt{.bashrc} in the home directory
+  \item The prompt \verb#lab01@madp02:~ $# shows the current user, hostname, and current directory
+\end{itemize}
+
+\subsection{Help}
+%%
+\begin{itemize}
+  \item Use the \texttt{man <command>} command to view the manual pages for commands, e.g., \texttt{man ls}
+  \item Use the \verb#--help# option to get help for a specific command, e.g., \verb#ls --help#
+  \item Or google for \texttt{man ls}  or \texttt{ubuntuusers ls}
+\end{itemize}

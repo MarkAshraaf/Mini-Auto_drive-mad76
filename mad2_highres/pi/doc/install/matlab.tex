@@ -1,0 +1,61 @@
+\section{MATLAB-Simulink Installation}
+\label{matlab-simulink-installation}
+%%
+\begin{itemize}
+    \item MATLAB/Simulink may be optionally installed for model-based software engineering of MAD76 driving stacks.
+    \item The following MATLAB release and toolboxes are required
+    \begin{itemize}
+        \item MATLAB R2025a
+        \item Simulink
+        \item Stateflow
+        \item Control-System-Toolbox
+        \item Curve-Fitting-Toolbox
+        \item ROS-Toolbox
+        \item Simulink Coder
+        \item Embedded Coder
+    \end{itemize}
+    \item For model-in-the-loop (MiL) simulation and control design, MATLAB can be installed on any supported platform
+    \item For code generation and MAD76 programming, MATLAB needs to be installed on the MAD76 Linux PC
+\end{itemize}
+
+\subsection{Python 3.10 Installation}
+%%
+\begin{itemize}
+\item MATLAB ROS-Toolbox requires Python 3.10 which is not installed per default on {\UBUNTU}
+\item The default Python 3.12 installation does not work
+\item Install Python 3.10 on the MAD76 Linux PC from the PPA \texttt{Deadsnakes}
+\begin{lstlisting}[language=bash]
+sudo add-apt-repository ppa:deadsnakes/ppa
+sudo apt update
+sudo apt install python3.10 python3.10-venv
+\end{lstlisting}
+\item Activate Python 3.10 in MATLAB ROS-Toolbox
+\begin{enumerate}
+\item Open MATLAB Settings ROS-Toolbox
+\item Browse for \texttt{/usr/bin/python3.10}
+\item Hit pushbutton \texttt{Recreate Python Environment} 
+\item Select \texttt{rmw\_fastrtps\_cpp} as ROS Middleware
+\end{enumerate}
+\end{itemize}
+ 
+\subsection{ROS Custom Messages}
+\begin{itemize}
+    \item Make custom ROS message types of MAD76 available in MATLAB/Simulink (only needed for code generation)
+    \begin{enumerate}
+        \item {\ROS} and MAD76 must be installed on the MAD76 Linux PC running {\UBUNTU} (see \url{https://github.com/modbas/mad76/blob/main/doc/install/install.md#linux-pc-installation})
+        \item At the MATLAB prompt, change to the ROS workspace directory
+        \begin{lstlisting}[language=matlab]
+cd ~/src/mad76/mad_ws
+        \end{lstlisting}
+        \item Generate MATLAB/Simulink objects for the custom ROS message types
+        \begin{lstlisting}[language=matlab]
+ros2genmsg src
+        \end{lstlisting}
+        \item Test if the message types are available in MATLAB/Simulink
+\begin{lstlisting}[language=bash]
+ros2 msg list
+\end{lstlisting}
+        This displayed list must contain message types \texttt{mbmadmsgs/*} and \texttt{mbsafemsgs/*}
+    \end{enumerate}
+\end{itemize}
+

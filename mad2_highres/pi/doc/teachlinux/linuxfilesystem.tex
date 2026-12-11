@@ -1,0 +1,126 @@
+%%
+\section{Linux File System}
+\label{linux-file-system}
+%%
+\begin{itemize}
+  \item Linux supports whole range of file systems, e.g.,
+  \begin{itemize}
+    \item ext4 (default for most Linux Distros)
+    \item FAT32 (for USB sticks, SD cards, cameras)
+    \item NTFS (for Windows compatibility)
+    \item ZFS (from Sun/Oracle for reliable servers and easy backups)
+  \end{itemize}
+  \item A file system organizes persistent data on storage devices in files and directories (folders)
+  \item Directories may contain subdirectories that may contain subdirectories
+  \item Files and directories are organized in a tree structure
+  \item Every file and directory has a unique path
+  \item Directories and subdirectories are separated by slashes \texttt{/} in paths
+  \item Paths are absolute with leading \texttt{/}
+  \item or relative without leading \texttt{/}
+\end{itemize}
+  
+\subsection{Important Directories in Linux}
+%%
+\begin{table}[H]
+\centering
+  \begin{tabularx}{\textwidth}{l|l}
+  \texttt{/home/lab01} & Home directory of user \texttt{lab01} \\
+  \texttt{/home} & Root directory for all user home directories \\
+  \texttt{/} & Root directory of Linux \\
+  \texttt{/etc} & Configuration files for the system and apps \\
+  \texttt{/var} & Variable data files (logs, databases, caches) \\
+  \texttt{/usr} & User programs and libraries \\
+  \texttt{/usr/bin} & Essential commands (e.g., \texttt{ls}) \\
+  \texttt{/usr/lib} & Libraries for user programs \\
+  \texttt{/usr/local} & Locally installed programs and libraries \\
+  \texttt{/tmp} & Temporary files (deleted on reboot) \\
+  \texttt{/dev} & Device files (e.g., USB devices, cameras) \\
+  \texttt{/proc} & Virtual file system for process information \\
+  \texttt{/sys} & Virtual file system for system information \\
+  \texttt{/boot} & Boot files (Linux kernel, initrd)
+  \end{tabularx}
+%\caption{Important directories in Linux}
+\end{table}
+
+\subsection{Important Commands}
+%%
+\begin{table}[H]
+\centering
+  \begin{tabularx}{\textwidth}{l|l}
+  \texttt{pwd}                & show current directory \\
+  \texttt{ls -al /home/lab01} & list files in home directory of user \texttt{lab01} \\
+  \texttt{cd /home/lab01}     & change to home directory of user \texttt{lab01} \\
+  \texttt{cd}                 & dito \\
+  \texttt{cd \textasciitilde{}} & dito (\textasciitilde{} is shortcut for home directory) \\
+  \texttt{mkdir src}          & create directory src in current directory \\
+  \texttt{touch src/myaddress.txt}               & create empty file in directory \texttt{src} \\
+  \texttt{cp src/myaddress.txt youraddress.txt}  & copy existing file \texttt{src/myaddress.txt} to new file \texttt{youraddress.txt} \\
+  \texttt{rm youraddress.txt}                    & remove file \\
+  \texttt{echo Heilbronn > src/myaddress.txt} & write to file \\
+  \texttt{cat src/myaddress.txt}                 & display file content \\
+  \texttt{cd src}             & change to directory \texttt{/home/lab01/src} \\
+  \texttt{cd /home/lab01/src} & dito (using absolute path)\\
+  \texttt{less myaddress.txt} & display file content with paging (hit \texttt{q} to exit) \\
+  \texttt{cd ..}              & change to parent directory \\
+  \texttt{cd .}               & change to current directory (does nothing) \\
+  \texttt{rmdir src}          & remove directory src in current directory (only if empty) \\
+  \texttt{rm -rf src}         & remove directory src and all its contents (use with care!) \\
+  \texttt{groups}             & show groups of current user \\
+  \end{tabularx}
+%\caption{Important file system commands}
+\end{table}
+
+\subsection{File Permissions}
+%%
+\begin{itemize}
+  \item Every file and directory has permissions for user, group and others
+  \item Permissions are read (\texttt{\textbf{r}}), write (\texttt{\textbf{w}}) and executable binary/script (\texttt{\textbf{x}})
+  \item Permissions, user, group, size, and modification date/time are displayed with \texttt{ls -al} command
+\begin{lstlisting}[language=bash]
+lab01@madp02:~ $ ls -al
+total 100
+drwxr-xr-x 16 lab01 lab01 4096 Aug  5 15:01 .
+drwxr-xr-x  5 root  root  4096 Aug  5 12:41 ..
+-rw-------  1 lab01 lab01   30 Aug  5 12:47 .bash_history
+-rw-r--r--  1 lab01 lab01  220 Mar 29  2024 .bash_logout
+-rw-r--r--  1 lab01 lab01 3523 Jul  4  2024 .bashrc
+drwx------  8 lab01 lab01 4096 Aug  5 12:58 .cache
+drwx------  8 lab01 lab01 4096 Aug  5 14:25 .config
+drwxr-xr-x  2 lab01 lab01 4096 Aug  5 12:46 Desktop
+drwxr-xr-x  2 lab01 lab01 4096 Aug  5 12:46 Documents
+\end{lstlisting}
+  \begin{flushleft}
+    \begin{tabularx}{\linewidth}{l|l|l|l}
+    \texttt{d} & \texttt{rwx} & \texttt{rwx} & \texttt{rwx} \\
+    directory or file & user & group & others
+    \end{tabularx}
+  \end{flushleft} 
+  \newslide
+  \item Permissions can be changed with \texttt{chmod} command
+  \begin{flushleft}
+    \begin{tabularx}{\linewidth}{l|l}
+    \texttt{chmod u-w <file>} & removes write permission for user \\
+    \texttt{chmod u+w <file>} & adds write permission for user \\
+    \texttt{chmod u+x <file>} & adds executable permission for user \\
+    \texttt{chmod g-w <file>} & removes write permission for group \\
+    \texttt{chmod o+r <file>} & adds read permission for others \\
+    \texttt{chmod a+rw <file>} & adds read/write permissions for user, group, others \\
+    \end{tabularx}
+  \end{flushleft}    
+  \item Permissions can also be set with octal numbers
+  \begin{flushleft}
+    \begin{tabularx}{\linewidth}{l|l}
+      \texttt{chmod 755 <file>} & sets permissions to \texttt{rwxr-xr-x} \\
+      \texttt{chmod 644 <file>} & sets permissions to \texttt{rw-r-{}-r-{}-} \\
+      \texttt{chmod 700 <file>} & sets permissions to \texttt{rwx-{}-{}-{}-{}-{}-}
+    \end{tabularx}
+  \end{flushleft}
+  \item User and group can be set with \texttt{chown} command
+  \begin{flushleft}
+    \begin{tabularx}{\linewidth}{l|l}
+      \texttt{chown <user> <file>} & changes user of file \\
+      \texttt{chown <user>:<group> <file>} & changes user and group of file
+    \end{tabularx}
+  \end{flushleft}
+\end{itemize}
+

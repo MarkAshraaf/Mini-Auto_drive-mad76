@@ -1,0 +1,282 @@
+%%
+\section{ROS2 Node for MAD76 IO}
+\label{ros2-node-for-mad76-io}
+%%
+\paragraph{Agenda}
+
+\begin{itemize}
+  \item Create a new ROS2 workspace and package for MAD76 IO (see Section~\ref{ros2-workspace-and-package-for-mad76-io})
+  \item Create and run ROS2 node for MAD76 IO power and potis  (see Section~\ref{code-and-run-ros2-node})
+\end{itemize}
+
+\subsection{ROS2 Workspace and Package for MAD76 IO}
+\label{ros2-workspace-and-package-for-mad76-io}
+%%
+\begin{itemize}  
+\item Create
+\begin{itemize}
+  \item a new ROS2 workspace {\MADPIWS}
+  \item a new ROS2 package \texttt{mbmadpi} in this ROS2 workspace
+  \item a new ROS2 node \texttt{rcnode} in this ROS2 package
+\end{itemize}
+  \begin{lstlisting}[language=bash]
+mkdir -p ~/src/madpi_ws/src
+cd ~/src/madpi_ws/src
+ros2 pkg create --node-name=rcnode --build-type=ament_python mbmadpi
+  \end{lstlisting}
+\item Build this workspace and make it available in ROS2
+  \begin{lstlisting}[language=bash]
+cd ~/src/madpi_ws
+colcon build --symlink-install
+source install/setup.bash
+  \end{lstlisting}
+  \newslide
+  \begin{itemize}
+    \item \textbf{IMPORTANT:} The build command \texttt{colcon}
+      must be executed in ROS2 workspace directory {\MADPIWS} and nowhere else
+    \item \texttt{colcon} builds all ROS2 packages in this workspace
+    \item \texttt{source install/setup.bash} runs the Bash script \texttt{setup.bash}
+      which
+    \begin{itemize}
+      \item sets up the environment for the workspace
+      \item makes the ROS2 packages, nodes, etc. available in ROS2 commands, e.g., \texttt{ros2 run}
+    \end{itemize}
+  \end{itemize}
+\end{itemize}
+\newslide
+\begin{itemize}
+\item Edit the initialization Bash script \texttt{{\textasciitilde}/.bashrc} so that the ROS2
+   environment is always available in all terminals
+  \begin{itemize}
+    \item Open file \texttt{{\textasciitilde}/.bashrc} in VS Code
+    \item Add the following line at the end of the file
+    \begin{lstlisting}[language=bash]
+source ~/src/madpi_ws/install/setup.bash
+    \end{lstlisting}
+  \end{itemize}
+\item Run the new ROS2 node \texttt{rcnode} of the new ROS package \texttt{mbmadpi}
+\begin{lstlisting}[language=bash]
+ros2 run mbmadpi rcnode
+\end{lstlisting}
+  \begin{itemize}
+    \item The above command \texttt{ros2 pkg create} has automatically created a simple Python module
+      \texttt{rcnode.py} which prints a "Hello world" message
+    \item We will now modify this module for doing real MAD76 IO
+  \end{itemize}
+\end{itemize}
+
+\subsection{Code and Run ROS2 Node}
+\label{code-and-run-ros2-node}
+%%
+\paragraph{Coding ROS2 Node \texttt{rcnode}}
+%%
+\begin{itemize}
+  \item The new ROS2 node \texttt{rcnode} will control the MAD76 IO by digital output and SPI
+    in the same way as Python module \texttt{rctest.py} from learning session
+    \href{../teachmad76io/teachmad76io.md}{MAD76 I/O Programming}    
+  \item It will re-use the Python library \texttt{mbmadrclib.py} from learning session
+    \href{../teachmad76io/teachmad76io.md}{MAD76 I/O Programming}
+  \item Copy \texttt{mbmadrclib.py} to the new ROS2 package \texttt{mbmadpi}
+  \begin{lstlisting}[language=bash]
+cd ~/src/madpi_ws
+cp ~labor/src/mad76/madpi_ws/src/rcpi/scripts/mbmadrclib.py src/mbmadpi/mbmadpi
+  \end{lstlisting}
+  \item Open ROS2 workspace {\MADPIWS} in VS Code
+  \begin{lstlisting}[language=bash]
+code .
+  \end{lstlisting}
+  \item Open file \texttt{src/mbmadpi/mbmadpi/rcnode.py} in VS Code
+  \item Modify file \texttt{rcnode.py} as follows
+  or copy an already existing version with the following command
+\begin{lstlisting}[language=bash]
+cp ~labor/src/mad76/madpi_ws/src/mbmadpi/mbmadpi/rcnode.py src/mbmadpi/mbmadpi
+\end{lstlisting}
+\begin{lstlisting}
+#!/usr/bin/env python3
+
+"""
+rcnode.py
+---------
+
+ROS2 Node to remotely control MAD76 cars
+
+Copyright (C) 2025, Frank Traenkle, Hochschule Heilbronn
+"""
+
+import sys
+import rclpy
+import rclpy.node
+import mbmadmsgs.msg
+try:
+    import mbmadpi.mbmadrclib as rc
+except ImportError:
+    import mbmadrclib as rc
+try:
+    import mbmadpi.carparameters as p
+except ImportError:
+    import carparameters as p
+
+class RcNode(rclpy.node.Node):
+    """
+    RcNode is a ROS2 Node to remotely control MAD76 cars.
+    """
+    
+    def __init__(self):
+        """
+        RcNode constructor."""
+        super().__init__('rcnode', namespace='/mad')
+
+    def init(self):
+        """ Initialize the RcNode.
+        
+        Returns:
+            bool: True if initialization was successful, False otherwise.
+        """
+        self.carid = 0
+        self.spi = rc.initialize_spi()
+        if not self.spi:
+            self.get_logger().info("Failed to initialize SPI.")
+            return False
+        
+        # initialize GPIO
+        rc.initialize_gpio()
+
+        # switch on power for the specified car
+        rc.switchon_rcpower(self.carid)
+
+        qosBestEffort = rclpy.qos.QoSProfile(
+          reliability = rclpy.qos.QoSReliabilityPolicy.BEST_EFFORT,
+          durability = rclpy.qos.QoSDurabilityPolicy.VOLATILE,
+          history = rclpy.qos.QoSHistoryPolicy.KEEP_LAST,
+          depth=1)
+        qosReliable = rclpy.qos.QoSProfile(
+          reliability = rclpy.qos.QoSReliabilityPolicy.RELIABLE,
+          durability = rclpy.qos.QoSDurabilityPolicy.VOLATILE,
+          history = rclpy.qos.QoSHistoryPolicy.KEEP_LAST,
+          depth=1)
+        self.sub_carinputs = self.create_subscription(
+            mbmadmsgs.msg.CarInputs,
+            f'/mad/car{self.carid}/carinputs',
+            self.carinputs_callback,
+            qosBestEffort
+        )
+        
+        return True
+        
+        
+    def spin(self):
+        """ Spin the RcNode to process incoming messages."""
+        rclpy.spin(self.node)
+
+    def destroy(self):
+        """ Clean up resources and shutdown the RcNode."""
+        self.destroy_node()
+        
+    def carinputs_callback(self, msg):
+        """ Callback function for car inputs messages.
+
+        Args:
+            msg (mbmadmsgs.msg.CarInputs): The CarInputs message containing carid, pedals, and steering.
+        """
+        #self.get_logger().info(f'CarInputs msg received: carid={msg.carid}, pedals={msg.pedals}, steering={msg.steering}')
+
+        # saturate pedals
+        pedals = msg.pedals
+        if pedals > p.P_UN_MAX:
+            pedals = p.P_UN_MAX
+        elif pedals < -p.P_UN_MAX:
+            pedals = -p.P_UN_MAX
+        
+        # saturate steering
+        steering = msg.steering
+        if steering > p.P_DELTAN_MAX:
+            steering = p.P_DELTAN_MAX
+        elif steering < -p.P_DELTAN_MAX:
+            steering = -p.P_DELTAN_MAX
+
+        # SPI output
+        rc.write_pedals(self.spi, self.carid, pedals)
+        rc.write_steering(self.spi, self.carid, steering)
+        
+def main():
+    """ Main function to initialize and run the RcNode."""
+    ret = 0
+    rclpy.init(args=sys.argv)
+    node = RcNode()
+    if not node.init():
+        node.get_logger().info("Initialization failed, shutting down.")
+        ret = 1
+    else:
+        rclpy.spin(node)
+        node.destroy_node()
+        rclpy.shutdown()
+    sys.exit(ret)
+
+if __name__ == '__main__':
+    main()
+\end{lstlisting}
+  \item \texttt{rcnode.py} depends on \texttt{carparameters.py}
+  \item Create Python module \texttt{carparameters.py} in the same directory as \texttt{rcnode.py}
+    with the following content
+    (or copy it from \texttt{{\textasciitilde}labor/src/mad76/madpi\_ws/src/mbmadpi/mbmadpi/carparameters.py})
+\begin{lstlisting}[language=Python]
+#!/usr/bin/env python3
+
+"""
+carparameters.py
+----------------
+
+MAD76 car parameters
+
+Copyright (C) 2025, Frank Traenkle, Hochschule Heilbronn
+"""
+
+P_UN_MAX = 0.2 # maximum normalized pedals signal [ 1 ]
+P_DELTAN_MAX = 0.93 # maximum normalized steering signal [ 1 ]
+
+TRACK_SIZE = [ -0.1, 0.82, 0.0, 0.5 ] # track size in [ m ]: [ x_min, x_max, y_min, y_max ]
+SAFETY_BOUNDARY = 100e-3 # safety boundary in [ m ]: distance to track boundary
+
+JOY_PEDALSAXIS = 1 # joystick axis for pedals
+JOY_STEERINGAXIS = 2 # joystick axis for steering
+JOY_BUTTON_A = 0 # joystick button for A (override safety halt)
+\end{lstlisting}
+\end{itemize}
+
+\newslide
+\paragraph{Running ROS2 Node \texttt{rcnode}}
+\begin{itemize}  
+\item You may now run \texttt{rcnode.py} directly in VS Code
+\item or re-build the ROS2 workspace
+  \begin{lstlisting}[language=bash]
+cd ~/src/madpi_ws
+colcon build --symlink-install
+  \end{lstlisting}
+\item and run the new ROS2 node
+  \begin{lstlisting}[language=bash]
+ros2 run mbmadpi rcnode
+  \end{lstlisting}
+\item \texttt{rcnode} subscribes to ROS2 topic \texttt{/mad/car0/carinputs} and
+  processes incoming messages of type \texttt{mbmadmsgs.msg.CarInputs}
+\item Message type \texttt{mbmadmsgs.msg.CarInputs} has the following fields
+    \begin{flushleft}
+      \begin{tabularx}{\textwidth}{l|l|X}
+          Field & Data Type & Description \\ \hline
+          \texttt{carid} & \texttt{uint8} & car ID (0, 1, 2, ...) \\
+          \texttt{pedals} & \texttt{float32} & normalized pedals signal in range $u_n \in [-1, 1]$ \\
+          \texttt{steering} & \texttt{float32} & normalized steering signal in range $\delta_n \in [-1, 1]$ \\
+          ... & & 
+      \end{tabularx}
+    \end{flushleft}
+\newslide
+\item Car 0 is controlled by sending messages to ROS2 topic \texttt{/mad/car0/carinputs} with the following command
+  \begin{lstlisting}[language=bash]
+ros2 topic pub /mad/car0/carinputs mbmadmsgs/msg/CarInputs "{carid: 0, pedals: 0.1, steering: 1.0}"
+  \end{lstlisting}
+\item You may display the current messages on ROS2 topic \texttt{/mad/car0/carinputs} by
+  \begin{lstlisting}[language=bash]
+ros2 topic echo /mad/car0/carinputs
+  \end{lstlisting}
+\item You may now control car 0 by sending different messages to ROS2 topic \texttt{/mad/car0/carinputs}
+  with different values for \texttt{pedals} and \texttt{steering}
+\end{itemize}

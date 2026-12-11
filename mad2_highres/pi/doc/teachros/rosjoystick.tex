@@ -1,0 +1,142 @@
+%%
+\section{ROS2 Joystick Input}
+\label{ros2-joystick-input}
+%%
+\paragraph{Agenda}
+
+\begin{itemize}
+  \item Start ROS2 joystick node (see Section~\ref{start-ros2-joystick-node})
+  \item Measure ROS2 joystick messages (see Section~\ref{measure-ros2-joystick-messages})
+\end{itemize}
+
+\subsection{Start ROS2 Joystick Node}
+\label{start-ros2-joystick-node}
+%%
+\begin{multicols}{2}
+\begin{itemize}
+\item ROS2 nodes are started using the command
+  \begin{lstlisting}[language=bash]
+ros2 run <package> <node>
+  \end{lstlisting}
+  \begin{flushleft}
+    \begin{tabularx}{\linewidth}{l|X}
+      \texttt{package} & ROS2 package (packages contain nodes, message types, etc. and have unique namespaces) \\
+      \texttt{node} & ROS2 node (binary) \\
+    \end{tabularx}
+  \end{flushleft}
+\item The following ROS2 command starts ROS2 node \texttt{joy\_node} from ROS2package \texttt{joy}
+  \begin{lstlisting}[language=bash]
+ros2 run joy joy_node
+  \end{lstlisting}
+  \begin{itemize}
+    \item ROS2 package \texttt{joy} is available from standard ROS2 workspace {\ROSWS}
+    \item ROS2 node \texttt{joy\_node} accesses joystick via Linux Joystick API
+    \item \texttt{joy\_node} reads in all joystick axes and button values
+    \item \texttt{joy\_node} publishes joystick input as ROS2 messages to the ROS2 topic \texttt{/joy}
+  \end{itemize}
+\item List all running nodes
+  \begin{lstlisting}[language=bash]
+ros2 node list
+  \end{lstlisting}
+\item List all available topics
+  \begin{lstlisting}[language=bash]
+ros2 topic list
+  \end{lstlisting}
+\end{itemize}  
+\end{multicols}
+
+\subsection{Measure ROS2 Joystick Messages}
+\label{measure-ros2-joystick-messages}
+%%
+\begin{itemize}
+  \item ROS2 messages can be measured by using the command
+  \begin{lstlisting}[language=bash]
+ros2 topic echo <topic>
+  \end{lstlisting}
+  \begin{flushleft}
+    \begin{tabularx}{\linewidth}{l|X}
+      \texttt{topic} & Topic to be subscribed to. All messages published to this topic will be displayed. \\
+    \end{tabularx}
+  \end{flushleft}
+  \item Open a new terminal and measure joystick messages on topic \texttt{/joy}
+  \begin{lstlisting}[language=bash]
+ros2 topic echo /joy
+  \end{lstlisting}
+  \item Make sure that the joystick is powered on and connected to bluetooth
+    according to \url{https://pimylifeup.com/xbox-controllers-raspberry-pi/}
+  \item Move the joystick levers and push buttons $\leadsto$ message output is changing accordingly
+  \item The following command shows the frequency of joystick messages
+  \begin{lstlisting}[language=bash]
+ros2 topic hz /joy
+  \end{lstlisting}
+\end{itemize}
+
+\newslide
+\paragraph{ROS2 Message Types}
+\begin{itemize}
+  \item ROS2 node \texttt{joy\_node} publishes ROS2 messages of type \texttt{sensor\_msgs.msg.Joy}
+    on ROS2 topic \texttt{/joy}
+  \item Message types in ROS2 are defined in \texttt{.msg} files
+  \item You can view the definition of the message type \texttt{sensor\_msgs.msg.Joy} by entering
+  \begin{lstlisting}[language=bash]
+ros2 interface show sensor_msgs/msg/Joy
+  \end{lstlisting}
+  \item or by 
+  \begin{lstlisting}[language=bash]
+less ~labor/src/ros2_jazzy/install/sensor_msgs/share/sensor_msgs/msg/Joy.msg
+  \end{lstlisting}
+  \item The message type \texttt{sensor\_msgs::msg::Joy} has the following fields
+  \begin{flushleft}
+    \begin{tabularx}{\linewidth}{l|l|X}
+      Field Name & ROS2 Type & Description \\ \hline
+      \texttt{header} & \texttt{std\_msgs::msg::Header} & Standard message header containing timestamp in nanoseconds\\      
+      \texttt{axes} & \texttt{float32[]} & Joystick axes values \\
+      \texttt{buttons} & \texttt{int32[]} & Joystick button states \\
+    \end{tabularx}
+  \end{flushleft}   
+\end{itemize}
+
+\newslide
+\paragraph{Signals}
+%%
+%%
+\begin{itemize}
+  \item \emph{Signals} are a key mathematical concept in \emph{Control Theory} (3rd semester at university)
+  \item Joystick axes and button values are \emph{signals}
+  \item Signals are measurement values with a time axis
+  \item A signal $f$ can be expressed as a mathematical function of time: $f: t \mapsto f(t)$
+  \item Example: signal function $u_J(t)$ for the vertical axis of the left joystick lever
+  \begin{itemize}
+    \item we will us $u_J(t)$ to control the car via MAD76 IO
+  \end{itemize}
+  \item Signals can be graphically displayed in signal-time-diagrams
+  \item Signals may be encoded in messages
+  \item ROS2 provides tools for visualizing and analyzing these signals
+  \item Standard ROS2 node \texttt{rqt\_plot} can be used to plot the signals in a realtime signal-time-diagram
+\begin{lstlisting}[language=bash]
+ros2 run rqt_plot rqt_plot
+\end{lstlisting}
+\end{itemize}
+
+\newslide
+\begin{multicols}{2}
+\begin{itemize}
+  \item Enter \texttt{/joy/axes[1]} in the entry field \texttt{Topic} to plot $u_J(t)$
+    \begin{flushleft}
+      \begin{tabularx}{\linewidth}{l|X}
+        \texttt{/joy} & topic name \\
+        \texttt{/axes} & field \texttt{axes} of message type \texttt{sensor\_msgs.msg.Joy} \\
+        \texttt{[1]} & zero-based index of the joystick axis
+      \end{tabularx}
+    \end{flushleft}
+  \item The x-axis in this signal-time-diagram is the time axis $t$ in seconds
+  \item The y-axis is the value axis $u_J \in [-1, 1]$ of signal function $u_J(t)$
+  \item You may zoom the plot hitting the \texttt{Ctrl} key whileusing the mouse wheel or the right mouse button with horizontal or vertical drag
+  \item You may move the plot using the left mouse button
+\end{itemize}
+\newcolumn
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{rqt-plot-joystick}  
+\end{figure}
+\end{multicols}

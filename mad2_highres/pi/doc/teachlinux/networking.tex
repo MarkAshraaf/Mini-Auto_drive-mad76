@@ -1,0 +1,111 @@
+\section{Networking Basics}
+\label{networking-basics}
+%%
+\begin{itemize}
+  \item Networking is communicating data and events
+  \item Networking is on different levels
+  \begin{itemize}
+    \item \emph{distributed computing}: inter-computer commmunication
+    \begin{itemize}
+      \item on the internet
+      \item in the intranet / local area network (LAN): school, company, home
+    \end{itemize}
+    \item \emph{multi-processing}: intra-computer between processes
+    \item \emph{multi-threading}: intra-computer between threads (sub-processes)
+  \end{itemize}
+  \item Linux is a networking operating system
+\end{itemize}
+  
+\subsection{Internet Communication}
+%%
+\begin{itemize}
+  \item Internet communication can be applied on all levels: internet, intranet, processes, threads
+  \item Internet communication is based on the TCP/IP and UDP/IP protocol stacks (and more)
+  \begin{itemize}
+    \item Transmission Control Protocol (TCP)
+    \item User Datagram Protocol (UDP)
+    \item Internet Protocol (IP)
+  \end{itemize}
+  \item TCP/IP and UDP/IP have always been supported by Unix OS, but not by Windows
+  \item Today it is the de-facto standard for many OS
+  \item TCP/IP and UDP/IP support many network layers: Ethernet, WiFi, Bluetooth, 5G, etc.
+  \item Communication partner is identified by
+  \begin{itemize}
+    \item IP address (32bit IPv4 or 128bit IPv6)
+    \item and port number (e.g., 80 for HTTP, 443 for HTTPS, 22 for SSH)
+  \end{itemize}
+  \newslide
+  \item TCP/IP is connection-oriented, reliable, and ordered (like phone calls)
+  \begin{itemize}
+    \item Connection must be established between client and server
+    \item Data is sent in packets, which are acknowledged by the receiver
+    \item 1982 US standard for military computer communication
+    \item Protocols on top of TCP/IP: HTTP, HTTPS, FTP, SSH, SMTP, ROS2 (DDS)
+  \end{itemize}
+  \item UDP/IP is connectionless, unreliable, and unordered (like postal mail)
+  \begin{itemize}
+    \item No connection is established between client and server
+    \item Data is sent in packets, which are not acknowledged by the receiver
+    \item faster than TCP/IP
+    \item but packets can be lost or arrive out of order
+    \item Protocols on top of UDP/IP: DNS, DHCP, ROS2 (DDS)
+  \end{itemize}
+  \newslide
+  \item Example 1: Web browser
+  \begin{lstlisting}
+chromium https://www.hs-heilbronn.de # port defaults to 443
+chromium https://www.hs-heilbronn.de:443 # explicit port number
+  \end{lstlisting}
+  \begin{itemize}
+    \item Web browser \texttt{chromium} is a client app
+    \item \texttt{https} is the protocol
+    \item \texttt{www.hs-heilbronn.de} is the host and domain name
+    \item HTML is the format of the data being communicated
+    \item Web browser uses the HTTP protocol to communicate with a web server
+      or HTTPS protocol to protect data by encryption
+  \end{itemize}
+  \item Example 2: Domain Name System (DNS)
+  \begin{lstlisting}
+nslookup www.hs-heilbronn.de
+  \end{lstlisting}
+  \begin{itemize}
+    \item DNS is a protocol for resolving domain names to IP addresses (IPV4 or IPV6)
+  \end{itemize}
+  \newslide
+  \item Example 3: Hostname and IP addresses of your computer
+  \begin{lstlisting}
+hostname
+ifconfig -a
+  \end{lstlisting}
+  \item Example 4: Two students communicate by TCP/IP (primitive chat)
+  \begin{itemize}
+    \item Student 1 runs a server on computer \texttt{madp03}
+    \begin{lstlisting}
+nc -lk -p 11111 # -l: listen, -k: listen again, -p: port number 
+   \end{lstlisting}
+    \item Student 2 runs a client on computer \texttt{madp04} and sends a message
+    \begin{lstlisting}
+echo "Hello from madp04" | nc madp03 11111
+    \end{lstlisting}
+    \item \texttt{nc} or \texttt{netcat} is a testing utility for TCP/IP and UDP/IP communication
+    \item Bash pipe \verb#|# is used to send data from one command to another
+  \end{itemize}
+\end{itemize}
+
+\subsection{Intra-Computer Communication}
+%%
+\begin{itemize}
+  \item Intra-computer communication is between processes and threads
+  \item Communication schemes supported by Linux
+    \begin{flushleft}
+    \begin{tabularx}{\linewidth}{l|X}
+      sockets & bidirectional communication using TCP/IP or UDP/IP protocols, similar to network ports\\
+      pipes & unidirectional communication using first-in-first-out (FIFO) queues, similar to files\\
+      message queues & unidirectional communication using named queues\\
+      shared memory & bidirectional communication between processes using shared memory regions (fast for huge data)\\
+      semaphores & synchronization between processes and threads using resource locking \\
+      signals & asynchronous notifications between processes and threads\\
+      remote procedure calls (RPC) & function calls between processes
+    \end{tabularx}
+  \end{flushleft}
+\end{itemize}

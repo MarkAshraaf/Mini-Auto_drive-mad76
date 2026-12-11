@@ -1,0 +1,18 @@
+\section{Delays}
+%%
+\begin{tabular}{lll}
+\hline
+Checkpoint Start & Checkpoint Stop & $\Delta t \; [ms]$\\
+\hline
+PI Camera Start & PC Vision Start & 22 \\
+PC Vision Start & PC Vision Publish & 10 \\
+\hline
+PI Camera Acquisition & PI Camera Start (delaytestnode with LED) & 25 \\
+PI Camera Start & PI Vision Start & 4 \\
+PI Vision Start & PI Vision Publish & 11 \\
+PI Camera Start & PI RC Publish & 15 \\
+PI idspeed.py Publish & PI idspeed.py Start & 100 \\
+\hline
+\end{tabular}
+
+Camera delays have been measured by \texttt{mbmadvisionaruco::delaytestnode} and \texttt{vlc}.

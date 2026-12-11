@@ -1,0 +1,199 @@
+%%
+\section{Functional Chain}
+\label{functional-chain}
+%%
+\paragraph{Agenda}
+%%
+\begin{itemize}
+  \item Remote controllers (RCs) (see Section~\ref{remote-controllers-rcs})
+  \item Functional chain from RPi over MAD76 IO to RCs (see Section~\ref{functional})
+  \item Digital I/O of RPi (see Section~\ref{rpi-io})
+\end{itemize}
+
+%%
+\subsection{Remote Controllers (RCs)}
+\label{remote-controllers-rcs}
+%%
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.9\linewidth]{rc.png}  
+\end{figure}
+
+\begin{itemize}
+  \item Each individual car is controlled by one individual RC over 2.4GHz radio channels
+\end{itemize}
+
+\newslide
+Each RC has the following connectors (which will be connected to MAD76 IO):
+%%
+\begin{itemize}
+  \item Power supply
+  \begin{center}
+    \begin{tabularx}{\linewidth}{l|l|l|l|X}
+      pin & in/out & SV1 pin & L293B & function \\ \hline 
+      5V & in & 1 & 3Y & 5V power supply for microcontroller ({\textmu}C) and radio controller of RC (originally from battery) \\
+      GND & in & 2 & GND1-4 & ground\\    
+    \end{tabularx}
+  \end{center}
+  \item Lower connector for motor control (thrust and braking)
+  \begin{flushleft}
+    \begin{tabularx}{\linewidth}{l|l|l|l|X}
+      pin & in/out & SV1 pin & MCP42010 & function \\ \hline 
+      3V3 & out & 8 & PA0 & 3.3V power supply for digital poti\\
+      Digital poti wiper & in & 9 & PW0 & motor signal $u_v \in \left[ 0V, 3.3V \right]$ read in by {\textmu}C of RC\\
+      GND & out & 10 & PB0 & ground for digital poti\\      
+    \end{tabularx}
+  \end{flushleft}
+  \begin{flushleft}
+    \begin{tabularx}{0.5\linewidth}{l|X}
+      $u_v$ & function \\ \hline
+      $1.65V = 3.3V / 2$ & neutral position (no thrust, no braking)\\
+      $0V$ & full braking / reverse thrust\\
+      $3.3V$ & full forward thrust
+    \end{tabularx}
+  \end{flushleft}
+\newslide
+  \item Upper connector for steering control
+  \begin{flushleft}
+    \begin{tabularx}{\linewidth}{l|l|l|l|X}
+      pin & in/out & SV1 pin & MCP42010 & function \\ \hline 
+      3V3 & out & 5 & PA1 & 3.3V power supply for digital poti\\
+      Digital poti wiper & in & 6 & PW1 & steering signal $\delta_v \in \left[ 0V, 3.3V \right]$ read in by {\textmu}C of RC\\
+      GND & out & 7 & PB1 & ground for digital poti\\      
+    \end{tabularx}
+  \end{flushleft}
+  \begin{flushleft}
+    \begin{tabularx}{0.5\linewidth}{l|X}
+      $\delta_v$ & function \\ \hline
+      $1.65V = 3.3V / 2$ & neutral position (straight driving)\\
+      $0V$ & full right cornering\\
+      $3.3V$ & full left cornering
+    \end{tabularx}
+  \end{flushleft}
+\end{itemize}
+
+%%
+\subsection{Functional Chain from RPi over MAD76 IO to RCs}
+\label{functional}
+%%
+% \begin{multicols}{2}
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=\linewidth]{mad76io_schematics01.png}
+%     \caption{MAD76 IO schematics (Schaltplan)}
+% \end{figure}
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[angle=90,width=0.7\linewidth]{mad76io_board.png}
+%     \caption{MAD76 IO layout}
+% \end{figure}
+% \end{multicols}
+%%
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.7\linewidth]{rc.png}  
+\end{figure}
+%%
+\begin{itemize}
+  \item Python or C++ code running on RPi CPU controls a car by
+  \begin{itemize}
+    \item switching on/off the power supply of the RC
+    \item manipulating motor signal for thrust and braking
+    \item manipulating steering signal
+  \end{itemize}
+\end{itemize}
+
+\newslide
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{rpi-io-power.png}  
+\end{figure}
+%%
+\begin{multicols}{2}
+\begin{itemize}
+  \item MAD76 IO can switch RCs on and off by power switch L293B
+  \begin{itemize}
+    \item L293B originally is a DC motor driver (max. 36V, 1A)
+    \item L293B has 4 power switches (5V), one for each RC
+  \end{itemize}
+  \item Boot sequence of system must be
+  \begin{enumerate}
+    \item Power off RC
+    \item Switch on car
+    \item Power on RC
+    \item Onboard {\textmu}Cs of RC and car auto-calibrate steering and motor as soon as
+      radio connection is established
+  \end{enumerate}
+  \item RPi controls L293B by digital outputs
+  \begin{itemize}
+    \item e.g., GPIO25 for RC 1
+  \end{itemize}
+\end{itemize}
+\end{multicols}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{rpi-io-potis.png}  
+\end{figure}
+%%
+\begin{itemize}
+  \item MAD76 IO emulates 8 potentiometers for 4 RCs by 4 MCP42010s
+  \begin{itemize}
+    \item One MCP42010 per each RC and car
+    \begin{itemize}
+      \item 1 digital poti for motor (PA0, PW0, PB0)
+      \item 1 digital poti for steering (PA1, PW1, PB1)
+    \end{itemize}
+    \item RPi controls MCP42010 by Serial-Peripheral-Interface (SPI)
+    \item MCP42010s are daisy-chained by SPI
+  \end{itemize}
+\end{itemize}
+
+%%
+\subsection{Digital I/O of Raspberry Pi}
+\label{rpi-io}
+%%
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{rpi-pins.png}  
+\end{figure}
+%%
+\begin{itemize}
+  \item Some general-purpose input/output (GPIO) pins have multiple and alternative functions
+  \item List the current GPIO pin configuration and their assigned functions
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily]
+lab01@madp02:~ $ gpio readall  
+ +-----+-----+---------+------+---+---Pi 5---+---+------+---------+-----+-----+
+ | BCM | wPi |   Name  | Mode | V | Physical | V | Mode | Name    | wPi | BCM |
+ +-----+-----+---------+------+---+----++----+---+------+---------+-----+-----+
+ |     |     |    3.3v |      |   |  1 || 2  |   |      | 5v      |     |     |
+ |   2 |   8 |   SDA.1 |   -  | 0 |  3 || 4  |   |      | 5v      |     |     |
+ |   3 |   9 |   SCL.1 |   -  | 0 |  5 || 6  |   |      | 0v      |     |     |
+ |   4 |   7 | GPIO. 7 |   -  | 0 |  7 || 8  | 0 |  -   | TxD     | 15  | 14  |
+ |     |     |      0v |      |   |  9 || 10 | 0 |  -   | RxD     | 16  | 15  |
+ |  17 |   0 | GPIO. 0 |   -  | 0 | 11 || 12 | 0 | OUT  | GPIO. 1 | 1   | 18  |
+ |  27 |   2 | GPIO. 2 |   -  | 0 | 13 || 14 |   |      | 0v      |     |     |
+ |  22 |   3 | GPIO. 3 |   -  | 0 | 15 || 16 | 0 | OUT  | GPIO. 4 | 4   | 23  |
+ |     |     |    3.3v |      |   | 17 || 18 | 0 | OUT  | GPIO. 5 | 5   | 24  |
+ |  10 |  12 |    MOSI | ALT0 | 0 | 19 || 20 |   |      | 0v      |     |     |
+ |   9 |  13 |    MISO | ALT0 | 0 | 21 || 22 | 0 | OUT  | GPIO. 6 | 6   | 25  |
+ |  11 |  14 |    SCLK | ALT0 | 0 | 23 || 24 | 1 | OUT  | CE0     | 10  | 8   |
+ |     |     |      0v |      |   | 25 || 26 | 1 | OUT  | CE1     | 11  | 7   |
+ |   0 |  30 |   SDA.0 |   IN | 1 | 27 || 28 | 1 | IN   | SCL.0   | 31  | 1   |
+ |   5 |  21 | GPIO.21 |   -  | 0 | 29 || 30 |   |      | 0v      |     |     |
+ |   6 |  22 | GPIO.22 |   -  | 0 | 31 || 32 | 0 |  -   | GPIO.26 | 26  | 12  |
+ |  13 |  23 | GPIO.23 |   -  | 0 | 33 || 34 |   |      | 0v      |     |     |
+ |  19 |  24 | GPIO.24 |   -  | 0 | 35 || 36 | 0 |  -   | GPIO.27 | 27  | 16  |
+ |  26 |  25 | GPIO.25 |   -  | 0 | 37 || 38 | 0 |  -   | GPIO.28 | 28  | 20  |
+ |     |     |      0v |      |   | 39 || 40 | 0 |  -   | GPIO.29 | 29  | 21  |
+ +-----+-----+---------+------+---+----++----+---+------+---------+-----+-----+
+ | BCM | wPi |   Name  | Mode | V | Physical | V | Mode | Name    | wPi | BCM |
+ +-----+-----+---------+------+---+---Pi 5---+---+------+---------+-----+-----+
+\end{lstlisting}
+  \item Many programming libraries and tools are available to do GPIO and SPI on RPi
+  \item We use
+    \begin{itemize}
+      \item Python package \texttt{RPi.GPIO} (version \texttt{python3-rpi-lgpio} for RPi Zero and RPi 5)
+      \item Python package \texttt{spidev} for SPI
+    \end{itemize}
+\end{itemize}

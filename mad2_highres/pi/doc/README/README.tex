@@ -1,0 +1,92 @@
+\newcommand{\TITLE}{Mini-Auto-Drive MAD76}
+
+\documentclass[a4paper,14pt]{extarticle}
+\include{../lib/libslides.tex}
+
+% \documentclass[a4paper,14pt]{extarticle}
+% \include{../lib/libslides.tex}
+
+
+%% section
+\section{MAD76 Features}
+%%
+\begin{itemize}
+    \item[+] Autonomous Driving in 1:76 scale
+    \item[+] Multi-player robot car racing
+    \item[+] Race against AI cars using Xbox controllers
+    \item[+] Program your own AI
+    \item[+] 100 x 50cm tracks    
+    \item[+] Fits in a backpack for easy transport
+    \item @home @school @university @automotive partners @open source
+        @Hochschule Heilbronn @Automotive Systems Engineering
+    \item \#Computer Vision \#Motion Planning \#Motion Control \#Deep Neural Networks
+        \#Reinforcement Learning \#Raspberry Pi Programmming \#C++ Coding \#Python Coding
+        \#MATLAB/Simulink Simulation \#ROS2
+    \item \url{https://www.youtube.com/@ft7894}
+\end{itemize}
+
+%% section
+\section{MAD76 Kit}
+%%
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{mad76.png}
+    \hfill
+    \includegraphics[width=0.27\textwidth]{madbuildclose.jpg}
+\end{figure}
+%%
+\begin{itemize}
+    \item Turboracing 1:76 RC cars (\url{https://www.turboracing.net})
+    \item Raspberry Pi Global Shutter Camera is mounted in topview on tripod
+    \item Raspberry Pi 5 runs Raspberry Pi OS (Debian Linux)
+    \item MAD76 Driving Stack is implemented as software components in middleware ROS2 (\url{https://docs.ros.org/en/jazzy/index.html})
+    \item MAD76 Driving Stack consists of the following software components:
+    \begin{itemize}
+        \item Computer Vision reads in frames from topview camera and detects cars by ArUco markers
+        \item Multi-Object Tracking computes the cars' velocities
+        \item Motion Planning computes optimal trajectories
+        \item Motion Control controls the cars on the trajectories        
+    \end{itemize}
+    \item MAD76 Driving Stack is programmed in C++, Python 
+    \item MAD76 Driving Stack may run in a distributed computer environment (Raspberry Pi and Linux-PCs)
+    \item Optional Linux-PCs are for race simulation, programming, MATLAB/Simulink simulation, AI agents training
+    \item MAD76 is open source
+    \item Contributions are greatly welcome
+    \item \href{doc/install/install.md}{Installation Guide} (\href{doc/install/install.pdf}{install.pdf})            
+\end{itemize}
+
+%% section
+\section{MAD76 Academy}
+%%
+MAD76 Academy offers a variety of learning lessons to get started with your MAD76 kit.
+%%
+To configure and start MAD76 car racing without any programming efforts, please follow modules B and C.
+%%
+\begin{itemize}
+    \item \href{doc/teachlinux/teachlinux.md}{A. Linux Basics} (\href{doc/teachlinux/teachlinux.pdf}{teachlinux.pdf})
+    \item \href{doc/teachadjust/teachadjust.md}{B. Adjust MAD76} (\href{doc/teachadjust/teachadjust.pdf}{teachadjust.pdf})
+    \item \href{doc/teachrace/teachrace.md}{C. Start Car Race} (\href{doc/teachrace/teachrace.pdf}{teachrace.pdf})
+    \item \href{doc/teachpython/teachpython.md}{D. Python Basics} (\href{doc/teachpython/teachpython.pdf}{teachpython.pdf})
+    \item \href{doc/teachmad76io/teachmad76io.md}{E. MAD76 I/O Programming} (\href{doc/teachmad76io/teachmad76io.pdf}{teachmad76io.pdf})
+    \item \href{doc/teachros/teachros.md}{F. ROS2 Coding for MAD76} (\href{doc/teachros/teachros.pdf}{teachros.pdf})
+    \item \href{doc/teachsql/teachsql.md}{G. MAD76 SQL Database} (\href{doc/teachsql/teachsql.pdf}{teachsql.pdf})
+    \item \href{doc/teachmatlab/teachmatlab.md}{H. Model-Based Software Engineering with MATLAB/Simulink} (\href{doc/teachmatlab/teachmatlab.pdf}{teachmatlab.pdf})
+\end{itemize}
+
+You may further start a Bachelor- or Master-degree study program at
+\href{https://www.hs-heilbronn.de/en/automotive-systems-engineering}{Hochschule Heilbronn}
+to deepen your knowledge in
+%%
+\begin{itemize}
+    \item autonomous car racing with MAD76
+    \item autonomous systems, in general
+    \item automotive systems engineering
+    \item robotics
+    \item control theory
+    \item artificial intelligence
+    \item embedded software engineering
+\end{itemize}
+%%
+and get ready for a career in the automotive or robotics industry.
+
+\end{document}

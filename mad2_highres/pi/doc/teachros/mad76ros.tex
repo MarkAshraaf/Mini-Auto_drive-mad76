@@ -1,0 +1,110 @@
+%%
+\section{MAD76 and ROS}
+\label{mad76-and-ros}
+%%
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{ros2nodes}  
+  \caption{ROS2 nodes and topics of MAD76 Driving Stack}
+  \label{F-swarch}
+\end{figure}
+%%
+\begin{itemize}
+  \item The MAD76 driving stack = ROS2 nodes
+  \item \emph{ROS2 Node}
+  \begin{itemize}
+    \item application software component
+    \item typically one Linux process
+    \item communicates with other ROS2 nodes via messages and services
+  \end{itemize}
+  \item \emph{ROS2 Topic}
+  \begin{itemize}
+    \item message-based communication channel with a unique topic name and a predefined message type
+    \item topic name is a string
+    \item topic name may be organized in hierarchies (similar to file paths)
+    \item ROS2 uses a publish-subscribe pattern (similar to WhatsApp groups)
+    \begin{itemize}
+      \item multiple nodes can publish messages to the same topic
+      \item multiple nodes can subscribe to the same topic and receive the same messages
+    \end{itemize}
+    \item internally, ROS2 communication is implemented using Data Distribution Service (DDS) with TCP/IP, UDP/IP, or shared memory
+  \end{itemize}
+  \item The rectangles are \emph{ROS2 nodes}
+  \begin{flushleft}
+    \begin{tabularx}{\linewidth}{l|X}
+    ROS2 Node & Description \\ \hline
+    \texttt{camera\_node} & standard ROS2 node for RPi camera input and image acquisition \cite{ros-cameranode} \\
+    \texttt{joy\_node} & standard ROS2 node for joystick input \cite{ros-joy} (will be used in this session) \\
+    \texttt{visionnode} & computer vision based on AruCo markers \\
+    \texttt{locatenode} & multi-object tracking \\
+    \texttt{carctrlnode} & speed control, position control, pathfollowing control, racing \\
+    \texttt{rcnode} & controls cars via MAD76 IO (will be developed in this session) \\
+    \texttt{tracknode} & stores map of MAD76 map \\
+    \texttt{send\_maneuver.py} & generates maneuvers for cars \\
+    \end{tabularx}
+  \end{flushleft}
+  \item The single-pointed arrows are \emph{ROS2 topics}
+  \begin{flushleft}
+    \begin{tabularx}{\linewidth}{l|l|X}
+      ROS2 Topic & ROS2 Message Type & Description \\ \hline
+      \texttt{/mad/camera/image\_raw} & \texttt{sensor\_msgs.msg.Image} & camera frames with sampling time $25\mathrm{ms}$ \\
+      \texttt{/mad/vision/caroutputs} & \texttt{mbmadmsgs.msg.CarOutputsList} & list of car poses \\
+      \texttt{/mad/locate/caroutputsext} & \texttt{mbmadmsgs.msg.CarOutputsExtList} & list of car poses including velocities \\
+      \texttt{/mad/car?/carinputs} & \texttt{mbmadmsgs.msg.CarInputs} & control signals for each individual car \\
+      \texttt{/mad/car?/maneuver} & \texttt{mbmadmsgs.msg.DriveManeuver} & maneuvers for path following and parking \\
+      \texttt{/mad/car?/joy} & \texttt{sensor\_msgs.msg.Joy} & standard ROS2 joystick messages \\
+    \end{tabularx}
+  \end{flushleft}
+  \newslide
+  \item The double-pointed arrow is a \emph{ROS2 service}
+  \begin{itemize}
+    \item A service is similar to a function call
+    \item But across process boundaries
+    \item A service can have a request and a response (similar to function arguments and return values)
+  \end{itemize}
+\end{itemize}
+
+\subsection{ROS2 Workspaces and Packages}
+\label{ros2-workspaces-and-packages}
+%%
+\begin{itemize}
+\item ROS2 is for \emph{component-based SW engineering}
+  \begin{itemize}
+    \item SW is engineered in teams or world-wide
+    \item Individual SW engineers develop individual SW components in teams
+    \item With reducing the number of team conflicts
+  \end{itemize}
+\item ROS2 organizes SW in ROS2 workspaces and ROS2 packages
+  \begin{itemize}
+    \item \emph{ROS2 workspaces} consist of ROS2 packages
+    \item \emph{ROS2 packages} contain
+    \begin{itemize}
+      \item ROS2 nodes
+      \item Message and service type definitions
+      \item Launch files
+    \end{itemize}
+    \item ROS2 workspaces may depend on each other
+    \item ROS2 packages may depend on each other
+  \end{itemize}
+\end{itemize}
+%%
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{mad76workspaces.png}  
+\end{figure}
+
+\begin{exercises}
+\item Start the MAD76 software stack
+and adjust the Raspberry Pi camera according to Sections \emph{Mounting Camera} and \emph{Focus and Aperture}
+in user manual \href{https://github.com/modbas/mad76/blob/main/doc/vision/vision.md}{Computer Vision Configuration}.
+Required results are:
+  \begin{itemize}
+    \item The computer vision of MAD76 shall detect all 4 frame markers with high reliability and no interrupts
+    \item The computer vision shall detect the car markers at any position on the track with high reliability and no interrupts
+    \item Smartphone or screencast video file which demonstrates this reliability
+      in computer vision
+    \item This video file shall be readable by the VLC media player
+  \end{itemize}
+\item Start MAD76 car race according to user manual
+  \href{https://github.com/modbas/mad76/blob/main/doc/race/race.md}{Car Race}.
+\end{exercises}

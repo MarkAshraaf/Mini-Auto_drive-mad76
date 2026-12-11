@@ -1,0 +1,194 @@
+%%
+\section{Agenda}
+\label{agenda}
+%%
+
+\subsection{\EN{Teaching Objectives} \DE{Lernziele}}
+%%
+\begin{itemize}
+  \item Grundsätzliche Anforderungen an Regelkreise analysieren können
+  \begin{itemize}
+    \item Stabilität
+    \item Stationäre Genauigkeit
+    \item Dynamisches Verhalten und Frequenzgangverhalten
+    \item Robustheit
+  \end{itemize}
+  \item Am Ende der Vorlesung Regler entwickeln und als Embedded Software implementieren können im Praxissemester, Abschlussarbeit oder Beruf
+  \item mit Hilfe modellbasierte Softwareentwicklung (MATLAB/Simulink)
+  \begin{enumerate}
+    \item Modellierung Regelstrecke
+    \item Entwurf analoger Regler
+    \item Entwurf zeitdiskreter Regler
+    \item Simulation in MATLAB CST und Simulink
+    \item Modellgetriebene Softwareentwicklung von digitalen Reglern mit Simulink
+    \begin{itemize}
+      \item Code-Generierung
+      \item Applikation: Signal-Messung und Parameterkalibrierung
+    \end{itemize}
+  \end{enumerate}
+  \item Diese Vorlesung ist Voraussetzung für späteres, erfolgreiches Reinforcement Learning (KI) für Regelung
+  \item Frequenzkennlinienbasierter PI-/PID-/PD-Reglerentwurf
+  \begin{itemize}
+    \item Dynamische Kompensation
+    \item Symmetrisches Optimumsverfahren
+    \item Robuster Reglerentwurf mit Nyquist-Kriterium
+  \end{itemize}
+  \item Anti-Windup
+  \item Kaskadenregelung
+  \item Vorsteuerung
+  \item Störgrößenaufschaltung
+  \item Digitale Regler durch Approximationsverfahren
+  \item Wurkzelortskurvenverfahren für instabile Systeme
+  \item 5 Perspektiven
+    \begin{enumerate}
+      \item Math. Formeln
+      \item Grafik: Signalflusspläne, Bode- / Nyquist- / Pol-Nullstellen-Diagramme / Sprungantworten
+      \item MATLAB CST
+      \item Simulink
+      \item reales MAD76-Laborsystem
+    \end{enumerate}
+  \item Einschränkungen
+  \begin{itemize}
+    \item SISO-Regelstrecken
+    \item lineare, zeitinvariante Regelstrecken (evtl. aus Arbeitspunktlinearisierung)
+  \end{itemize}
+\end{itemize}
+
+\paragraph{Zusätzliche Vorlesungsinhalte}
+\begin{itemize}
+  \item MATLAB CST (oder Labor, muss synchron sein, denn Labor und Vorlesung benötigt CST)
+  \begin{itemize}
+    \item Übertragungsfunktionen
+    \item step
+    \item bode
+    \item nyquist
+    \item margin
+    \item pzmap
+    \item rlocus
+    \item c2d
+  \end{itemize}
+  \item Math. Methoden
+  \begin{itemize}
+    \item Zusammenhang Frequenzgänge Regler, Strecke, offene Kette, Führungs-ÜF, Stör-ÜF im Bode-Diagramm
+    \item Vorwärts-/Rückwärts-Differenz, Tapez-Regel, exakte Diskretisierung Regelstrecke, z-Transformation
+    \item Wurzelortskurvenverfahren
+  \end{itemize}  
+\end{itemize}
+
+\paragraph{Durchgängige Beispiele für Regelstrecken}
+\begin{itemize}
+  \item Vorlesung: MAD76 ohne Totzeit
+  \begin{itemize}
+    \item MAD-Geschwindigkeitsregelung PT1
+    \begin{itemize}
+      \item P-Regler
+      \item I-Regler
+      \item PI-Regler mit dynamischer Kompensation
+        \begin{itemize}
+        \item Übungen mit weiteren Beispielen: Temperaturregelung Wasserbad, Stromregelung Elmoto E-Bike (mit Störgrößenaufschaltung)
+        \end{itemize}          
+      \end{itemize}
+      \item PID-Regler mit CHR für PT1Tt, Wendetangentenverfahren
+    \end{itemize}      
+    \item MAD-Positionsregelung IT1
+    \begin{itemize}
+      \item PID-Regler mit Führungsfilter
+      \item PI-Regler mit symmetrischem Optimum
+      \item PD-Regler mit dynamischer Kompensation
+      \item PIDT1-Regler mit parasitärem Pol
+      \item Kaskadenregelung mit äußerem P-Regler und innerem PI-Regler
+      \item Vorsteuerung mit Rampensignal
+    \end{itemize}
+    \item MAD-Spurregelung I2
+    \begin{itemize}
+      \item Wurzelortskurvenverfahren: PD-Regler, PDT1-Regler
+      \begin{itemize}
+        \item Übung: Stabilisierung instabile Rakete
+      \end{itemize}
+    \end{itemize}
+  \item Labor
+    \begin{enumerate}
+      \item MAD-Simulation in Simulink
+        \begin{itemize}
+          \item MAD-Konfig. mit RC-Justierung und Kamera-Justierung
+          \item Modellierung MAD76 mit Totzeit
+          \item CST                
+        \end{itemize}
+      \item Geschwindigkeitsregelung mit PI-Regler dynamische Kompensation ohne Totzeit
+        \begin{itemize}
+          \item CST
+          \item zeitdiskreter PI-Regler mit Anti-Windup in Simulink
+          \item Anti-Windup
+          \item reales System
+        \end{itemize}
+      \item Geschwindigkeitsregelung mit PI-Regler mit Nyquist mit Totzeit
+          \begin{itemize}
+            \item Stabilität / Robustheit mit Nyquist
+            \item Reglerparameter-Berechnung aus Phasen-/Amplitudenrändern
+            \item Bode-Diagramme
+            \item Nyquist-Diagramme
+            \item Sprungantworken
+          \end{itemize}          
+      \item Positionsregelung (rechnerisch + MATLAB CST + Simulink)
+        \begin{enumerate}
+          \item PID mit dynamischer Kompensation + Führungsfilter
+          \item oder PI mit symmetrischem Optimum
+          \item oder Kaskadenregelung mit äußerem P-Regler und innerem PI-Regler
+          \item optional: Vorsteuerung mit Rampensignal
+          \item Simulink-Simulation + Code-Generierung + Applikation auf MAD76
+        \end{enumerate}
+      \item Spurregelung auf Elipse (TODO)
+      \item optional: PI/PID mit PT1Tt-Approximation (Taylor / Pade)
+      \item optional: Systemidenfikation
+    \end{enumerate}    
+\end{itemize}
+
+\subsection{Gliederung der Vorlesung und des Labors}
+%%
+\begin{enumerate}
+  \item Einleitung
+  \begin{itemize}
+    \item Lernziele
+    \item Inhalte
+    \item Zusammenhänge
+    \begin{itemize}
+      \item Signale und Systeme
+      \item Labor Simulationstechnik
+      \item Model-Based SW Engineering
+      \item Reinforcement Learning
+    \end{itemize}
+    \item Erforderliche Vorkenntnisse
+    \item Prüfungskriterien
+    \begin{itemize}
+      \item Klausur
+      \item Labor
+    \end{itemize}
+  \end{itemize}
+  \item Regelkreis
+  \item Übertragungsfunktionen im Regelkreis
+  \item Regelung einer PT1-Strecke
+  \begin{enumerate}
+    \item P-Regler
+    \item I-Regler
+    \item PI-Regler mit dynamischer Kompensation
+    \item Anti-Windup
+    \begin{itemize}
+      \item Vorlesung: MAD76-Geschwindigkeitsregelung
+      \begin{itemize}
+        \item offene Kette mit dynamischer Kompensation
+        \item Vorgabe $G_w = \frac{1}{T_{w}s+1}$
+        \item Stabilitätsanalyse
+        \item Stationäre Genauigkeit $G_w, G_d$
+        \item Pol-Nullstellen-Diagramm
+        \item Bode-Diagramm
+        \item Sprungantworten $y, e, u, u_p, u_i$
+      \end{itemize}
+      \item Labor: MAD76-Geschwindigkeitsregelung
+      \begin{itemize}
+        \item m-Skript mit CST: Pol-Nullstellen-Diagramm $G_0$, Stabilitätsanalyse mit Polen/Pol-Nullstellen-Diagram $G_w$, Bode-Diagramm, Sprungantworten
+        \item Diskreter PI-Regler
+      \end{itemize}
+    \end{itemize}
+  \end{enumerate}
+
+\end{enumerate}

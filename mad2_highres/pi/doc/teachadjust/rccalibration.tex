@@ -1,0 +1,134 @@
+%%
+\section{RC Calibration}
+\label{rc-calibration}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{rcbuttons.png}
+\caption{RC Buttons}
+\label{f-rc-buttons}
+\end{figure}
+
+\subsection{Rationale}
+\label{rationale}
+%%
+\begin{itemize}
+    \item The cars have tolerances in steering, motor propulsion and friction
+    \item The RC microcontrollers ({\textmu}Cs) have tolerances in the 3.3V power supply for the potentiometers
+    \item Due to these tolerances, each RC-to-car-coupling must be calibrated individually
+    \item For calibration, \textbf{the car must be switched on before switching on the RC}
+    \item By calibration, all cars will show similar dynamic behavior, such that
+        all cars can be controlled by the same MAD76 driving stack with good performance
+\end{itemize}
+
+\subsection{Before you start}
+\label{before-you-start}
+%%
+\begin{enumerate}
+    \item If MAD76 is running, switch off the RC by stopping ROS by hitting \texttt{Ctrl-C} in the terminal
+    \item Move the RC button \texttt{on/off} to the \texttt{on} position, since MAD76 IO will
+      do the powering automatically by the L293B
+    \item Move the button \texttt{reverse steering} to the \texttt{NOR} position, which
+      typically is for right-handed drivers
+    \item Adjust the knobs \texttt{thrust level} and \texttt{steering level}
+        all the way to the limit \texttt{10} in counter-clockwise direction,
+        so that the car will show maximal performance
+    \item Switch on the car
+    \item Switch on the RC by starting MAD76 in manual mode with the following ROS command in a terminal:
+\begin{lstlisting}
+ros2 launch mbmad madpiman.launch
+\end{lstlisting}
+      This command starts the I/O of MAD76 but not the driving stack.
+      Omit this step if you want to use the Python program \texttt{rctest.py} from MAD76 Academy
+      \href{../teachmad76io/teachmad76io.md}{MAD76 I/O Programming}
+    \item If the car has not been coupled to the RC, yet (the car's headlights are flashing),
+    the coupling must be done now
+        \begin{enumerate}
+            \item Switch off all other RCs and cars
+            \item Initiate the coupling process by placing a needle into the couple hole on the bottom of the car
+            \item Wait for the car's headlights to stop flashing, indicating a successful coupling
+        \end{enumerate}
+\end{enumerate}
+
+\subsection{Calibrate the motor}
+\label{calibrate-the-motor}
+%%
+\begin{enumerate}
+    \item Calibrate standing still
+    \begin{enumerate}
+        \item Adjust RC knobs \texttt{thrust trim} and \texttt{steering trim} to the neutral center positions, as depicted
+          in Figure~\ref{f-rc-buttons} 
+        \item Set the normalized motor signal to zero: $u_n = 0$ by running the ROS command, which sends
+          \texttt{CarInputs} messages to the topic \texttt{/mad/car0/carinputs} with a rate of 10Hz:
+\begin{lstlisting}
+ros2 topic pub -r 10 /mad/car0/carinputs mbmadmsgs/msg/CarInputs "{carid: 0, pedals: 0.0, steering: 0.0}"
+\end{lstlisting}
+          or by running the Python program \texttt{rctest.py} from MAD76 Academy
+          \href{../teachmad76io/teachmad76io.md}{MAD76 I/O Programming}          
+\begin{lstlisting}
+python rctest.py 0 0.0 0.0
+\end{lstlisting}
+          The command line arguments are
+            \begin{flushleft}
+                \begin{tabularx}{\linewidth}{l|X}
+                argument & description \\ \hline
+                \texttt{carid} & ID of the RC and car (0, 1, 2 or 3) \\
+                \texttt{pedals} & normalized motor signal $u_n \in [-1, 1]$ \\
+                \texttt{steering} & normalized steering signal $\delta_n \in [-1, 1]$ \\
+                \end{tabularx}
+            \end{flushleft}
+            Or you may run MATLAB/Simulink model \texttt{c71\_template\_car0.slx} from MAD76 Academy
+            \href{../teachmatlab/teachmatlab.md}{H. MATLAB/Simulink} and use the sliders in this model.
+        \item Adjust RC knob \texttt{thrust trim} until the car stops and is in standing still
+    \end{enumerate}
+    \item Calibrate break-off-torques to overcome friction to identical values for forward and reverse motion
+    \begin{enumerate}
+        \item Increase $u_n$ in small steps from $0$ to $0.06$
+\begin{lstlisting}
+ros2 topic pub -r 10 /mad/car0/carinputs mbmadmsgs/msg/CarInputs "{carid: 0, pedals: 0.01, steering: 0.0}"
+ros2 topic pub -r 10 /mad/car0/carinputs mbmadmsgs/msg/CarInputs "{carid: 0, pedals: 0.02, steering: 0.0}"
+
+...
+\end{lstlisting}
+           or by running the Python program \texttt{rctest.py}
+           or by running MATLAB/Simulink model \texttt{c71\_template\_car0.slx} from
+            \href{../teachmatlab/teachmatlab.md}{H. MATLAB/Simulink}.
+           The car should start moving forward at $u_n \approx 0.04$.
+           If not, adjust the RC knob \texttt{thrust trim}.
+        \item Decrease $u_n$ in small steps from $0$ to $-0.06$
+\begin{lstlisting}
+ros2 topic pub -r 10 /mad/car0/carinputs mbmadmsgs/msg/CarInputs "{carid: 0, pedals: -0.01, steering: 0.0}"
+ros2 topic pub -r 10 /mad/car0/carinputs mbmadmsgs/msg/CarInputs "{carid: 0, pedals: -0.02, steering: 0.0}"
+...
+\end{lstlisting}           
+           The car should start moving backward at $u_n \approx -0.04$.
+           If not, adjust the RC knob \texttt{thrust trim}.
+        \item Repeat this calibration procedure until the car starts moving forward and
+           backward at the same absolute level, e.g., $|u_n| \approx 0.04$
+    \end{enumerate}
+\end{enumerate}
+
+\subsection{Calibrate the steering}
+\label{calibrate-the-steering}
+%%
+\begin{enumerate}
+    \item Set 
+    \begin{itemize}
+        \item the normalized steering signal to zero for straight driving: $\delta_n = 0$
+        \item the normalized motor signal for little thrust: $u_n \approx 0.06$
+    \end{itemize}
+     by running the ROS command
+\begin{lstlisting}
+ros2 topic pub -r 10 /mad/car0/carinputs mbmadmsgs/msg/CarInputs "{carid: 0, pedals: 0.06, steering: 0.0}"
+\end{lstlisting}
+          or by running the Python program \texttt{rctest.py} from
+          \href{../teachmad76io/teachmad76io.md}{MAD76 I/O Programming}
+\begin{lstlisting}
+python rctest.py 0 0.06 0.0
+\end{lstlisting}
+            or by running MATLAB/Simulink model \texttt{c71\_template\_car0.slx} from
+            \href{../teachmatlab/teachmatlab.md}{H. MATLAB/Simulink}.
+    \item The car should move on a straight line. If not, adjust RC button \texttt{steering trim}
+    \item Check if the steering is operating with no faults in the total range $\delta_n = [-1,1]$
+        by running \texttt{ros2 topic pub} or \texttt{rctest.py} with varying steering inputs
+\end{enumerate}
