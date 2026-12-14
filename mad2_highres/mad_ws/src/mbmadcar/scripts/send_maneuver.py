@@ -32,6 +32,7 @@ DX = 0.01 # sampling step size
 TRACK_SIZE = np.array([ 0.8, 0.45 ]) # track size in s1 and s2 direction
 KAPPA_DEFAULT = 1e9
 BOUNDARY = 0.04 # boundary for circular arcs [m]
+CTRL_TIMEOUT = 30.0 # maximum waiting time for the car controllers [s]
 
 def int_in_range(name, min_value, max_value):
   def _validator(value):
@@ -177,6 +178,31 @@ class SendManeuverNode(Node):
         lapcount = 0
       )
 
+  def controller_connected(self, carid):
+    # the controller of car N is the subscriber node "carctrl" of /mad/carN/maneuver
+    subs = self.get_subscriptions_info_by_topic(f"/mad/car{carid}/maneuver")
+    found = any(s.node_name == 'carctrl' for s in subs)
+    # the publisher must also be matched with all subscribers
+    matched = self.maneuverPubs[carid].get_subscription_count() >= len(subs)
+    return found and matched
+
+  def wait_for_controllers(self, timeout = CTRL_TIMEOUT):
+    # The maneuver is published only once. The mbmadctrl controllers subscribe with
+    # VOLATILE durability and miss it if they are not connected yet at that moment
+    # (the car then never starts). Therefore wait for the controllers first.
+    cars = list(range(4)) if self.carid < 0 else [self.carid]
+    self.get_logger().info(f'waiting for the controllers of cars {cars} ...')
+    t0 = time.monotonic()
+    missing = cars
+    while missing and time.monotonic() - t0 < timeout:
+      rclpy.spin_once(self, timeout_sec=0.1)
+      missing = [c for c in cars if not self.controller_connected(c)]
+    time.sleep(0.5) # let the last connection settle
+    if missing:
+      self.get_logger().warn(f'controllers of cars {missing} not connected after {timeout:.0f} s, sending anyway')
+    else:
+      self.get_logger().info(f'all controllers connected after {time.monotonic() - t0:.1f} s, sending maneuver to cars {cars}')
+
   def step(self):
       if self.carid < 0:
         for carid in range(0,4):
@@ -196,6 +222,7 @@ def main():
   # create ROS node
   rclpy.init(args=sys.argv)
   node = SendManeuverNode()
+  node.wait_for_controllers()
   node.step()
   rclpy.spin(node)
   node.destroy_node()

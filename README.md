@@ -43,7 +43,7 @@ taskset -c 0 ros2 run mbmadlocate locatenode --ros-args -r __node:=locate -r __n
 
 **Terminal 4 – madp02: car 0 drives** (speed in m/s; send again to change it)
 ```bash
-python3 ~/src/mad-thesis/notes/scripts/send_maneuver_wait.py --carid 0 --vmax 0.3
+ros2 run mbmadcar send_maneuver.py --carid 0 --vmax 0.3
 ```
 
 **Optional – record a 40 s test run (madp02):**
@@ -134,7 +134,8 @@ our method, Part 4 code changes). Full details: `results/small_marker_2026-12-07
 - **Defaults** (11 Dec): `madpicam.launch` starts with all track G / small-marker settings,
   `madpitrack.launch` uses track G. Every argument is explained in the launch files.
 - **DDS freeze fix**: `config/fastdds_threads.xml`.
-- **"Only car 0 drives" fix**: `notes/scripts/send_maneuver_wait.py`.
+- **"Only car 0 drives" fix** (14 Dec): `send_maneuver.py` (package `mbmadcar`) waits for the car
+  controllers before it sends. Original: `config/code_backups/send_maneuver_original_2026-12-14.py`.
 - **Camera flag** for the two-Pi setup: `madpislfull.launch camera:=false`.
 
 ## Repository layout

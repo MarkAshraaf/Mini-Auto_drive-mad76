@@ -64,11 +64,12 @@ taskset -c 0 ros2 run mbmadlocate locatenode --ros-args -r __node:=locate -r __n
 
 ## 5. Terminal 4 - madp02: let car 0 drive
 ```bash
-python3 ~/src/mad-thesis/notes/scripts/send_maneuver_wait.py --carid 0 --vmax 0.3
+ros2 run mbmadcar send_maneuver.py --carid 0 --vmax 0.3
 ```
 - `--vmax`: speed in m/s (tested 0.2, 0.3, 0.5). Send again with another value to change the speed.
 - Without `--carid`, all 4 cars get the maneuver (cars 1-3 use another controller that does not work on track G).
-- `send_maneuver_wait.py` waits until the controller is ready (fixes "only car 0 drives").
+- Since 14 Dec 2026 `send_maneuver.py` itself waits until the controller is ready (fixes "only car 0 drives");
+  the separate `send_maneuver_wait.py` is no longer needed.
 
 ## 6. Record a test run (optional, madp02)
 ```bash
