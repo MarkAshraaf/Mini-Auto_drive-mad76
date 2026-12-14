@@ -1,0 +1,21 @@
+steady part x 0.9..1.6, locate prob=1; steer + = left
+run                                        vmax  v   ey[mm] psi[deg] steer[-] | ref on lane2 %(x.5-1.6) ey there
+G10_trackG_21mm_v03_pedals_1209            0.30 0.27     1    1.8   -0.044 |    0 %  -
+G3_trackG_21mm_v03_D_1207                  0.30 0.13     7   -0.0   -0.038 |    0 %  -
+G4_trackG_21mm_v03_Dcar_1207               0.30 0.24     9   -0.5   -0.040 |    0 %  -
+G5_trackG_21mm_fullspeed_Dcar_1209         0.50 0.43    22    0.6   -0.058 |    0 %  -
+G6_trackG_21mm_fullspeed_exp2500_g84_Dcar_ 0.50 0.47    33   -0.1   -0.052 |    0 %  -
+G7_trackG_21mm_fullspeed_nodisplay_Dcar_12 0.50 0.45    25    0.1   -0.054 |    0 %  -
+G8_trackG_21mm_v03_nodisplay_Dcar_1209     0.30 0.30     9   -0.4   -0.038 |    0 %  -
+G9_trackG_21mm_v03_display_Dcar_1209       0.30 0.28    -1    2.0   -0.034 |    0 %  -
+H0_trackG_21mm_v03_display_ref_1211        0.30 0.29    -4    2.2   -0.021 |    0 %  -
+H1_trackG_21mm_v03_display_zoomoff_1211    0.30 0.27    -1    2.3   -0.037 |    0 %  -
+H2a2_trackG_21mm_v03_4cars_offtrack_1211   0.30 0.28     1    1.8   -0.047 |   31 %  23 mm, x 1.28-1.60
+H2a_trackG_21mm_v03_4cars_cardict_on_1211  0.30 0.30     1    2.1   -0.045 |   23 %  18 mm, x 1.36-1.60
+H2b_trackG_21mm_v03_4cars_cardict_off_1211 0.30 0.28     2    2.2   -0.057 |   21 %  24 mm, x 1.35-1.59
+H3a_trackG_21mm_v02_display_1211           0.20 0.22    -1    1.9   -0.041 |    0 %  -
+H3b2_trackG_21mm_v05_display_1211          0.50 0.43     9    1.8   -0.040 |    0 %  -
+H4_trackG_21mm_v03_display_uweparams_1211  0.30 0.28     0    1.8   -0.039 |    0 %  -
+I1_trackG_21mm_v03_paperread_1211          0.30 0.27     2    1.8   -0.046 |    0 %  -
+I2_trackG_21mm_v05_paperread_1211          0.50 0.47    21    2.5   -0.078 |    0 %  -
+I4_trackG_21mm_v03_4cars_paperread_1211    0.30 0.29     2    1.7   -0.046 |    0 %  -

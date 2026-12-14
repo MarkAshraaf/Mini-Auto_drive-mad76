@@ -1,4 +1,4 @@
-# How to start the system (state 11 Dec 2026)
+# How to start the system (state 14 Dec 2026)
 
 Two Raspberry Pi 5 work together:
 
@@ -67,7 +67,9 @@ taskset -c 0 ros2 run mbmadlocate locatenode --ros-args -r __node:=locate -r __n
 ros2 run mbmadcar send_maneuver.py --carid 0 --vmax 0.3
 ```
 - `--vmax`: speed in m/s (tested 0.2, 0.3, 0.5). Send again with another value to change the speed.
-- Without `--carid`, all 4 cars get the maneuver (cars 1-3 use another controller that does not work on track G).
+- Without `--carid`, all 4 cars get the maneuver. Since 14 Dec 2026 all cars use the controller of car 0 (`mbmadcar`).
+  Cars 0, 2, 3 drove well on track G (observed); car 1 has a pairing problem.
+  Old controllers for cars 1-3: add `same_ctrl:=false` to the launch command in step 3.
 - Since 14 Dec 2026 `send_maneuver.py` itself waits until the controller is ready (fixes "only car 0 drives");
   the separate `send_maneuver_wait.py` is no longer needed.
 

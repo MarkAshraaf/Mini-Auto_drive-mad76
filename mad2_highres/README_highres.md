@@ -1,7 +1,7 @@
 # Branch `highres`: ceiling camera and projected track G
 
 One camera on the ceiling finds the small cars (21 mm ArUco markers) on a track that a projector
-shows on the floor. Car 0 follows this track by itself.
+shows on the floor. The cars follow this track by themselves.
 
 Bachelor thesis of Mark Aziz, Heilbronn University (Prof. F. Tränkle, U. Ingelfinger).
 State: 14 December 2026. The general description of MAD is in [README.md](README.md).
@@ -29,7 +29,7 @@ ros2 launch mbmad madpicam.launch
 # madp02, terminal 1 (control)
 ros2 launch mbmad madpislfull.launch camera:=false
 
-# madp02, terminal 2 (car 0 drives with 0.3 m/s)
+# madp02, terminal 2 (car 0 drives with 0.3 m/s; without --carid all cars drive)
 ros2 run mbmadcar send_maneuver.py --carid 0 --vmax 0.3
 ```
 Stop: `Ctrl+C` in all terminals, first on madp02, then on madp02cam.
@@ -160,7 +160,7 @@ CPU core with real-time priority 90. This file gives these threads normal priori
   | 6 | top left | 0.10 | 1.44 |
 
 - **Remote controls and cars:** switch all of them on. The lights of a car stop blinking when it is connected.
-- **Cars that do not drive:** put them beside the lane. Car 0 stops behind a car that is on the lane.
+- **Cars that do not drive:** put them beside the lane. A driving car can stop behind a car that is on the lane, or overtake it.
 - **Desktop:** on madp02cam, work in the desktop (VNC), not only in SSH, because a live camera window opens.
 
 ### Setup lines in every new terminal
@@ -197,8 +197,8 @@ taskset -c 0 ros2 run mbmadlocate locatenode --ros-args -r __node:=locate -r __n
 ros2 run mbmadcar send_maneuver.py --carid 0 --vmax 0.3
 ```
 - `--vmax` is the speed in m/s. Tested on track G: 0.2, 0.3 and 0.5. Send the command again to change it.
-- `--carid` is the car number. Without it, all four cars get the command
-  (see [Known problems](#9-known-problems) for cars 1-3).
+- `--carid` is the car number (0-3). Without it, all four cars get the command. Put them on the track with
+  some distance between them. A car can overtake another car that is close ahead.
 - The script waits up to 30 s until the car controller is connected and then shows
   `all controllers connected after ... s`.
 
@@ -230,6 +230,7 @@ Write lengths with a decimal point (`2.0`, not `2`).
 | Argument | Default | Meaning |
 |---|---|---|
 | `camera` | true | false = camera and vision run on another Pi |
+| `same_ctrl` | true | true = all cars use the controller of car 0 (`mbmadcar`); false = cars 1-3 use `mbmadctrl` (neural network, made for the small mat) |
 | `trackparams` | `trackparams_G.yaml` | file with the track; `trackparams.yaml` is the small MAD76 mat |
 
 **Back to the small MAD76 mat:** set the track file and the frame markers. Set `camera_height` to
@@ -238,8 +239,9 @@ your real camera height too.
 # madp02cam
 ros2 launch mbmad madpicam.launch s1_min:=0.0 s1_max:=0.80 s2_min:=0.0 s2_max:=0.45 camera_height:=<height in m>
 # madp02
-ros2 launch mbmad madpislfull.launch camera:=false trackparams:=$(ros2 pkg prefix mbmadvisionaruco)/share/mbmadvisionaruco/data/trackparams.yaml
+ros2 launch mbmad madpislfull.launch camera:=false same_ctrl:=false trackparams:=$(ros2 pkg prefix mbmadvisionaruco)/share/mbmadvisionaruco/data/trackparams.yaml
 ```
+`same_ctrl:=false` gives cars 1-3 their old controller back.
 
 ## 6. How the small markers are found
 From the ceiling a car marker is only about 26 px wide, so one bit is only a few pixels. The normal
@@ -300,6 +302,7 @@ differences between runs are normal.
 | `mad_ws/src/mbmad/launch/madpicam.launch` | settings for the ceiling camera and track G |
 | `mad_ws/src/mbmad/launch/madpitrack.launch` | track G is the default |
 | `mad_ws/src/mbmad/launch/madpislfull.launch`, `madpicamrc.launch` | argument `camera` |
+| `mad_ws/src/mbmad/launch/madpislctrl.launch` | argument `same_ctrl`: all cars use the controller of car 0 |
 | `mad_ws/src/mbmadcar/scripts/send_maneuver.py` | waits for the car controllers before sending |
 | `matlab/vertical2/mbc/track_G_mbc.m` | new: MATLAB script for the shape of track G |
 
@@ -312,6 +315,7 @@ differences between runs are normal.
 |---|---|
 | `locate` stops at the start | start it by hand (step 2) |
 | Car 0 does not drive | check that `locate` runs and that the live window finds car 0, then send the maneuver again |
+| The lights of a car keep blinking | no radio connection: check that its remote control is on, then pair the car again |
 | Car 0 stops on the track | another car is on the lane; put it beside the lane |
 | Car needs more pedal for the same speed | the battery is probably weak; charge it |
 | Pi freezes when cars are connected | set the DDS file in every terminal (setup lines) |
@@ -320,7 +324,7 @@ differences between runs are normal.
 | A single missed frame makes the car brake | the controller reacts when the `locate` probability is below 1; the paper square makes this rare |
 
 **Still open**
-- Cars 1-3 use another controller (`mbmadctrl`), made for the small mat. Autonomous driving on track G is
-  tested only with car 0.
-- The waiting step in `send_maneuver.py` is tested with simulated controllers, not yet with the real cars.
+- Cars 0, 2 and 3 drove well on track G with the controller of car 0 (14 December 2026). This was observed, not
+  recorded, so there are no measured values for cars 2 and 3. Car 1 is not tested, because its radio pairing failed.
+- The controller uses the parameters of car 0 for all cars.
 - The camera lens is not calibrated.

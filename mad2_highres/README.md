@@ -1,3 +1,5 @@
+> **Branch `highres` (ceiling camera, projected track G):** see [README_highres.md](README_highres.md)
+
 # Mini Auto Drive (MAD) in ROS2
 * [MAD](https://asert.hs-heilbronn.de): automated driving system (SAE
 levels 4 and 5) in 1:24 scale

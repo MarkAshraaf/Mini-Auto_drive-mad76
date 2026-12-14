@@ -136,6 +136,8 @@ our method, Part 4 code changes). Full details: `results/small_marker_2026-12-07
 - **DDS freeze fix**: `config/fastdds_threads.xml`.
 - **"Only car 0 drives" fix** (14 Dec): `send_maneuver.py` (package `mbmadcar`) waits for the car
   controllers before it sends. Original: `config/code_backups/send_maneuver_original_2026-12-14.py`.
+- **Same controller for all cars** (14 Dec): `madpislctrl.launch` argument `same_ctrl` (default true): cars 1-3 use
+  `mbmadcar` like car 0 instead of the neural network `mbmadctrl`.
 - **Camera flag** for the two-Pi setup: `madpislfull.launch camera:=false`.
 
 ## Repository layout
