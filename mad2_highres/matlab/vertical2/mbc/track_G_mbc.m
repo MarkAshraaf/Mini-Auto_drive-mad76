@@ -1,6 +1,5 @@
-%% track_E_mbc.m - track E shape built with the MBC library (Traenkle 8.5)
+%% track_G_mbc.m - track G shape built with the MBC library (Traenkle 8.5)
 clear; close all
-addpath('D:\GIU\thesies\mbc');
 
 %% Road surface (floor the ceiling camera sees, same margins as track E)
 a1total = 2.10;     % total surface width  [ m ]
